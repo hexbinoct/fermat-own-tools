@@ -5,9 +5,9 @@ using only techniques available in the 17th century: factorisation, coprimality,
 theorem, infinite descent, composition of forms, symmetric functions. Everything claimed as
 proved is checked by Lean 4 + Mathlib (`lake build`, no `sorry`, standard axioms only).
 "Integers only" is itself checked: `tools/Audit.lean` lists what each proof depends on, and the
-proofs for 3, 4 and 7, Case I and Germain's lists reach no real numbers, number fields or
-rings of algebraic numbers (`JOURNAL.md`, entry 20). Exponent 5 still uses a ring structure
-for its pairs.
+proof of every exponent from 3 to 10 reaches no real numbers, no rational numbers, no number
+fields and no rings of algebraic numbers; the same holds, apart from the rationals in one
+bridge lemma, for Case I and Germain's lists (`JOURNAL.md`, entries 20 and 24).
 
 **Status: proved for every exponent from 3 to 10** (and every multiple of 3, 4, 5, 7), with
 the project's own proofs for 3, 4, 5 and 7.
@@ -28,7 +28,7 @@ historical discussion should be read with ordinary care.
 |---|---|
 | **Exponent 3**, complete, integers only (the form `a² + 3b²`) | `Fermat/Three/Descent.lean` `fermatLastTheoremThree'` |
 | **Exponent 4**, by Fermat's own theorem: `x⁴ − y⁴ = z²` has no solutions, the area of a right triangle is never a square | `Fermat/Other/FourMinus.lean` `not_fourMinus`, `fermat_right_triangle`, `fermatLastTheoremFor_four` |
-| **Exponent 5**, complete | `Fermat/Five/Descent.lean` `fermatLastTheoremFive` |
+| **Exponent 5**, complete, integers only (pairs of integers and the form `a² + ab − b²`) | `Fermat/Five/PlainDescent.lean` `fermatLastTheoremFive'` (first version, with a ring structure for the pairs: `Fermat/Five/Descent.lean`) |
 | **Exponent 7**, complete, integers only | `Fermat/Seven/Quartic.lean` `fermatLastTheoremSeven` |
 | Every exponent 3 ≤ n ≤ 10 | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
 | Exact remaining gap: Case II for primes 11 ≤ p < 100,000, everything for p ≥ 100,000 | `Fermat/CaseI/Below100000.lean` `fermatLastTheorem_of_gap_100000` |

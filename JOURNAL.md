@@ -14,7 +14,8 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 ## Where things stand
 
 - Proved and machine-checked: every exponent from 3 to 10, with the project's own proofs for
-  3, 4, 5 and 7; Case I (no variable divisible by the exponent) for every prime exponent
+  3, 4, 5 and 7, and checked to stay inside the whole numbers (`tools/Audit.lean`: no real
+  numbers, no rationals, no rings of algebraic numbers under `fermatLastTheoremFor_le_ten`); Case I (no variable divisible by the exponent) for every prime exponent
   below 100,000.
 - Germain's larger plan is closed as a theorem: for every odd exponent `p` no prime above
   about `p⁴` is restrictive. Complete lists, as Lean theorems, for 3, 5, 7, 11, 13, 17, 19, 23.
@@ -46,8 +47,8 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
 | Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`: the two-component descent does not close (entry 23). A route through numbers with four components is sketched there, unverified; it is the same machinery Q3 needs, one size down, and would be the natural first test of it | open |
-| Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | active |
-| Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | active |
+| Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
+| Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
 
 ## Log
 
@@ -518,4 +519,42 @@ at 5 depends on the second entry of the pair being tied to the number that is al
 fifth power. That happens when 5 divides the right variable and not otherwise. It is the
 same division into cases as in Fermat's equation, where the first case is done by Germain's
 congruence argument instead; here no congruence argument can exist.
+
+### 24. 2026-11-28: exponents 3 to 10 inside the whole numbers, as a checked property (Q14, Q15, done)
+
+Two repairs after the audit of entry 20.
+
+- **Exponent 4** (`Fermat/Other/Triangles.lean`, `right_triangle_classification`): right
+  triangles without common factor have sides `m² − n²`, `2mn`, `m² + n²`, proved in the
+  integers by the classical argument (`(z − x)(z + x) = y²`, the halves are coprime, so each
+  is a square). `Fermat/Other/FourMinus.lean` uses it instead of Mathlib's classification.
+  The audit now reports nothing at all under `not_fourMinus` and
+  `fermatLastTheoremFor_four`: no rationals, no remainders.
+- **Exponent 5** (`Fermat/Five/PlainForm.lean`, `Fermat/Five/PlainDescent.lean`,
+  `fermatLastTheoremFive'`): a second proof in which a pair is two integers and nothing
+  else. Composition, the fifth power of a pair and multiplication by the unit `(0, 1)` are
+  explicit formulas. The key lemma (`Plain.key_lemma`: coprime `A`, `B` with `5 ∣ B` and
+  `A² + AB − B²` a fifth power are the two entries of the fifth power of a pair) is proved
+  as for cubes in entry 18: every prime dividing a value of the form is a value of the form
+  (descent on the cofactor), then the fifth power is unwound one prime at a time. The units
+  are infinitely many here, unlike for `a² + 3b²`; they are handled by carrying "a fifth
+  power of a pair times one of five fixed units" through the induction. Case I for 5 is done
+  by remainders modulo 25 instead of the auxiliary prime 11. The first proof
+  (`Fermat/Five/Golden.lean`, `Descent.lean`) stays in the repository; `x⁵ + y⁵ = 2z⁵`
+  (entry 23) still builds on it.
+
+`Fermat/Frontier.lean` now uses the plain proofs throughout. Audit of
+`fermatLastTheoremFor_le_ten` (every exponent from 3 to 10): foreign areas none; rationals
+none; what is reported is remainders modulo 7 (one finite check in the exponent 7 proof) and
+ideals of ℤ, which sit behind Mathlib's lemma "coprime factors of a `k`-th power are `k`-th
+powers".
+
+So the statement at the head of this project can now be made precisely: the theorem for
+every exponent from 3 to 10 is proved, and the checked proof refers to no number that is not
+a whole number. All four proofs are classical in outline (Euler; Fermat; Dirichlet and
+Legendre; the 19th-century quartic for 7).
+
+The gap theorem (`fermatLastTheorem_of_gap_100000`) is also free of foreign areas; it still
+passes through the rationals in one bridge lemma of Mathlib and uses polynomials and group
+theory in the Case I certificates (roots of `Xⁿ − 1` modulo `q`).
 
