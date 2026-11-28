@@ -49,7 +49,8 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
 | Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | done (entry 26) |
-| Q17 | Port the `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` to the plain pairs of `Fermat/Five/PlainForm.lean`, so that the whole statement is free of ring structures | open |
+| Q17 | Port the `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` to the plain pairs of `Fermat/Five/PlainForm.lean`, so that the whole statement is free of ring structures | done (entry 27) |
+| Q18 | Remove the last reported dependency (ideals of ℤ, through two Mathlib lemmas) from the proofs for 3, 5 and 7, by the replacements found in entry 27 | open |
 | Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
 | Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
 
@@ -654,4 +655,18 @@ real questions at 11. Division: the trace-form bound leaves a margin of 10/11 in
 powers of one number, and that was shown by a descent on pairs; with ten components there
 are four independent ones, and showing that the known units are all of them is the step
 for which no elementary argument is in view. The queue entry for Q3 now lists the stages.
+
+### 27. 2026-11-28: `x⁵ + y⁵ = 2z⁵` with nothing but integers underneath (Q17, done)
+
+`Fermat/Other/FiveTwoPlain.lean` redoes the `5 ∣ z` half of entry 23 on the plain pairs of
+entry 24, and `Fermat/Zeta5/FiveTwoPlain.lean` joins it to the other half
+(`Fermat.Other.Plain.five_add_five_eq_two_five_iff`, and the statements for the factors 4
+and 16). The audit reports nothing foreign and nothing in the "reported" class either: no
+remainders-as-a-type, no rationals, no ideals.
+
+Two small replacements made the last reported items disappear, and they apply elsewhere:
+"coprime factors of a fifth power are fifth powers" taken from the version of Mathlib's
+lemma that goes through greatest common divisors instead of ideals, and "a prime not
+dividing `n` is coprime to it" written as an explicit combination. The same would clear the
+remaining "ideals of ℤ" entry under exponent 5, and probably 3 and 7 (queue item Q18).
 

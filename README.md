@@ -40,7 +40,7 @@ historical discussion should be read with ordinary care.
 | A restrictive prime for an odd exponent `p` is at most `p⁴ − 3p³ + 4p² − 2p + 4` (counting points on lines modulo `q`) | `Fermat/GermainPlan/Lines.lean` `le_pow_four_of_restrictive` |
 | The complete list of restrictive primes for each of 3, 5, 7, 11, 13, 17, 19, 23; for 11 it is `2, 23, 89, 947, 1409` | `Fermat/GermainPlan/Finite.lean` `restrictive_three_iff`, `Fermat/GermainPlan/Complete.lean` `restrictive_five_iff` … `restrictive_twentythree_iff` |
 | `x³ + y³ = 2z³` only for `x = y = z` or `x = −y`, `z = 0`; `x⁴ + 4y⁴ = z²` has no solutions | `Fermat/Other/CubeTwo.lean`, `Fermat/Other/FourMinus.lean` |
-| `x⁵ + y⁵ = 2z⁵` only for `x = y = z` or `x = −y`, `z = 0`; `x⁵ + y⁵ = 4z⁵` and `= 16z⁵` only with `z = 0` | `Fermat/Zeta5/FiveTwo.lean` `five_add_five_eq_two_five_iff`, `Fermat/Other/FiveTwo.lean` |
+| `x⁵ + y⁵ = 2z⁵` only for `x = y = z` or `x = −y`, `z = 0`; `x⁵ + y⁵ = 4z⁵` and `= 16z⁵` only with `z = 0` | `Fermat/Zeta5/FiveTwoPlain.lean` `five_add_five_eq_two_five_iff`, `Fermat/Other/FiveTwoPlain.lean` (first versions: `Fermat/Zeta5/FiveTwo.lean`, `Fermat/Other/FiveTwo.lean`) |
 | Numbers with four whole-number components (fifth roots of unity), built from scratch: division with remainder, all units, and the lemma that a unit congruent to a whole number is a fifth power | `Fermat/Zeta5/` `Z5.div_rem`, `Z5.unit_eq`, `Z5.unit_eq_pow_five` |
 | Case I forces `p² ∣ x+y+z` and `x^p ≡ x (mod p²)` | `Fermat/FermatQuotient.lean` `caseI_sq_dvd` |
 | The descent lemma is not a general principle: false for cubes with `a² + 23b²`, `a² + 26b²`, for fifth powers with `a² + 47b²` | `Fermat/Reconstruction.lean` |
