@@ -398,7 +398,8 @@ def Entries.print (e : Entries) (max : Nat) : M Unit := do
     for x in srcs do
       if (← infoOf x).2.2 == .P then np := np + 1
     scored := scored.push (np, y)
-  let sorted := scored.qsort (fun a b => a.1 > b.1)
+  let size := fun (y : Name) => (e.byTarget.getD y #[]).size
+  let sorted := scored.qsort (fun a b => a.1 > b.1 || (a.1 == b.1 && size a.2 > size b.2))
   for (np, y) in sorted do
     if k < max then
       let srcs := e.byTarget.getD y #[]
@@ -474,6 +475,24 @@ def auditOne (o : Opts) (root : Name) : M Row := do
       IO.println s!"    [F] as a whole: {entriesF.edges} edges from non-foreign constants \
         into {entriesF.targets.size} foreign constants"
       entriesF.print o.maxEdges
+      -- the project constants that refer to a foreign constant directly, by module
+      let mut srcMods : Array String := #[]
+      let mut srcs : Std.HashMap String (Array String) := {}
+      for c in cl.order do
+        let (m, _, t) ← infoOf c
+        if t == .P then
+          let mut hit : Array String := #[]
+          for d in ← depsOf c do
+            let (_, a', t') ← infoOf d
+            if t' == .F && !hit.contains a' then hit := hit.push a'
+          unless hit.isEmpty do
+            unless srcs.contains m do srcMods := srcMods.push m
+            srcs := srcs.insert m ((srcs.getD m #[]).push
+              s!"{c} ({String.intercalate ", " hit.toList})")
+      IO.println "        project constants that refer to a foreign constant directly:"
+      if srcMods.isEmpty then IO.println "          none (it enters below the project, see chain)"
+      for m in srcMods do
+        IO.println s!"          {m}: {String.intercalate ", " (srcs.getD m #[]).toList}"
       IO.println "        shortest chain:"
       IO.println (← fmtChain (chainTo cl y))
     for (a, t, _, _) in areas do
