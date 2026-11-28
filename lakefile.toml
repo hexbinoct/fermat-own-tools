@@ -1,0 +1,10 @@
+name = "fermat"
+defaultTargets = ["Fermat"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "stable"
+
+[[lean_lib]]
+name = "Fermat"
