@@ -13,8 +13,13 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 
 ## Where things stand
 
-- Proved and machine-checked: every exponent from 3 to 10; Case I (no variable divisible by
-  the exponent) for every prime exponent below 100,000.
+- Proved and machine-checked: every exponent from 3 to 10, with the project's own proofs for
+  3, 4, 5 and 7; Case I (no variable divisible by the exponent) for every prime exponent
+  below 100,000.
+- Germain's larger plan is closed as a theorem: for every odd exponent only finitely many
+  restrictive primes exist. Complete lists: Lean for 3, 5, 7; computed for 11, 13.
+- Neighbouring equations settled in Lean: `x⁴ − y⁴ = z²` (Fermat's own theorem),
+  `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`.
 - Exact remaining gap, as a Lean theorem: Case II for primes from 11 to 100,000, and
   everything from 100,000 up (`fermatLastTheorem_of_gap_100000`).
 - First open exponent: **11**.
@@ -30,12 +35,14 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | open |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
 | Q5 | Does an auxiliary prime exist for every exponent? Statistics on the smallest one up to 100,000 exist; look for structure, or a proof for families of exponents | open |
-| Q6 | Other equations within reach of the same tools (for instance `x⁴ + y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 2z⁵`), to map the true range of the method | open |
+| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. Active: `x⁵ + y⁵ = 2z⁵` | active |
 | Q7 | Confirm from primary texts: the content of Fermat's 1659 summary to Carcavi (done, entry 14), and Weil's wording (open) | open |
-| Q8 | Plain-language write-up of the exponent 7 proof | open |
+| Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
-| Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | open |
+| Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
 | Q11 | Case I beyond 100,000: how far does the smallest auxiliary prime stay small, and can the certificates be made to scale to a million | open |
+| Q12 | A sharper bound on restrictive primes proved from scratch (Dickson's, by counting solutions modulo `q`), so that the lists for 17, 19, 23 can be made complete | open |
+| Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | active |
 
 ## Log
 
@@ -192,3 +199,97 @@ New queue item Q10 from this: prove from scratch that the lists are finite.
   by 19th-century methods) and a reported Lean proof of the full theorem by the modern route.
 - Integrity note: a search result mentioned a bug in Lean's checking that affected stable
   versions up to 4.33.1. This project builds with 4.36.0. The report itself was not examined.
+
+### 15. 2026-11-28: the exponent 7 proof in plain words (Q8, done)
+
+`EXPONENT7.md`: the whole proof for a reader with school algebra, each step tagged with the
+name of the Lean statement that checks it. Part 1 is the reduction (the equation is a
+quadratic in `xyz`, so a discriminant is a square, which gives one equation of degree four);
+Part 2 is the descent between two such equations. Written from the Lean files, not from
+memory of the classical proof. The attribution of the classical route (Genocchi, after Lamé)
+is recalled, not checked.
+
+### 16. 2026-11-28: Fermat's own theorem, `x⁴ − y⁴ = z²` (Q6, first equation)
+
+The one theorem for which Fermat's proof survives: the area of a right triangle with
+whole-number sides is never a square. `Fermat/Other/FourMinus.lean`, a self-contained descent
+that does not use Mathlib's fourth-power file.
+
+- `not_fourMinus`: `x⁴ − y⁴ = z²` has no solution with `y, z ≠ 0`.
+- `not_fourPlusFour`: `x⁴ + 4y⁴ = z²` has none with `x, y ≠ 0`. It falls out of the same
+  descent: the even case of the first equation passes through the second.
+- `fermat_right_triangle`: `a² + b² = c²` in positive integers implies `ab ≠ 2d²`. Also for
+  rational sides (`rat_area_ne_sq`), so 1 is not the area of a rational right triangle.
+- `fermatLastTheoremFor_four`: exponent 4, a second proof independent of Mathlib's.
+
+The descent: from `x² = m² + n²`, if `y` is odd then `y² = m² − n²` and `m⁴ − n⁴ = (xy)²`;
+if `y` is even then `y² = 2mn`, so `x² = b⁴ + 4a⁴`, a second right triangle, and from it
+`r⁴ − s⁴ = b²`. Classical. A search of Mathlib found the statement absent there. That the
+source is Observation 45 on Diophantus is recalled, not checked against the text.
+
+### 17. 2026-11-28: Germain's lists are finite, by counting alone (Q10, done)
+
+`Fermat/GermainPlan/Finite.lean`. For an odd exponent `p`, no prime above `schurBound p` is
+restrictive, where `schurBound 0 = 1`, `schurBound (n+1) = (n+1)·schurBound n + 1`, and
+`schurBound p < 3·p!` (`finite_restrictive`, `lt_three_mul_factorial_of_restrictive`). So
+Germain's larger plan cannot finish for any odd exponent, and this is now a theorem of the
+project instead of a recalled fact.
+
+The argument is Schur's (1916, classical) and uses nothing but the pigeonhole principle:
+colour `1, …, N` with `n` colours; if `N ≥ schurBound n` some `a`, `b`, `a + b` share a
+colour (`schur`). Colour a nonzero residue `g^k` modulo `q` by `k mod p`; a one-coloured
+`a + b = c` is a solution of `u^p + v^p = w^p` in nonzero residues.
+
+Complete lists (`Fermat/GermainPlan/Complete.lean`, generated by
+`tools/gen_restrictive_complete.py`, with general lemmas in
+`Fermat/GermainPlan/Certificate.lean`):
+
+| Exponent | All restrictive primes | Status |
+|---|---|---|
+| 3 | 2, 7, 13 | Lean (`restrictive_three_iff`) |
+| 5 | 2, 11, 41, 71, 101 | Lean (`restrictive_five_iff`) |
+| 7 | 2, 29, 71, 113, 491 | Lean (`restrictive_seven_iff`) |
+| 11 | 2, 23, 89, 947, 1409 | Lean bound 108,505,112 plus computation over 622,214 primes |
+| 13 | 2, 53, 131, 443, 521 | Lean bound 16,926,797,486 plus computation over 62,682,222 primes |
+
+The computations (`experiments/path_k_complete11.py`, 65 s; `experiments/path_k_complete13.c`,
+about 5 minutes) find, for each prime `q ≡ 1 (mod 2p)` up to the bound, two consecutive
+`p`-th power residues. They are computed facts, not Lean theorems: the Lean table method would
+need millions of lines.
+
+**Correction to entry 13.** The prime 2 is restrictive for every exponent, by parity
+(`restrictive_two`), and was missing from the lists there: the search started at `2p + 1`.
+Every product in that table, and in `Fermat/GermainPlan/Lists.lean`, can be doubled. Also,
+entry 13 leaned on a recalled bound (Dickson's `(p−1)²(p−2)² + 6p − 2`); for 3 to 13 that is
+no longer needed.
+
+Where it stops: `schurBound 17` is about `9.7 × 10¹⁴`, out of reach of this computation. A
+sharper bound proved from scratch (Dickson's, by counting solutions) would be needed; that is
+new queue item Q12. Even exponents are not covered (the last step needs `−1` to be a `p`-th
+power).
+
+### 18. 2026-11-28: exponent 3 without leaving the whole numbers; `x³ + y³ = 2z³` (Q6)
+
+Mathlib proves exponent 3 through numbers of the form `a + bω`. Here it is done with pairs of
+integers and the form `a² + 3b²`, which Fermat studied (that he did is recalled, not checked).
+
+- `Fermat/Three/Form.lean`, `cube_form`: if `a`, `b` have no common factor and `a² + 3b²` is
+  a cube, then `a = s³ − 9st²`, `b = 3s²t − 3t³` for some `s`, `t`. This is the lemma Euler
+  used in 1770 with a gap. The gap is closed by `prime_eq_form`: every odd prime dividing
+  such a value is itself of the form `c² + 3d²` (descent on the cofactor), and then the cube
+  is unwound one prime at a time (`div_form`). The hypothesis that the cube is odd turned out
+  to be unnecessary.
+- `Fermat/Three/Descent.lean`, `fermatLastTheoremThree'`: exponent 3 by Euler's descent.
+- `Fermat/Other/CubeTwo.lean`, `cube_add_cube_eq_two_cube_iff`: `x³ + y³ = 2z³` only for
+  `x = y = z` or `x = −y, z = 0`. So three different positive cubes are never in arithmetic
+  progression (`nat_cubes_arith_prog`).
+
+All classical. `Fermat/Frontier.lean` and `Fermat/Scoreboard.lean` now use the project's own
+proofs for 3 and 4, so the statement "every exponent from 3 to 10" no longer borrows a proof
+from Mathlib.
+
+A finding on the way: with a broad import, a proof about integers can end up referring, at
+the level of what the kernel checks, to the real numbers (through an instance that a tactic
+picked). The three new files use narrow imports and are free of it. Whether the older files
+are is new queue item Q13.
+
