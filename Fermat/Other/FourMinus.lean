@@ -1,5 +1,5 @@
+import Fermat.Other.Triangles
 import Mathlib.Data.Int.Lemmas
-import Mathlib.NumberTheory.PythagoreanTriples
 import Mathlib.NumberTheory.FLT.Basic
 import Mathlib.Tactic.ByContra
 import Mathlib.Tactic.Convert
@@ -60,8 +60,11 @@ The second half of the even case is by itself a descent step from `b⁴ + 4a⁴ 
 Mathlib has `not_fermat_42` (`a⁴ + b⁴ ≠ c²`) in `Mathlib/NumberTheory/FLT/Four.lean`, and deduces
 exponent 4 from it. The equation `x⁴ − y⁴ = z²` is a different one and is not in Mathlib. The
 descent here is self-contained: it does not use `not_fermat_42`, and this file does not import
-`Mathlib/NumberTheory/FLT/Four.lean`. From Mathlib it takes the classification of primitive
-Pythagorean triples (`PythagoreanTriple.coprime_classification'`) and `Int.sq_of_isCoprime`.
+`Mathlib/NumberTheory/FLT/Four.lean`. The classification of right triangles without common
+factor is the project's own, proved inside the integers (`right_triangle_classification` in
+`Fermat/Other/Triangles.lean`); Mathlib's `PythagoreanTriple.coprime_classification'` is not
+used, because its proof parametrises the circle over the rationals. From Mathlib the descent
+takes `Int.sq_of_isCoprime` (unique factorisation in `ℤ`) and nothing else of substance.
 So `fermatLastTheoremFor_four` is a second proof of exponent 4, independent of Mathlib's.
 -/
 
@@ -133,8 +136,7 @@ theorem sq_odd_of_odd {b : ℤ} (h : b % 2 = 1) : b ^ 2 % 2 = 1 :=
 theorem fourPlusFour_descent {a b c : ℤ} (hab : IsCoprime a b) (hb : b % 2 = 1) (ha : a ≠ 0)
     (hc : 0 < c) (h : b ^ 4 + 4 * a ^ 4 = c ^ 2) :
     ∃ r s t : ℤ, IsCoprime r s ∧ s ≠ 0 ∧ t ≠ 0 ∧ r ^ 4 - s ^ 4 = t ^ 2 ∧ r ^ 2 < c := by
-  have hpt : PythagoreanTriple (b ^ 2) (2 * a ^ 2) c := by
-    unfold PythagoreanTriple
+  have hpt : (b ^ 2) ^ 2 + (2 * a ^ 2) ^ 2 = c ^ 2 := by
     linear_combination h
   have hb2 : IsCoprime b 2 := by
     obtain ⟨k, hk⟩ := Int.odd_iff.mpr hb
@@ -142,7 +144,7 @@ theorem fourPlusFour_descent {a b c : ℤ} (hab : IsCoprime a b) (hb : b % 2 = 1
   have hgcd : Int.gcd (b ^ 2) (2 * a ^ 2) = 1 :=
     Int.isCoprime_iff_gcd_eq_one.mp (hb2.mul_right hab.symm.pow_right).pow_left
   obtain ⟨p, q, hbpq, hapq, hcpq, hpq, -, hp0⟩ :=
-    hpt.coprime_classification' hgcd (sq_odd_of_odd hb) hc
+    right_triangle_classification hpt hgcd (sq_odd_of_odd hb) hc
   have hpq' : IsCoprime p q := Int.isCoprime_iff_gcd_eq_one.mpr hpq
   obtain ⟨r, s, rfl, rfl, hr, hs⟩ :=
     sq_sq_of_coprime_mul hpq' (Or.inl hp0) ha (by linarith : p * q = a ^ 2)
@@ -201,11 +203,10 @@ theorem fourMinus_descent {x y z : ℤ} (hxy : IsCoprime x y) (hy : y ≠ 0) (hz
       · exact absurd (hzy.isUnit_of_dvd' (Int.dvd_of_emod_eq_zero hz2)
           (Int.dvd_of_emod_eq_zero hy2)) not_isUnit_two
       · exact hz2
-    have hpt : PythagoreanTriple z (y ^ 2) (x ^ 2) := by
-      unfold PythagoreanTriple
+    have hpt : z ^ 2 + (y ^ 2) ^ 2 = (x ^ 2) ^ 2 := by
       linear_combination (-1 : ℤ) * h
     have hgcd : Int.gcd z (y ^ 2) = 1 := Int.isCoprime_iff_gcd_eq_one.mp hzy.pow_right
-    obtain ⟨m, n, -, hymn, hxmn, hmn, hpar, hm0⟩ := hpt.coprime_classification' hgcd hz2 hx2
+    obtain ⟨m, n, -, hymn, hxmn, hmn, hpar, hm0⟩ := right_triangle_classification hpt hgcd hz2 hx2
     have hmn' : IsCoprime m n := Int.isCoprime_iff_gcd_eq_one.mpr hmn
     obtain ⟨y1, rfl⟩ : (2 : ℤ) ∣ y := Int.dvd_of_emod_eq_zero hy2
     have hy1 : y1 ≠ 0 := by
@@ -221,12 +222,11 @@ theorem fourMinus_descent {x y z : ℤ} (hxy : IsCoprime x y) (hy : y ≠ 0) (hz
       exact fourMinus_descent_even (u := n1) (v := m) (w := y1) hmn'.of_mul_right_right.symm
         (Or.inr hm0) hm2 hy1 (by linarith) (by rw [hxmn]; ring)
   · -- `y` odd: the triangle is `(y², z, x²)`
-    have hpt : PythagoreanTriple (y ^ 2) z (x ^ 2) := by
-      unfold PythagoreanTriple
+    have hpt : (y ^ 2) ^ 2 + z ^ 2 = (x ^ 2) ^ 2 := by
       linear_combination (-1 : ℤ) * h
     have hgcd : Int.gcd (y ^ 2) z = 1 := Int.isCoprime_iff_gcd_eq_one.mp hzy.symm.pow_left
     obtain ⟨m, n, hymn, hzmn, hxmn, hmn, -, -⟩ :=
-      hpt.coprime_classification' hgcd (sq_odd_of_odd hy2) hx2
+      right_triangle_classification hpt hgcd (sq_odd_of_odd hy2) hx2
     have hn : n ≠ 0 := by
       rintro rfl
       exact hz (by rw [hzmn]; ring)

@@ -16,8 +16,10 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 - Proved and machine-checked: every exponent from 3 to 10, with the project's own proofs for
   3, 4, 5 and 7; Case I (no variable divisible by the exponent) for every prime exponent
   below 100,000.
-- Germain's larger plan is closed as a theorem: for every odd exponent only finitely many
-  restrictive primes exist. Complete lists: Lean for 3, 5, 7; computed for 11, 13.
+- Germain's larger plan is closed as a theorem: for every odd exponent `p` no prime above
+  about `p⁴` is restrictive. Complete lists, as Lean theorems, for 3, 5, 7, 11, 13, 17, 19, 23.
+- Computed: every odd prime below 10⁹ has an auxiliary prime, so Case I holds there (Lean
+  covers the first 100,000).
 - Neighbouring equations settled in Lean: `x⁴ − y⁴ = z²` (Fermat's own theorem),
   `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`.
 - Exact remaining gap, as a Lean theorem: Case II for primes from 11 to 100,000, and
@@ -34,14 +36,14 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q2 | Sophie Germain's larger plan: every auxiliary prime with the first property divides `xyz`, in both cases. For each exponent, find all such primes and turn them into a Lean-checked lower bound on any counterexample | done (entry 13) |
 | Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | open |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
-| Q5 | Does an auxiliary prime exist for every exponent? Statistics on the smallest one up to 100,000 exist; look for structure, or a proof for families of exponents | open |
+| Q5 | Does an auxiliary prime exist for every exponent? Families of exponents: done (entry 19). Statistics to 10⁹: done (entry 22). A proof for all exponents: open, and it is a question about the least prime in a progression, beyond anything elementary known | open |
 | Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. Active: `x⁵ + y⁵ = 2z⁵` | active |
 | Q7 | Confirm from primary texts: the content of Fermat's 1659 summary to Carcavi (done, entry 14), and Weil's wording (open) | open |
 | Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
 | Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
-| Q11 | Case I beyond 100,000: how far does the smallest auxiliary prime stay small, and can the certificates be made to scale to a million | open |
-| Q12 | A sharper bound on restrictive primes proved from scratch (Dickson's, by counting solutions modulo `q`), so that the lists for 17, 19, 23 can be made complete | open |
+| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Open: Lean certificates to a million; needs a cheaper primality proof for `q` (one witness suffices because `q − 1 = 2kp` with `p` prime and large) | open |
+| Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
 | Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | active |
 | Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | active |
@@ -377,4 +379,96 @@ description. For exponent 5 it is not yet true in this sense: the proof treats p
 `(a, b)` as elements of a ring structure from Mathlib. That is bookkeeping and can be
 replaced by explicit formulas on pairs (new item Q14). For exponent 4 the rationals enter
 through a borrowed lemma (new item Q15).
+
+### 21. 2026-11-28: a bound of order `p⁴` by counting points on lines; complete lists to 23 (Q12, done)
+
+Schur's bound grows like `p!` and was useless from 17 on. A different count gives
+`q ≤ p⁴ − 3p³ + 4p² − 2p + 4` for every restrictive prime `q` of an odd exponent `p`
+(`Fermat/GermainPlan/Lines.lean`, `le_pow_four_of_restrictive`).
+
+The argument, in the plane of pairs of residues modulo `q`: let `H` be the nonzero `p`-th
+powers, `m` of them, and `P` the `m²` points with both coordinates in `H`. For any set of
+points, counting pairs (two points lie on one line) gives the exact average and an upper
+bound for the spread of "number of points of `P` on a line" over all lines. If `q` is
+restrictive, each of the `m²` lines `ax + by = 1` with `a, b` in `H` carries no point of `P`
+at all, far from the average `m²/q`. Too many empty lines contradict the bound on the spread
+unless `m⁴ ≲ q³`, that is `q ≲ p⁴`. Only finite sums of whole numbers; no roots of unity
+beyond `H` itself, no real numbers.
+
+Classical in substance: bounds of this order are Dickson's and Hurwitz's (1909), by counting
+solutions; the count over lines is standard in finite geometry. Re-derived here. Dickson's
+sharper constant is still recalled, not proved.
+
+| p | Schur bound | new bound | largest restrictive prime |
+|---|---|---|---|
+| 7 | 13,700 | 1,558 | 491 |
+| 11 | 108,505,112 | 11,114 | 1,409 |
+| 13 | 16,926,797,486 | 22,624 | 521 |
+| 17 | about 9.7 × 10¹⁴ | 69,908 | 4,013 |
+| 19 | | 111,154 | 2,129 |
+| 23 | | 245,414 | 6,947 |
+
+With the bound this small, the tables fit in Lean. `Fermat/GermainPlan/Complete.lean` now
+has `restrictive_eleven_iff`, `restrictive_thirteen_iff`, `restrictive_seventeen_iff`,
+`restrictive_nineteen_iff`, `restrictive_twentythree_iff`: the lists of entry 13, with 2
+added, are complete, as theorems. For 11 the restrictive primes are exactly
+2, 23, 89, 947, 1409. The computations of entry 17 for 11 and 13 are no longer needed as
+evidence; they agree.
+
+What this settles: Germain's plan yields, for exponent 11, exactly the statement
+"`2 · 23 · 89 · 947 · 1409` divides `xyz`", and provably nothing more.
+
+### 22. 2026-11-28: auxiliary primes for every exponent below 10⁹ (Q11, Q5; computed)
+
+Everything in this entry is computed, not proved. Scripts: `experiments/path_l_aux_million.py`,
+`experiments/path_l_stats.py`, `experiments/path_l_wendt.gp`; compact results in
+`experiments/path_l_results.txt`.
+
+**Every odd prime below 10⁹ (50,847,533 of them) has an auxiliary prime**, so Case I holds
+for all of them, given the computation. The search was run twice, and its output below
+100,000 equals the 9,591 Lean certificates.
+
+| range of p | mean k | median | largest k | at p |
+|---|---|---|---|---|
+| below 10³ | 5.8 | 4 | 35 | 751 |
+| 10³ to 10⁴ | 8.7 | 7 | 76 | 9,533 |
+| 10⁴ to 10⁵ | 11.3 | 8 | 113 | 88,807 |
+| 10⁵ to 10⁶ | 13.6 | 10 | 158 | 437,077 |
+| 10⁶ to 10⁷ | 16.0 | 11 | 229 | 8,669,777 |
+| 10⁷ to 10⁸ | 18.4 | 13 | 352 | 54,698,003 |
+| 10⁸ to 10⁹ | 20.8 | 14 | 401 | 986,733,829 |
+
+Samples of a million consecutive primes near 10¹⁰, 10¹², 10¹⁵, 10¹⁸ also found one every
+time (largest k: 340, 409, 527, 593).
+
+What the numbers say:
+
+- The two conditions on `q` almost never matter. For every odd prime below 10⁹ except
+  3313, the smallest auxiliary prime is simply the first prime `q = 2kp + 1` with `3 ∤ k`.
+  So the question "does an auxiliary prime always exist" is in practice the question "how
+  soon does the progression `2kp + 1` contain a prime".
+- Only `k ≡ 2p (mod 3)` can work: `3 ∣ k` is the cube-root-of-unity barrier, and `k ≡ p`
+  makes `q` divisible by 3.
+- The mean of the smallest `k` is about `ln p + 1`; the largest up to `x` grows like
+  `0.9 (ln x)²`. A model with independent trials, corrected for small prime divisors, fits
+  the tail counts and predicts the record values (161 predicted up to 10⁶ against 158 seen;
+  385 up to 10⁹ against 401).
+- Nothing suggests an exponent without an auxiliary prime. For a fixed `p` the number of
+  usable `q` grows like `p / ln p` while the first is expected near `k ≈ ln p`.
+- No proof is in sight, and this is where the route stops for a stated reason: it needs a
+  prime in the progression `1 mod 2p` below about `p²`, for every `p`. Recalled: the known
+  unconditional bounds for the least prime in a progression are far weaker, and the results
+  of the 1980s in this direction give infinitely many `p`, not all.
+
+Families (Wendt's criterion) for `k ≤ 50`, by PARI: all exceptional exponents are listed in
+the results file; the largest is 2,938,213 (`k = 26`). `k ≤ 8` covers 49% of the primes below
+10⁶ and `k ≤ 50` covers 97.7%, but the share falls slowly with the size of `p` (70% near
+10¹⁸): no fixed set of families covers everything.
+
+Lean certificates to a million: the modular checks would cost about 13 times the present
+ones, which is fine. The obstacle is the primality proof of `q`, done now by trial division
+inside `norm_num`: about 26 GB of compiled output by extrapolation, and Mathlib warns of
+stack overflow for numbers of this size. Since `q − 1 = 2kp` with `p` prime and larger than
+`√q`, one witness `a` with `a^(q−1) ≡ 1` and `gcd(a^(2k) − 1, q) = 1` proves `q` prime
+(recalled: Pocklington). That would make the extension cheap; it is the open part of Q11.
 

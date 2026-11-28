@@ -1,0 +1,257 @@
+Smallest Germain auxiliary prime q = 2kp + 1 for every odd prime exponent p < 10^9
+==================================================================================
+Run of 2026-11-28.  Everything in this file is COMPUTED (Python 3.13 standard library, numpy for
+the statistics, PARI/GP 2.15.4), nothing is proved.  Scripts:
+  experiments/path_l_aux_million.py   search / verify3 / density / sample
+  experiments/path_l_stats.py         the tables in sections 1-6 below
+  experiments/path_l_wendt.gp         section 7
+Checks made: (i) the (p, k) pairs for p < 100,000 are identical to the 9,591 certificates in
+Fermat/CaseI/Range_*.lean; (ii) the whole search to 10^9 was run twice, same histograms;
+(iii) the fast search (only k = 2p mod 3) equals the naive one (every k) for p < 200,000;
+(iv) k = 0 mod 3: 1,295,389 pairs (p < 10^6, k <= 300, q prime) tested, condition (a) fails in
+all of them; (v) the exceptional lists of section 7 for k <= 22 agree with journal entry 19, and
+for k <= 50, p < 10^6 with the direct test of (a), (b) in Python (90 + 15 pairs).
+
+Run times (one core, machine shared with Lean builds): p < 10^6 2 s; 10^6..10^7 15 s;
+10^7..10^8 5 min; 10^8..10^9 55 min of CPU; each sample of 10^6 primes 2-6 min; density 41 s;
+verify3 97 s; gp 6 min (of which factoring 94^94 - 1 takes 3 min and 86^86 - 1 1.5 min); statistics 2 min.
+
+Result in one line: every odd prime p < 10^9 (50,847,533 of them) has an auxiliary prime; the
+largest smallest-k is 401, at p = 986,733,829 (q = 791,360,530,859).
+
+== per range ==
+range                      primes  none  mean k  med  q90  q99 q99.9   max k  at p          largest q (p, k)
+[         0,       1000)       167    0   5.844    4   14   31    35      35  751          52571 (751, 35)
+[      1000,      10000)      1061    0   8.702    7   20   38    65      76  9533         1449017 (9533, 76)
+[     10000,     100000)      8363    0  11.304    8   26   53    80     113  88807        20070383 (88807, 113)
+[    100000,    1000000)     68906    0  13.636   10   31   64    98     158  437077       289779011 (934771, 155)
+[   1000000,   10000000)    586081    0  16.014   11   37   74   113     229  8669777      4001963519 (9857053, 203)
+[  10000000,  100000000)   5096876    0  18.398   13   43   86   130     352  54698003     57061388957 (99757673, 286)
+[ 100000000, 1000000000)  45086079    0  20.778   14   49   97   146     401  986733829    791360530859 (986733829, 401)
+
+== cumulative: record of max k below x, against (ln x)^2 ==
+x =       1000: pi =       167  max k =   35 at p = 751        max k / ln(x)^2 = 0.733   max k / (ln pi(x) * ln q) = 0.629
+x =      10000: pi =      1228  max k =   76 at p = 9533       max k / ln(x)^2 = 0.896   max k / (ln pi(x) * ln q) = 0.753
+x =     100000: pi =      9591  max k =  113 at p = 88807      max k / ln(x)^2 = 0.853   max k / (ln pi(x) * ln q) = 0.733
+x =    1000000: pi =     78497  max k =  158 at p = 437077     max k / ln(x)^2 = 0.828   max k / (ln pi(x) * ln q) = 0.748
+x =   10000000: pi =    664578  max k =  229 at p = 8669777    max k / ln(x)^2 = 0.881   max k / (ln pi(x) * ln q) = 0.773
+x =  100000000: pi =   5761454  max k =  352 at p = 54698003   max k / ln(x)^2 = 1.037   max k / (ln pi(x) * ln q) = 0.928
+x = 1000000000: pi =  50847533  max k =  401 at p = 986733829  max k / ln(x)^2 = 0.934   max k / (ln pi(x) * ln q) = 0.825
+
+== top 15 exponents by k in each range ==
+[0, 1000): 751:35, 383:31, 457:23, 569:22, 463:20, 197:19, 257:19, 389:19, 223:17, 283:17, 607:17, 907:17, 521:16, 701:16, 839:16
+[1000, 10000): 9533:76, 7741:65, 1787:52, 6857:52, 2879:49, 3833:43, 8573:43, 7219:41, 5981:40, 3313:38, 5227:38, 7213:38, 9907:38, 1399:35, 3079:35
+[10000, 100000): 88807:113, 75571:101, 60887:100, 82913:91, 93281:91, 56611:86, 48313:83, 27647:82, 71593:80, 86143:77, 29399:76, 95107:74, 41897:73, 16063:71, 68209:71
+[100000, 1000000): 437077:158, 253153:155, 934771:155, 226823:148, 269779:146, 825613:143, 704453:127, 905599:125, 208319:124, 863801:124, 942311:124, 104779:119, 106181:118, 299603:118, 680081:118
+[1000000, 10000000): 8669777:229, 3307279:215, 9857053:203, 8190407:202, 5885233:200, 2258651:199, 4805579:199, 9583877:199, 8537563:188, 7699073:187, 3571873:185, 9334489:185, 8999317:179, 7866863:178, 8851267:173
+[10000000, 100000000): 54698003:352, 99757673:286, 51439721:271, 38528969:265, 87599153:265, 22539359:262, 65544107:262, 20580481:251, 88493791:251, 50676623:250, 54942179:250, 72088901:250, 84076637:247, 96198593:247, 51076723:245
+[100000000, 1000000000): 986733829:401, 800721179:385, 541165307:373, 774378337:365, 509709131:349, 148722551:343, 588221891:340, 651536987:340, 845079077:340, 914316301:338, 587732659:335, 638852881:335, 782412493:326, 907200331:326, 997656703:323
+
+== distribution of the smallest k, 78497 odd primes below 10^6 ==
+   k=1: 7745 (9.87%)   k=2: 7421 (19.32%)   k=4: 5907 (26.85%)   k=5: 7673 (36.62%)
+   k=7: 5686 (43.86%)   k=8: 4355 (49.41%)   k=10: 4685 (55.38%)   k=11: 4050 (60.54%)
+   k=13: 3108 (64.50%)   k=14: 3430 (68.87%)   k=16: 2143 (71.60%)   k=17: 2260 (74.48%)
+   k=19: 1922 (76.93%)   k=20: 2392 (79.97%)   k=22: 1461 (81.83%)   k=23: 1436 (83.66%)
+   k=25: 1518 (85.60%)   k=26: 1136 (87.05%)   k=28: 1118 (88.47%)   k=29: 943 (89.67%)
+   k=31: 707 (90.57%)   k=32: 724 (91.49%)   k=34: 571 (92.22%)   k=35: 932 (93.41%)
+   k=37: 457 (93.99%)   k=38: 454 (94.57%)   k=40: 523 (95.24%)   k=41: 349 (95.68%)
+   k=43: 303 (96.07%)   k=44: 301 (96.45%)   k=46: 236 (96.75%)   k=47: 245 (97.06%)
+   k=49: 243 (97.37%)   k=50: 245 (97.68%)
+   k <=   1:   7745 of 78497  (9.867%)   not covered: 70752
+   k <=   2:  15166 of 78497  (19.320%)   not covered: 63331
+   k <=   8:  38787 of 78497  (49.412%)   not covered: 39710
+   k <=  16:  56203 of 78497  (71.599%)   not covered: 22294
+   k <=  50:  76679 of 78497  (97.684%)   not covered: 1818
+   k <= 100:  78439 of 78497  (99.926%)   not covered: 58
+   k <= 150:  78494 of 78497  (99.996%)   not covered: 3
+   mean 13.305, median 10, quartiles [4.0, 10.0, 19.0, 31.0, 62.0, 97.0]
+   p < 10^5: n = 9591, sum k = 104747, sum k^2 = 2304009, sum k^2 log2 q = 4.869e+07, sum k^3 (log2 q)^2 = 3.702e+10, sum sqrt q = 8.293e+06, max k^2 log2 q = 3.098e+05, max sqrt q = 4480
+   10^5 < p < 10^6: n = 68906, sum k = 939633, sum k^2 = 25722185, sum k^2 log2 q = 6.431e+08, sum k^3 (log2 q)^2 = 7.01e+11, sum sqrt q = 2.287e+08, max k^2 log2 q = 6.754e+05, max sqrt q = 17023
+
+== fixed k, all 78497 odd primes p < 1000000: is 2kp+1 prime, and do (a), (b) hold? ==
+   prediction (Bateman-Horn): sum over p of 2 C2 prod_{odd r | k} (r-1)/(r-2) / ln(2kp)
+     k  q prime  predicted  ratio  (a) or (b) fails for p =
+     1     7745     7795.3  0.994  -
+     2     7422     7404.7  1.002  -
+     4     7089     7052.0  1.005  -
+     5     9267     9260.8  1.001  3(a)
+     7     8161     8149.4  1.001  3(a)
+     8     6743     6731.7  1.002  -
+    10     8793     8846.4  0.994  3(ab)
+    11     7345     7327.0  1.002  3(ab), 31(a)
+    13     7162     7117.5  1.006  3(a), 5(a)
+    14     7683     7792.7  0.986  7(a)
+    16     6489     6439.6  1.008  3(a), 11(a)
+    17     6765     6843.0  0.989  3(ab), 7(a), 13(b), 3313(b)
+    19     6745     6745.9  1.000  5(ab), 11(a), 17(a)
+    20     8502     8467.9  1.004  7(ab)
+    22     7013     7015.3  1.000  23(a), 53(a)
+    23     6587     6596.5  0.999  3(a), 13(a)
+    25     8369     8352.9  1.002  3(ab), 5(ab), 23(a)
+    26     6820     6817.9  1.000  3(a), 13(a), 31(a)
+    28     7535     7466.1  1.009  5(a), 11(a), 17(a), 113(a), 227(a), 281(b)
+    29     6424     6438.6  0.998  19(a)
+    31     6450     6397.0  1.008  5(a), 11(a), 101(a)
+    32     6152     6172.0  0.997  3(ab), 7(a), 229(a), 337(a), 757(a)
+    34     6598     6559.6  1.006  29(b), 3797(a)
+    35     9875     9822.4  1.005  3(a), 13(a), 43(a), 61(a), 79(a), 1231(a)
+    37     6288     6293.6  0.999  3(a), 17(a), 443(a), 4397(a)
+    38     6535     6468.4  1.010  3(a), 877(a)
+    40     8233     8120.7  1.014  3(a), 5(a), 11(a), 17(a)
+    41     6271     6237.6  1.005  19(a), 43(a), 163(a)
+    43     6241     6212.5  1.005  5(a), 113(a), 137(a), 6203(a), 13313(a)
+    44     6747     6729.4  1.003  7(a), 31(ab), 37(a), 349(a)
+    46     6185     6328.3  0.977  3(a), 5(a), 11(ab), 821(a), 30509(a)
+    47     6236     6167.1  1.011  3(a), 7(a), 13(a), 19(a), 73(a), 127(a), 20563(a)
+    49     7196     7222.0  0.996  5(a), 1217(a), 6959(a), 45767(a), 116657(a)
+    50     8057     8015.0  1.005  7(a), 13(a), 37(a), 61(a), 601(b)
+   all k <= 200, 3 not dividing k: q prime 896701 times, predicted 895837, ratio 1.0010
+   (a) or (b) failed 870 times in all; with p > 1000: 267; with p > 10^5: 57; only (b): 17
+   exponents whose smallest k is NOT simply the first k (3 not dividing k) with 2kp+1 prime: 1: [(3313, 17, 'b')]
+
+== heuristic against the count, p < 10^6 (78496 primes) ==
+   mean k: observed 13.305, model M0 13.981, model M1 13.280
+   number of p with smallest k > K:
+      K     observed    M0 (independent)   M1 (small primes exact)
+      8        39710         39342.41             39603.91
+     20        15720         17264.95             15671.01
+     30         8108          9546.64              8045.45
+     50         1818          2508.66              1807.97
+     75          311           572.33               343.31
+    100           58           124.31                58.72
+    125            7            27.48                11.01
+    150            3             6.81                 2.32
+    175            0             1.58                 0.44
+    200            0             0.37                 0.09
+    225            0             0.10                 0.02
+    250            0             0.02                 0.00
+    300            0             0.00                 0.00
+   observed max k = 158;  K where the model expects 1 exponent beyond: M0 184, M1 163;  expects 0.1: M0 224, M1 199
+
+== heuristic against the count, 10^6 < p < 10^7 (586081 primes) ==
+   mean k: observed 16.014, model M0 16.794, model M1 16.027
+   number of p with smallest k > K:
+      K     observed    M0 (independent)   M1 (small primes exact)
+      8       334754        330738.77            333872.02
+     20       154860        164476.64            154485.10
+     30        88137         99054.32             88331.84
+     50        24493         31286.12             24858.90
+     75         5710          8665.02              6020.16
+    100         1209          2281.20              1321.99
+    125          294           607.59               311.87
+    150           60           178.03                80.44
+    175           14            49.09                18.99
+    200            4            13.58                 4.60
+    225            1             4.10                 1.19
+    250            0             1.16                 0.29
+    300            0             0.10                 0.02
+   observed max k = 229;  K where the model expects 1 exponent beyond: M0 254, M1 229;  expects 0.1: M0 301, M1 271
+
+== max k below x: K at which the model expects 1 / 0.5 / 0.1 exponents beyond ==
+   (M0: independent tries; M1: divisibility of q by 5..199 as a random sieve)
+   x = 10^5 : M0 124 / 134 / 158    M1 106 / 112 / 134    (ln x)^2 = 133    observed: 113
+   x = 10^6 : M0 184 / 196 / 224    M1 161 / 170 / 196    (ln x)^2 = 191    observed: 158
+   x = 10^7 : M0 254 / 268 / 301    M1 224 / 236 / 265    (ln x)^2 = 260    observed: 229
+   x = 10^8 : M0 335 / 352 / 388    M1 299 / 313 / 344    (ln x)^2 = 339    observed: 352
+   x = 10^9 : M0 428 / 445 / 487    M1 385 / 400 / 436    (ln x)^2 = 429    observed: 401
+   x = 10^10: M0 532 / 550 / 595    M1 482 / 500 / 539    (ln x)^2 = 530    observed: -
+   x = 10^12: M0 770 / 793 / 847    M1 710 / 730 / 778    (ln x)^2 = 763    observed: -
+   x = 10^15: M0 1211 / 1238 / 1304    M1 1130 / 1156 / 1216    (ln x)^2 = 1193    observed: -
+   x = 10^18: M0 1748 / 1781 / 1858    M1 1645 / 1676 / 1748    (ln x)^2 = 1718    observed: -
+
+   [10000, 100000): observed max k = 113; M1 expects 0.47 exponents with k >= that, mean k 11.178 (observed 11.304)
+   [100000, 1000000): observed max k = 158; M1 expects 1.22 exponents with k >= that, mean k 13.593 (observed 13.636)
+   [1000000, 10000000): observed max k = 229; M1 expects 0.81 exponents with k >= that, mean k 15.993 (observed 16.014)
+   [10000000, 100000000): observed max k = 352; M1 expects 0.07 exponents with k >= that, mean k 18.381 (observed 18.398)
+   [100000000, 1000000000): observed max k = 401; M1 expects 0.49 exponents with k >= that, mean k 20.760 (observed 20.778)
+
+== samples: consecutive primes starting at x (no exponent without auxiliary prime in any sample) ==
+   x = 1e+10: 1000000 primes, mean k 23.947 (M1 23.915), median 16, 99% 112, max k 340 at p = 10005042101 (M1 expects 1 beyond K = 341),  ln x = 23.03
+   x = 1e+12: 1000000 primes, mean k 28.656 (M1 28.636), median 20, 99% 133, max k 409 at p = 1000022657591 (M1 expects 1 beyond K = 407),  ln x = 27.63
+   x = 1e+15: 1000000 primes, mean k 35.656 (M1 35.692), median 25, 99% 166, max k 527 at p = 1000000018469209 (M1 expects 1 beyond K = 506),  ln x = 34.54
+   x = 1e+18: 1000000 primes, mean k 42.681 (M1 42.724), median 29, 99% 197, max k 593 at p = 1000000000001745007 (M1 expects 1 beyond K = 605),  ln x = 41.45
+
+== coverage by small k (share of the odd primes in the range whose smallest k is <= K) ==
+   range        primes      k <= 8             k <= 50            k <= 100   k > 200  k > 300
+   < 10^5         9591      5436 (56.68%)      9490 (98.95%)      99.979%          0        0
+   10^5..10^6    68906     33351 (48.40%)     67189 (97.51%)      99.919%          0        0
+   10^6..10^7   586081    251327 (42.88%)    561588 (95.82%)      99.794%          4        0
+   10^7..10^8  5096876   1965565 (38.56%)   4776920 (93.72%)      99.551%        139        1
+   10^8..10^9 45086079  15778781 (35.00%)  41211807 (91.41%)      99.176%       3501       42
+   samples of 10^6 primes: at 10^10 31.10% / 88.14%; at 10^12 26.68% / 83.24%;
+                           at 10^15 22.13% / 76.19%; at 10^18 18.79% / 69.84%
+
+== is the smallest k just the first k (3 not dividing k) with 2kp+1 prime? ==
+   The search records every prime q = 2kp+1 met BEFORE the smallest good k that fails (a) or (b).
+   For all odd primes p < 10^9 this happened exactly once: p = 3313, k = 17, q = 112643,
+   condition (b) (34^34 = 1 mod 112643); its smallest good k is 38.
+   So for every other odd prime below 10^9 the smallest auxiliary prime is the least prime
+   q = 1 (mod 2p), q = 2 (mod 3)   [for p = 3: q = 7].
+
+== how many auxiliary primes does one exponent have? (window k < 8p) ==
+   p = 1009:  187 auxiliary primes with k < 8p
+   p = 10007: 1461 auxiliary primes with k < 8p
+   share of the primes q = 2kp+1 for which (a) holds, by k/p (p = 10007):
+      k/p < 1/8: 71 of 71;  1/8..1/4: 65 of 68;  1/4..1/2: 128 of 139;  1/2..1: 208 of 255;
+      1..2: 304 of 489;  2..4: 384 of 996;  4..8: 301 of 1906
+   (heuristic: about (2k)^2 / q = 2k/p pairs h, h+1 of 2k-th roots of unity are expected, so
+   (a) dies off once k is a few times p; below that almost every prime q works.)
+
+== cost of extending the Lean-checked range from 10^5 to 10^6 (estimates, Lean NOT run) ==
+   quantity                               p < 10^5     10^5 < p < 10^6     ratio
+   certificates                               9,591              68,906       7.2
+   sum of 2k (residue checks)               209,494           1,879,266       9.0
+   sum of k^2 log2 q                        4.87e7              6.43e8      13.2
+   sum of k^3 (log2 q)^2                    3.70e10             7.01e11     18.9
+   sum of sqrt q  (trial division of q)     8.29e6              2.29e8      27.6
+   sum of sqrt p  (trial division of p)     1.95e6              4.88e7      25.0
+   hardest check, k^2 log2 q                3.10e5 (88807)      6.75e5 (437077)   2.2
+   largest q                                20,070,383          289,779,011
+   q above 2^25                                  0               8,093
+   deepest trial division, sqrt(q)/2         2,240               8,511       3.8
+   Size of the compiled files now (.lake/build/lib/lean/Fermat/CaseI, 1.2 GB): per range file
+   5.0 MB at [0,1000), 8.3 MB at [10000,11000), 12.6 MB at [50000,51000), 16.1 MB at
+   [99000,100000).  This is fitted within 2% by  3.9 MB + 80 bytes * (sum of sqrt q + sqrt p)
+   over the file, so the compiled size is governed by the trial-division primality proofs
+   (`by norm_num`), not by the 2k residue checks.  Same formula for 10^5..10^6:
+   80 B * 2.78e8 + 900 * 3.9 MB = about 26 GB (22 times the present 1.2 GB).
+
+== Wendt's resultant, k <= 50: exceptional exponents (output of path_l_wendt.gp) ==
+   For each k, every odd prime p NOT listed: 2kp+1 prime  =>  Case I for p.
+k=1  W: 1 digits = 4 norms (largest 1 digits), 1 primes;  (a) exceptional p: []  (b) exceptional p: []   [0 s]
+k=2  W: 3 digits = 10 norms (largest 1 digits), 2 primes;  (a) exceptional p: []  (b) exceptional p: []   [0 s]
+k=4  W: 10 digits = 22 norms (largest 2 digits), 3 primes;  (a) exceptional p: []  (b) exceptional p: []   [0 s]
+k=5  W: 15 digits = 28 norms (largest 2 digits), 3 primes;  (a) exceptional p: [3]  (b) exceptional p: []   [0 s]
+k=7  W: 28 digits = 36 norms (largest 3 digits), 5 primes;  (a) exceptional p: [3]  (b) exceptional p: []   [0 s]
+k=8  W: 37 digits = 46 norms (largest 3 digits), 5 primes;  (a) exceptional p: []  (b) exceptional p: []   [0 s]
+k=10  W: 57 digits = 70 norms (largest 3 digits), 6 primes;  (a) exceptional p: [3]  (b) exceptional p: [3]   [0 s]
+k=11  W: 69 digits = 52 norms (largest 4 digits), 6 primes;  (a) exceptional p: [3, 31]  (b) exceptional p: [3]   [0 s]
+k=13  W: 96 digits = 60 norms (largest 4 digits), 7 primes;  (a) exceptional p: [3, 5]  (b) exceptional p: []   [0 s]
+k=14  W: 111 digits = 90 norms (largest 4 digits), 9 primes;  (a) exceptional p: [7]  (b) exceptional p: []   [0 s]
+k=16  W: 144 digits = 94 norms (largest 5 digits), 11 primes;  (a) exceptional p: [3, 11]  (b) exceptional p: []   [0 s]
+k=17  W: 163 digits = 76 norms (largest 6 digits), 10 primes;  (a) exceptional p: [3, 7]  (b) exceptional p: [3, 13, 3313]   [0 s]
+k=19  W: 203 digits = 84 norms (largest 6 digits), 12 primes;  (a) exceptional p: [5, 11, 17]  (b) exceptional p: [5]   [0 s]
+k=20  W: 225 digits = 154 norms (largest 5 digits), 12 primes;  (a) exceptional p: [7]  (b) exceptional p: [7]   [0 s]
+k=22  W: 272 digits = 130 norms (largest 6 digits), 15 primes;  (a) exceptional p: [23, 53]  (b) exceptional p: []   [0 s]
+k=23  W: 298 digits = 100 norms (largest 7 digits), 12 primes;  (a) exceptional p: [3, 13]  (b) exceptional p: []   [0 s]
+k=25  W: 351 digits = 148 norms (largest 7 digits), 18 primes;  (a) exceptional p: [3, 5, 23]  (b) exceptional p: [3, 5]   [0 s]
+k=26  W: 380 digits = 150 norms (largest 8 digits), 17 primes;  (a) exceptional p: [3, 13, 31]  (b) exceptional p: [2938213]   [0 s]
+k=28  W: 441 digits = 198 norms (largest 8 digits), 21 primes;  (a) exceptional p: [5, 11, 17, 113, 227]  (b) exceptional p: [281]   [0 s]
+k=29  W: 473 digits = 124 norms (largest 9 digits), 18 primes;  (a) exceptional p: [19]  (b) exceptional p: []   [0 s]
+k=31  W: 540 digits = 132 norms (largest 10 digits), 21 primes;  (a) exceptional p: [5, 11, 101]  (b) exceptional p: []   [0 s]
+k=32  W: 575 digits = 190 norms (largest 10 digits), 24 primes;  (a) exceptional p: [3, 7, 229, 337, 757]  (b) exceptional p: [3]   [0 s]
+k=34  W: 650 digits = 190 norms (largest 10 digits), 26 primes;  (a) exceptional p: [3797]  (b) exceptional p: [29]   [2 s]
+k=35  W: 688 digits = 252 norms (largest 8 digits), 27 primes;  (a) exceptional p: [3, 13, 43, 61, 79, 1231]  (b) exceptional p: []   [0 s]
+k=37  W: 769 digits = 156 norms (largest 12 digits), 25 primes;  (a) exceptional p: [3, 17, 443, 4397]  (b) exceptional p: []   [4 s]
+k=38  W: 811 digits = 210 norms (largest 11 digits), 31 primes;  (a) exceptional p: [3, 877]  (b) exceptional p: []   [1 s]
+k=40  W: 899 digits = 322 norms (largest 10 digits), 33 primes;  (a) exceptional p: [3, 5, 11, 17]  (b) exceptional p: []   [0 s]
+k=41  W: 944 digits = 172 norms (largest 13 digits), 28 primes;  (a) exceptional p: [19, 43, 163]  (b) exceptional p: []   [6 s]
+k=43  W: 1038 digits = 180 norms (largest 13 digits), 33 primes;  (a) exceptional p: [5, 113, 137, 6203, 13313]  (b) exceptional p: []   [88 s]
+k=44  W: 1087 digits = 286 norms (largest 13 digits), 37 primes;  (a) exceptional p: [7, 31, 37, 349]  (b) exceptional p: [31]   [6 s]
+k=46  W: 1188 digits = 250 norms (largest 14 digits), 37 primes;  (a) exceptional p: [3, 5, 11, 821, 30509]  (b) exceptional p: [11]   [0 s]
+k=47  W: 1240 digits = 196 norms (largest 15 digits), 38 primes;  (a) exceptional p: [3, 7, 13, 19, 73, 127, 20563]  (b) exceptional p: []   [199 s]
+k=49  W: 1348 digits = 260 norms (largest 13 digits), 42 primes;  (a) exceptional p: [5, 1217, 6959, 45767, 116657]  (b) exceptional p: []   [0 s]
+k=50  W: 1404 digits = 370 norms (largest 13 digits), 42 primes;  (a) exceptional p: [7, 13, 37, 61]  (b) exceptional p: [601]   [0 s]
+all exceptional [k, p, q] from (a): [[5, 3, 31], [7, 3, 43], [10, 3, 61], [11, 3, 67], [11, 31, 683], [13, 3, 79], [13, 5, 131], [14, 7, 197], [16, 3, 97], [16, 11, 353], [17, 3, 103], [17, 7, 239], [19, 5, 191], [19, 11, 419], [19, 17, 647], [20, 7, 281], [22, 23, 1013], [22, 53, 2333], [23, 3, 139], [23, 13, 599], [25, 3, 151], [25, 5, 251], [25, 23, 1151], [26, 3, 157], [26, 13, 677], [26, 31, 1613], [28, 5, 281], [28, 11, 617], [28, 17, 953], [28, 113, 6329], [28, 227, 12713], [29, 19, 1103], [31, 5, 311], [31, 11, 683], [31, 101, 6263], [32, 3, 193], [32, 7, 449], [32, 229, 14657], [32, 337, 21569], [32, 757, 48449], [34, 3797, 258197], [35, 3, 211], [35, 13, 911], [35, 43, 3011], [35, 61, 4271], [35, 79, 5531], [35, 1231, 86171], [37, 3, 223], [37, 17, 1259], [37, 443, 32783], [37, 4397, 325379], [38, 3, 229], [38, 877, 66653], [40, 3, 241], [40, 5, 401], [40, 11, 881], [40, 17, 1361], [41, 19, 1559], [41, 43, 3527], [41, 163, 13367], [43, 5, 431], [43, 113, 9719], [43, 137, 11783], [43, 6203, 533459], [43, 13313, 1144919], [44, 7, 617], [44, 31, 2729], [44, 37, 3257], [44, 349, 30713], [46, 3, 277], [46, 5, 461], [46, 11, 1013], [46, 821, 75533], [46, 30509, 2806829], [47, 3, 283], [47, 7, 659], [47, 13, 1223], [47, 19, 1787], [47, 73, 6863], [47, 127, 11939], [47, 20563, 1932923], [49, 5, 491], [49, 1217, 119267], [49, 6959, 681983], [49, 45767, 4485167], [49, 116657, 11432387], [50, 7, 701], [50, 13, 1301], [50, 37, 3701], [50, 61, 6101]]
+all exceptional [k, p, q] from (b): [[10, 3, 61], [11, 3, 67], [17, 3, 103], [17, 13, 443], [17, 3313, 112643], [19, 5, 191], [20, 7, 281], [25, 3, 151], [25, 5, 251], [26, 2938213, 152787077], [28, 281, 15737], [32, 3, 193], [34, 29, 1973], [44, 31, 2729], [46, 11, 1013], [50, 601, 60101]]
+k with n^n - 1 not completely factored within 900 s: []
