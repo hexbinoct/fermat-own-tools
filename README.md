@@ -6,6 +6,7 @@ theorem, infinite descent, composition of forms, symmetric functions. Everything
 proved is checked by Lean 4 + Mathlib (`lake build`, no `sorry`, standard axioms only).
 
 **Status: proved for every exponent from 3 to 10** (and every multiple of 3, 4, 5, 7).
+Case I is proved for every prime exponent below 100,000.
 No proof of the full theorem was found. The first open exponents are 11 and 13.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
@@ -22,9 +23,10 @@ historical discussion should be read with ordinary care.
 | **Exponent 5**, complete | `Fermat/Five/Descent.lean` `fermatLastTheoremFive` |
 | **Exponent 7**, complete, integers only | `Fermat/Seven/Quartic.lean` `fermatLastTheoremSeven` |
 | Every exponent 3 ≤ n ≤ 10 | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
-| Exact remaining gap: Case II for primes 11 ≤ p < 100, everything for p ≥ 100 | `fermatLastTheorem_of_gap_from_eleven` |
+| Exact remaining gap: Case II for primes 11 ≤ p < 100,000, everything for p ≥ 100,000 | `Fermat/CaseI/Below100000.lean` `fermatLastTheorem_of_gap_100000` |
 | Sophie Germain's theorem, general auxiliary-prime form | `Fermat/Germain.lean` `caseI` |
-| Case I for every prime exponent p < 100 | `Fermat/CaseIBelow100.lean` `caseI_nat_lt_100` |
+| Case I for every prime exponent p < 100,000 (9,591 exponents, one auxiliary prime each) | `Fermat/CaseI/Below100000.lean` `caseI_nat_lt_100000` |
+| Any solution for exponent 11 has `xyz` divisible by `23·89·947·1409`; similar for 13, 17, 19, 23 | `Fermat/GermainPlan/Lists.lean` `dvd_11` … `dvd_23` |
 | Case I forces `p² ∣ x+y+z` and `x^p ≡ x (mod p²)` | `Fermat/FermatQuotient.lean` `caseI_sq_dvd` |
 | The descent lemma is not a general principle: false for cubes with `a² + 23b²`, `a² + 26b²`, for fifth powers with `a² + 47b²` | `Fermat/Reconstruction.lean` |
 | Barriers: no derivation on ℤ; `(1, ω, ω²)` is a solution over any ring with a cube root of unity; unit solutions mod every prime `q ≡ 1 (mod 3)` | `Fermat/Barriers.lean` |
@@ -56,7 +58,8 @@ The same trick gives nothing new beyond 7: the degree in `q` is 1 for n = 5, 2 f
 | | Route | Outcome |
 |---|---|---|
 | A | Congruences alone | Dead: `1 + (−1) + 0 = 0` is a real solution, and unit solutions exist mod every `q ≡ 1 (3)`. |
-| B | Factor `x^p + y^p`, coprime factors are p-th powers, one auxiliary prime | Case I: Lean for p < 100, Python for all p < 100,000. Whether an auxiliary prime always exists is open. Cannot touch Case II. |
+| B | Factor `x^p + y^p`, coprime factors are p-th powers, one auxiliary prime | Case I: Lean for every p < 100,000 (the hardest is 88,807, which needs `q = 2·113·p + 1`). Whether an auxiliary prime always exists is open. Cannot touch Case II. |
+| J | Sophie Germain's larger plan: primes `q` such that the equation mod `q` forces `q ∣ xyz`; each divides `xyz` in both cases, and infinitely many would finish the proof | Only finitely many exist for each exponent: for 11 they are 23, 89, 947, 1409 and no other up to 200,000 (`experiments/path_j_germain_plan.py`). What survives is a Lean-checked divisibility: any solution for 11 has `xyz` divisible by 2,731,359,181. |
 | C | Descent by composition of binary forms | Works for 3 (Mathlib) and, with a second layer, for 5 (here). For p ≥ 7 the two forms have degree (p−1)/2 in `x, y` and the lemma no longer returns `x, y`. |
 | D | Descent on the Frey curve `Y² = X(X − a^p)(X + b^p)` | Descent speaks about points on the curve, not whether the curve can exist. No elementary counterpart found. |
 | E | Integer analogue of the derivative proof for polynomials | Dead: ℤ has no nonzero derivation. |
@@ -75,6 +78,10 @@ python tools/dk.py sh "lake update"      # first time only: fetch Mathlib + cach
 python tools/dk.py build                 # check everything
 python tools/dk.py lean Fermat/Seven/Quartic.lean
 ```
+
+The certificate files under `Fermat/CaseI/` and `Fermat/GermainPlan/Lists.lean` are generated
+(`tools/gen_case1.py --all 100000`, `tools/gen_germain_plan.py`); the generators only search,
+and Lean re-checks every line.
 
 Experiments (Python + sympy) are in `experiments/`. The rank computation for the exponent-7
 curve used PARI/GP inside the container; it guided the proof and is not part of it.

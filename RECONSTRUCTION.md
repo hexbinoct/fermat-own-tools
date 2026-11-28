@@ -158,8 +158,9 @@ What the record shows **[history]**:
   annotations. The copy itself is lost.
 - In the nearly thirty years of correspondence that followed, he never mentioned the general
   claim again. He posed the cube and fourth-power cases to others as challenges, repeatedly.
-- In 1659 he wrote out for Carcavi a summary of what he had achieved by descent. The general
-  theorem is not in it. (That the cube case is in it is from memory; not confirmed here.)
+- In 1659 he wrote out for Carcavi a summary of what he had achieved by descent. The cube case
+  is in it ("Il n'y a aucun cube divisible en deux cubes", *Œuvres de Fermat* II, pp. 431–436).
+  The general theorem is not.
 - He was capable of trusting a pattern too far. He believed that every number `2^(2^n) + 1` is
   prime, said so for years, and in the same 1659 summary implied that descent proves it. The
   fifth such number is divisible by 641.

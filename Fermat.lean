@@ -9,3 +9,5 @@ import Fermat.Seven.Reduction
 import Fermat.Seven.Quartic
 import Fermat.Frontier
 import Fermat.Reconstruction
+import Fermat.CaseI.Below100000
+import Fermat.GermainPlan.Lists
