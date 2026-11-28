@@ -94,7 +94,7 @@ theorem cubeTwo_descent {x y z : ℤ} (hxy : IsCoprime x y) (h : x ^ 3 + y ^ 3 =
     have hrodd : r % 2 = 1 := by
       have := cube_emod_two r
       omega
-    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form hwv.symm hrodd hr
+    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form hwv.symm hr
     have hstodd : (s + t) % 2 = 1 := by rw [← form_emod_two, ← hrst]; exact hrodd
     obtain ⟨β, rfl⟩ : (3 : ℤ) ∣ α :=
       Int.prime_three.dvd_of_dvd_pow (n := 3) ⟨3 * w, by rw [← hα]; ring⟩
@@ -141,7 +141,7 @@ theorem cubeTwo_descent {x y z : ℤ} (hxy : IsCoprime x y) (h : x ^ 3 + y ^ 3 =
     have hrodd : r % 2 = 1 := by
       have := cube_emod_two r
       omega
-    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form huv hrodd hr
+    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form huv hr
     have hstodd : (s + t) % 2 = 1 := by rw [← form_emod_two, ← hrst]; exact hrodd
     have h3s : ¬ (3 : ℤ) ∣ s := fun ⟨k, hk⟩ =>
       h3 ⟨k * (s ^ 2 - 9 * t ^ 2), by rw [hs, hk]; ring⟩
@@ -247,7 +247,3 @@ theorem nat_cubes_arith_prog {a b c : ℕ} (h : a ^ 3 + c ^ 3 = 2 * b ^ 3) : a =
   · omega
 
 end Fermat.Other
-
-#print axioms Fermat.Other.eq_of_cube_add_cube_eq_two_cube
-#print axioms Fermat.Other.cube_add_cube_eq_two_cube_iff
-#print axioms Fermat.Other.nat_cubes_arith_prog

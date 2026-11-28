@@ -3,25 +3,37 @@ import Mathlib.Data.Int.Lemmas
 import Mathlib.Data.Nat.Prime.Int
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # The form `a² + 3b²` and the one lemma the exponent 3 needs
 
-Fermat studied the numbers `a² + 3b²` himself: he stated which primes they are and that their
-prime factors are of the same shape. Euler's proof of the cube case of Fermat's Last Theorem
-(*Algebra*, 1770) rests on one statement about this form:
+Fermat studied the numbers `a² + 3b²` himself: he stated that every prime which exceeds a
+multiple of 3 by one is of this form (recalled, not checked here against the primary text).
+Euler's proof of the cube case of Fermat's Last Theorem (*Algebra*, 1770) rests on one statement
+about this form:
 
-> **Key lemma** (`cube_form`). If `a`, `b` have no common factor and `a² + 3b²` is an odd cube
-> `r³`, then there are `s`, `t` with
+> **Key lemma** (`cube_form`). If `a`, `b` have no common factor and `a² + 3b²` is a cube `r³`,
+> then there are `s`, `t` with
 > `a = s³ − 9 s t²`, `b = 3 s² t − 3 t³`, and `r = s² + 3t²`.
+
+(The cube is then necessarily odd, that is, `a` and `b` are of opposite parity:
+`odd_of_form_eq_cube`.)
 
 Read with `√−3` this says "`a + b√−3` is the cube of `s + t√−3`". Euler argued exactly so, as if
 the numbers `s + t√−3` had unique factorisation. They do not (`4 = 2·2 = (1 + √−3)(1 − √−3)`), and
 this gap in his proof is well known; so is the repair, which is what is formalised here. Nothing
 below leaves the whole numbers: there is no `√−3`, only pairs and the rule by which they compose.
 
-Everything in this file is classical.
+Everything in this file is classical (Euler 1770 for the lemma; the gap and its repair are
+textbook material). What is done here is a formal proof with integers only.
 
 ## The route
 
@@ -32,19 +44,26 @@ Everything in this file is classical.
 3. **The even case** (`exists_quarter`): an even `a² + 3b²` is four times a number of the same
    form. This is how the bad prime 2 is handled: it only ever enters as `4 = 1² + 3·1²`.
 4. **Every odd prime factor is of the form** (`prime_eq_form`): if an odd prime `p` divides
-   `a² + 3b²` and does not divide `b`, then `p = c² + 3d²`. This is the step Euler skipped. The
-   proof is a descent on the cofactor `m` in `a² + 3b² = p·m`: reduce `a`, `b` modulo `m` to get
-   `a'² + 3b'² = m·m'` with `m' < m`, and compose `(a, b)` with `(a', −b')`; both coordinates of
-   the result are divisible by `m`, which leaves `p·m'` of the form. The reduction needs
-   `|a'|, |b'| < m/2` strictly, which fails for even `m`; then step 3 replaces `m` by `m/4`.
-5. **The key lemma** (`cube_form`), by induction on `r`. Take a prime `p` dividing `r`; it is
-   `c² + 3d²` by step 4. Divide `(a, b)` by it three times (step 2). Each time the same sign of
-   `d` must occur, for otherwise `(c, d)` and `(c, −d)` would both come out and `p` would divide
-   both `a` and `b`. So `(a, b) = (c, d)³ ∘ (i, j)` with `i² + 3j² = (r/p)³`, and the induction
-   hypothesis applies to `(i, j)`.
+   `a² + 3b²` and does not divide `b`, then `p = c² + 3d²`. This is the step missing from
+   Euler's argument. The proof is a descent on the cofactor `m` in `a² + 3b² = p·m`: reduce
+   `a`, `b` modulo `m` to get `a'² + 3b'² = m·m'` with `m' < m`, and compose `(a, b)` with
+   `(a', −b')`; both coordinates of the result are divisible by `m`, which leaves `p·m'` of the
+   form. The reduction needs `|a'|, |b'| < m/2` strictly, which fails for even `m`; then step 3
+   replaces `m` by `m/4`.
+5. **The key lemma** (`cube_form`), by induction on the odd number `r`. Take a prime `p`
+   dividing `r`; it is `c² + 3d²` by step 4. Divide `(a, b)` by it three times (step 2). Each
+   time the same sign of `d` must occur, for otherwise `(c, d)` and `(c, −d)` would both come
+   out and `p` would divide both `a` and `b`. So `(a, b) = (c, d)³ ∘ (i, j)` with
+   `i² + 3j² = (r/p)³`, and the induction hypothesis applies to `(i, j)`.
 
 The last section collects small facts about parity, coprimality and size used by the two
 descents built on this lemma (`Fermat/Three/Descent.lean`, `Fermat/Other/CubeTwo.lean`).
+
+A note on the imports. They are kept narrow on purpose. With `import Mathlib.Tactic` (or
+`import Mathlib`) in scope the same proofs check, but the automation then finds the ring structure
+of `ℤ` through `Int.instNormedCommRing`, and the checked proof terms refer to the real numbers.
+With the imports below no constant these proofs depend on comes from analysis, topology, the real
+or complex numbers, fields, or any quadratic or cyclotomic ring.
 -/
 
 namespace Fermat.Three
@@ -53,12 +72,14 @@ namespace Fermat.Three
 
 /-- The composition rule of the form `a² + 3b²`. -/
 theorem comp_form (a b c d : ℤ) :
-    (a ^ 2 + 3 * b ^ 2) * (c ^ 2 + 3 * d ^ 2) = (a * c - 3 * b * d) ^ 2 + 3 * (a * d + b * c) ^ 2 := by
+    (a ^ 2 + 3 * b ^ 2) * (c ^ 2 + 3 * d ^ 2) =
+      (a * c - 3 * b * d) ^ 2 + 3 * (a * d + b * c) ^ 2 := by
   ring
 
 /-- The same with the other sign. -/
 theorem comp_form' (a b c d : ℤ) :
-    (a ^ 2 + 3 * b ^ 2) * (c ^ 2 + 3 * d ^ 2) = (a * c + 3 * b * d) ^ 2 + 3 * (a * d - b * c) ^ 2 := by
+    (a ^ 2 + 3 * b ^ 2) * (c ^ 2 + 3 * d ^ 2) =
+      (a * c + 3 * b * d) ^ 2 + 3 * (a * d - b * c) ^ 2 := by
   ring
 
 /-- **Division by a prime of the form.** If the prime `P = c² + 3d²` divides `a² + 3b²`, then
@@ -192,8 +213,10 @@ theorem prime_eq_form_aux {p : ℤ} (hp : Prime p) (hp0 : 0 < p) :
         by_contra hneg
         rw [not_lt] at hneg
         have t1 : m * m' ≤ 0 := by nlinarith
-        have t2 : (a - m * k₁) ^ 2 = 0 := by nlinarith [sq_nonneg (a - m * k₁), sq_nonneg (b - m * k₂)]
-        have t3 : (b - m * k₂) ^ 2 = 0 := by nlinarith [sq_nonneg (a - m * k₁), sq_nonneg (b - m * k₂)]
+        have t2 : (a - m * k₁) ^ 2 = 0 := by
+          nlinarith [sq_nonneg (a - m * k₁), sq_nonneg (b - m * k₂)]
+        have t3 : (b - m * k₂) ^ 2 = 0 := by
+          nlinarith [sq_nonneg (a - m * k₁), sq_nonneg (b - m * k₂)]
         have t4 : a = m * k₁ := by
           have := pow_eq_zero_iff (two_ne_zero) |>.mp t2
           linarith
@@ -344,10 +367,8 @@ theorem cube_form_aux : ∀ (n : ℕ) (r a b : ℤ), r.toNat = n → 0 < r → r
     · rw [ha', hs, ht]; ring
     · rw [hb', hs, ht]; ring
 
-/-- **The key lemma** (Euler). If `a`, `b` have no common factor and `a² + 3b²` is the cube of
-an odd number `r`, then `(a, b)` is the cube of a pair `(s, t)`: `a = s³ − 9st²`,
-`b = 3s²t − 3t³`. Moreover `r = s² + 3t²`, and `s`, `t` have no common factor. -/
-theorem cube_form {a b r : ℤ} (hab : IsCoprime a b) (hodd : r % 2 = 1)
+/-- The key lemma for an odd `r`; `cube_form` below removes the hypothesis. -/
+theorem cube_form_of_odd {a b r : ℤ} (hab : IsCoprime a b) (hodd : r % 2 = 1)
     (h : a ^ 2 + 3 * b ^ 2 = r ^ 3) :
     ∃ s t : ℤ, a = s ^ 3 - 9 * s * t ^ 2 ∧ b = 3 * s ^ 2 * t - 3 * t ^ 3 ∧
       r = s ^ 2 + 3 * t ^ 2 ∧ IsCoprime s t := by
@@ -368,17 +389,42 @@ theorem cube_form {a b r : ℤ} (hab : IsCoprime a b) (hodd : r % 2 = 1)
       · rw [ht]; ring
     exact h1.of_mul_left_left.of_mul_right_left
 
-/-- The key lemma, stated with `Odd`. The hypothesis says the same as "`a`, `b` of opposite
-parity" (`form_emod_two`, `cube_emod_two`). -/
-theorem cube_form' {a b r : ℤ} (hab : IsCoprime a b) (hodd : Odd r)
-    (h : a ^ 2 + 3 * b ^ 2 = r ^ 3) :
+/-- If `a`, `b` have no common factor and `a² + 3b²` is a cube, the cube is odd: were it even,
+`a` and `b` would both be odd, and then `a² + 3b²` leaves the remainder 4 on division by 8. -/
+theorem odd_of_form_eq_cube {a b r : ℤ} (hab : IsCoprime a b) (h : a ^ 2 + 3 * b ^ 2 = r ^ 3) :
+    r % 2 = 1 := by
+  by_contra hr
+  obtain ⟨r₁, rfl⟩ : ∃ r₁, r = 2 * r₁ := ⟨r / 2, by omega⟩
+  have hsum : (a + b) % 2 = 0 := by
+    have := cube_emod_two (2 * r₁)
+    rw [← form_emod_two, h]
+    omega
+  have ha : a % 2 = 1 := by
+    by_contra ha
+    have h2 : IsUnit (2 : ℤ) := hab.isUnit_of_dvd' (Int.dvd_of_emod_eq_zero (by omega))
+      (Int.dvd_of_emod_eq_zero (by omega))
+    rw [Int.isUnit_iff] at h2
+    omega
+  obtain ⟨a₁, rfl⟩ : ∃ a₁, a = 2 * a₁ + 1 := ⟨a / 2, by omega⟩
+  obtain ⟨b₁, rfl⟩ : ∃ b₁, b = 2 * b₁ + 1 := ⟨b / 2, by omega⟩
+  obtain ⟨i, hi⟩ := Int.even_mul_succ_self a₁
+  obtain ⟨j, hj⟩ := Int.even_mul_succ_self b₁
+  have e : 8 * r₁ ^ 3 = 8 * (i + 3 * j) + 4 := by linear_combination -h + 4 * hi + 12 * hj
+  omega
+
+/-- **The key lemma** (Euler). If `a`, `b` have no common factor and `a² + 3b²` is a cube `r³`,
+then `(a, b)` is the cube of a pair `(s, t)`: `a = s³ − 9st²`, `b = 3s²t − 3t³`. Moreover
+`r = s² + 3t²`, and `s`, `t` have no common factor. (Here `r` is odd and `a`, `b` are of opposite
+parity; that need not be assumed, by `odd_of_form_eq_cube`.) -/
+theorem cube_form {a b r : ℤ} (hab : IsCoprime a b) (h : a ^ 2 + 3 * b ^ 2 = r ^ 3) :
     ∃ s t : ℤ, a = s ^ 3 - 9 * s * t ^ 2 ∧ b = 3 * s ^ 2 * t - 3 * t ^ 3 ∧
       r = s ^ 2 + 3 * t ^ 2 ∧ IsCoprime s t :=
-  cube_form hab (Int.odd_iff.mp hodd) h
+  cube_form_of_odd hab (odd_of_form_eq_cube hab h) h
 
 /-- The converse, for the record: the cube of a pair has the cube of its value as value. -/
 theorem form_cube (s t : ℤ) :
-    (s ^ 3 - 9 * s * t ^ 2) ^ 2 + 3 * (3 * s ^ 2 * t - 3 * t ^ 3) ^ 2 = (s ^ 2 + 3 * t ^ 2) ^ 3 := by
+    (s ^ 3 - 9 * s * t ^ 2) ^ 2 + 3 * (3 * s ^ 2 * t - 3 * t ^ 3) ^ 2 =
+      (s ^ 2 + 3 * t ^ 2) ^ 3 := by
   ring
 
 /-! ### Small facts for the descents -/
@@ -437,8 +483,8 @@ theorem isCoprime_factors_re {s t : ℤ} (hst : IsCoprime s t) (hodd : (s + t) %
     have := hs3t.add_mul_left_right 1
     convert this using 1
     ring
-  exact ⟨h1, h2, isCoprime_sub_add hs3t (by omega), (isCoprime_two_of_odd (by omega)).mul_left h1,
-    (isCoprime_two_of_odd (by omega)).mul_left h2⟩
+  exact ⟨h1, h2, isCoprime_sub_add hs3t (by omega),
+    (isCoprime_two_of_odd (by omega)).mul_left h1, (isCoprime_two_of_odd (by omega)).mul_left h2⟩
 
 /-- Comparing sizes through cubes: if `A³ = m` and `z³ = m·k·N` with `m, k ≠ 0` and `N > 1`,
 then `|A| < |z|`. -/

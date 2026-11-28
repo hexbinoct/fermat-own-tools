@@ -1,4 +1,5 @@
 import Fermat.CaseIBelow100
+import Fermat.Three.Descent
 import Fermat.FermatQuotient
 import Fermat.Barriers
 
@@ -80,7 +81,7 @@ theorem fermatLastTheorem_of_gap
         rcases hodd with ⟨k, rfl⟩
         omega
       subst h3
-      exact fermatLastTheoremThree
+      exact Three.fermatLastTheoremThree'
   · exact h2 p hp hge
 
 end Fermat

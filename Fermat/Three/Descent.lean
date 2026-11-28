@@ -29,7 +29,10 @@ with `u`, `v` without common factor and of opposite parity.
 In both cases `A` is even and not zero, and `A³` is a proper divisor of `z³`: a smaller solution
 of the same kind (`descent`). This cannot go on for ever (`no_solution`).
 
-The final statement is `fermatLastTheoremThree'`.
+The final statement is `fermatLastTheoremThree'`; for integers, `fermatLastTheoremWith_int_three`.
+From Mathlib only the statement `FermatLastTheoremFor` and the reduction to three numbers without
+a common factor are used. The passage from integers to natural numbers is done by hand, because
+Mathlib's own lemma for it goes through the rational numbers.
 -/
 
 namespace Fermat.Three
@@ -98,7 +101,7 @@ theorem descent {x y z : ℤ} (hxy : IsCoprime x y) (hz : z ≠ 0) (hzev : z % 2
     have hrodd : r % 2 = 1 := by
       have := cube_emod_two r
       omega
-    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form hwv.symm hrodd hr
+    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form hwv.symm hr
     have hstodd : (s + t) % 2 = 1 := by rw [← form_emod_two, ← hrst]; exact hrodd
     obtain ⟨β, rfl⟩ : (3 : ℤ) ∣ α :=
       Int.prime_three.dvd_of_dvd_pow (n := 3) ⟨6 * w, by rw [← hα]; ring⟩
@@ -143,7 +146,7 @@ theorem descent {x y z : ℤ} (hxy : IsCoprime x y) (hz : z ≠ 0) (hzev : z % 2
     have hrodd : r % 2 = 1 := by
       have := cube_emod_two r
       omega
-    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form huv hrodd hr
+    obtain ⟨s, t, hs, ht, hrst, hst⟩ := cube_form huv hr
     have hstodd : (s + t) % 2 = 1 := by rw [← form_emod_two, ← hrst]; exact hrodd
     have h3s : ¬ (3 : ℤ) ∣ s := fun ⟨k, hk⟩ =>
       h3 ⟨k * (s ^ 2 - 9 * t ^ 2), by rw [hs, hk]; ring⟩
@@ -191,9 +194,8 @@ theorem no_solution : ∀ (n : ℕ) (x y z : ℤ), z.natAbs = n → IsCoprime x 
     obtain ⟨x', y', z', hxy', hz', hzev', h', hlt⟩ := descent hxy hz hzev h
     exact ih _ (hn ▸ hlt) x' y' z' rfl hxy' hz' hzev' h'
 
-/-- **Fermat's Last Theorem for the exponent 3**, with whole numbers only (Euler's descent). -/
-theorem fermatLastTheoremThree' : FermatLastTheoremFor 3 := by
-  rw [fermatLastTheoremFor_iff_int]
+/-- The cube case for integers: `a³ + b³ = c³` has no solution in non-zero integers. -/
+theorem fermatLastTheoremWith_int_three : FermatLastTheoremWith ℤ 3 := by
   apply fermatLastTheoremWith_of_fermatLastTheoremWith_coprime
   intro a b c ha hb hc hgcd heq
   have h0 : a ^ 3 + b ^ 3 + (-c) ^ 3 = 0 := by linear_combination heq
@@ -229,7 +231,10 @@ theorem fermatLastTheoremThree' : FermatLastTheoremFor 3 := by
     have := cube_emod_two c
     omega
 
-end Fermat.Three
+/-- **Fermat's Last Theorem for the exponent 3**, with whole numbers only (Euler's descent). -/
+theorem fermatLastTheoremThree' : FermatLastTheoremFor 3 := by
+  intro a b c ha hb hc h
+  exact fermatLastTheoremWith_int_three a b c (by exact_mod_cast ha) (by exact_mod_cast hb)
+    (by exact_mod_cast hc) (by exact_mod_cast h)
 
-#print axioms Fermat.Three.cube_form
-#print axioms Fermat.Three.fermatLastTheoremThree'
+end Fermat.Three

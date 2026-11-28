@@ -1,11 +1,14 @@
+import Fermat.Three.Descent
+import Fermat.Other.FourMinus
 import Fermat.Five.Descent
 import Fermat.Seven.Quartic
 
 /-!
 # The current frontier
 
-Exponents 3, 4 (Mathlib), 5 and 7 (this project) are fully proved, hence every exponent from
-3 to 10 and every multiple of 3, 4, 5 or 7. The first open exponents are 11 and 13, where
+Exponents 3, 4, 5 and 7 are fully proved, all four in this project (3 and 4 are also in
+Mathlib; the proofs used here are `Fermat/Three/` and `Fermat/Other/FourMinus.lean`, which stay
+inside the whole numbers), hence every exponent from 3 to 10 and every multiple of 3, 4, 5 or 7. The first open exponents are 11 and 13, where
 Case I is proved and only Case II is missing.
 -/
 
@@ -15,8 +18,8 @@ namespace Fermat
 theorem fermatLastTheoremFor_of_dvd {n : ℕ} (h : 3 ∣ n ∨ 4 ∣ n ∨ 5 ∣ n ∨ 7 ∣ n) :
     FermatLastTheoremFor n := by
   rcases h with h | h | h | h
-  · exact FermatLastTheoremFor.mono h fermatLastTheoremThree
-  · exact FermatLastTheoremFor.mono h fermatLastTheoremFour
+  · exact FermatLastTheoremFor.mono h Three.fermatLastTheoremThree'
+  · exact FermatLastTheoremFor.mono h Other.fermatLastTheoremFor_four
   · exact FermatLastTheoremFor.mono h Five.fermatLastTheoremFive
   · exact FermatLastTheoremFor.mono h Seven.fermatLastTheoremSeven
 
