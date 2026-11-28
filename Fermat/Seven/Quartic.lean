@@ -1,4 +1,5 @@
 import Fermat.Seven.Reduction
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Exponent 7: descent on the quartic

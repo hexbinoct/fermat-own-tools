@@ -142,16 +142,23 @@ def cond_b(q, k):
     return pow(2 * k, 2 * k, q) != 1
 
 
-def min_aux(p, kmax=100000):
-    """smallest k with 2kp+1 an auxiliary prime (fast: only k = 2p mod 3 unless p = 3)."""
+def min_aux(p, kmax=100000, rejected=None):
+    """smallest k with 2kp+1 an auxiliary prime (fast: only k = 2p mod 3 unless p = 3).
+    If `rejected` is a list, every earlier k with 2kp+1 prime but (a) or (b) false is
+    appended to it as (p, k, "a" / "b" / "ab")."""
     if p == 3:
         ks = (k for k in range(1, kmax + 1) if k % 3)
     else:
         ks = range(2 if p % 3 == 1 else 1, kmax + 1, 3)
     for k in ks:
         q = 2 * k * p + 1
-        if is_prime(q) and cond_b(q, k) and cond_a(q, p, k):
-            return k, q
+        if is_prime(q):
+            b_ok = cond_b(q, k)
+            a_ok = cond_a(q, p, k)
+            if a_ok and b_ok:
+                return k, q
+            if rejected is not None:
+                rejected.append((p, k, ("" if a_ok else "a") + ("" if b_ok else "b")))
     return None
 
 
@@ -182,12 +189,13 @@ def search(lo, hi, table=None, jsonfile=None, chunk=2_000_000):
     sum_k = 0
     sum_k2logq = 0.0          # cost proxy for the Lean certificate: k^2 log2 q
     sum_sqrtq = 0.0           # cost proxy for primality of q by trial division
+    rejected = []             # (p, k, which): 2kp+1 prime, k below the smallest good one
     out = open(table, "w") if table else None
     a = lo
     while a < hi:
         b = min(a + chunk, hi)
         for p in primes_in(a, b):
-            r = min_aux(p)
+            r = min_aux(p, rejected=rejected)
             n += 1
             if r is None:
                 missing.append(p)
@@ -221,11 +229,15 @@ def search(lo, hi, table=None, jsonfile=None, chunk=2_000_000):
         "quantiles_k": {str(f): quantile(ks, f) for f in
                         (0.25, 0.5, 0.75, 0.9, 0.99, 0.999, 0.9999)} if ks else {},
         "sum_k2_log2q": sum_k2logq, "sum_sqrt_q": sum_sqrtq,
+        "rejected_p_k_which": rejected,
         "hist": {str(k): hist[k] for k in sorted(hist)},
     }
     print(f"[{lo}, {hi}): {n} odd primes, {len(missing)} without auxiliary prime, "
           f"max k = {res['max_k']}, mean k = {res['mean_k']:.3f}, max q = {maxq}, "
           f"{res['seconds']} s", flush=True)
+    print(f"   2kp+1 prime but (a) or (b) false, for a k below the smallest good one: "
+          f"{len(rejected)} times; those with p > 1000: {[r for r in rejected if r[0] > 1000]}",
+          flush=True)
     if jsonfile:
         with open(jsonfile, "w") as f:
             json.dump(res, f)

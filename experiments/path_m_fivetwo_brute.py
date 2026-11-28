@@ -1,10 +1,11 @@
 """x^5 + y^5 = 2 z^5: brute-force check of the expected truth, and the local picture.
 
 1. Search: all coprime (x, y) with |x|, |y| <= B. Is (x^5 + y^5)/2 a fifth power?
-   Expected (classical, recalled): only x = y = +-1 and x = -y.
+   Expected (classical, recalled): only x = y = +-1 and x = -y = +-1.
 2. Modulo 25: which residues of 2^k admit x^5 + y^5 = 2^k z^5 with 5 not dividing z?
    (Decides which members of the family x^5 + y^5 = 2^k z^5 have a "first case" at all.)
 3. Modulo 125 and 625: does a congruence alone force 25 | x - y when 5 does not divide z?
+   (It does not. The four-component argument sketched in Fermat/Other/FiveTwo.lean does force it.)
 """
 from math import gcd
 
@@ -50,17 +51,6 @@ def local25():
 
 def local_higher(m):
     q = 5 ** m
-    bad = 0
-    tot = 0
-    for x in range(q):
-        if x % 5 == 0:
-            continue
-        x5 = pow(x, 5, q)
-        for y in range(x % 5, q, 5):
-            t = (x5 + pow(y, 5, q)) % q
-            # is t = 2 z^5 for some unit z?
-            tot += 1
-    # cheaper: enumerate z
     fifth = {}
     for z in range(q):
         if z % 5:

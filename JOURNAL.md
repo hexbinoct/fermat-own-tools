@@ -42,7 +42,9 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
 | Q11 | Case I beyond 100,000: how far does the smallest auxiliary prime stay small, and can the certificates be made to scale to a million | open |
 | Q12 | A sharper bound on restrictive primes proved from scratch (Dickson's, by counting solutions modulo `q`), so that the lists for 17, 19, 23 can be made complete | open |
-| Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | active |
+| Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
+| Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | active |
+| Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | active |
 
 ## Log
 
@@ -338,4 +340,41 @@ Where it stops: `k = 23` needs the factorisation of `46⁴⁶ − 1`, which the 
 factoring routine cannot do; PARI could. More to the point, no finite set of families covers
 every exponent, and nothing here says that some `k` works for each `p`. That half of Q5
 stays open.
+
+### 20. 2026-11-28: what "whole numbers only" means once the kernel has checked it (Q13, done)
+
+`tools/Audit.lean` walks everything a theorem's proof depends on, down to the axioms, and
+sorts it by the Mathlib area it is defined in. Run with
+`lake env lean --run tools/Audit.lean --table`. "Foreign" means: real or complex numbers,
+analysis, topology, number fields, cyclotomic or quadratic rings. Remainders modulo `q`,
+polynomials and rational numbers are reported separately.
+
+First result: before any change, exponent 7, exponent 4 and `x⁴ − y⁴ = z²` formally depended
+on the real numbers (831 constants). Not through any mathematical step: with all of Mathlib
+imported, Lean found "a product of integers is zero only if a factor is" through the absolute
+value on ℤ, which takes real values. Narrow imports (`Fermat/Seven/`,
+`Fermat/Other/FourMinus.lean`) or switching that one route off (`Fermat/Scoreboard.lean`,
+`Fermat/Five/`) removes it. Also removed: a detour through the rationals in the last line of
+the exponent 7 proof (Mathlib's bridge between the statement for integers and for natural
+numbers goes through ℚ).
+
+After the changes:
+
+| Theorem | Foreign | Also reported |
+|---|---|---|
+| Exponent 3 (`fermatLastTheoremThree'`), `x³ + y³ = 2z³` | none | none beyond ideals of ℤ (through "Bézout" in Mathlib) |
+| Exponent 7 | none | remainders modulo 7 |
+| Exponent 4, `x⁴ − y⁴ = z²` | none | rationals: Mathlib's classification of right triangles parametrises the circle over ℚ |
+| Exponent 5 | quadratic-ring structures (136 constants) | rationals (bridge lemma) |
+| Case I chain, Germain's lists, finiteness | none | remainders, polynomials (roots of `Xⁿ − 1`), group theory |
+| Exponents 3 to 10; the gap theorem | only through exponent 5 | as above |
+
+For contrast, Mathlib's own proof of exponent 3 reaches number fields, cyclotomic rings,
+analysis and measure theory (thousands of constants); this project's reaches none.
+
+What this changes: "integers only" for exponents 3 and 7 is now a checked property, not a
+description. For exponent 5 it is not yet true in this sense: the proof treats pairs
+`(a, b)` as elements of a ring structure from Mathlib. That is bookkeeping and can be
+replaced by explicit formulas on pairs (new item Q14). For exponent 4 the rationals enter
+through a borrowed lemma (new item Q15).
 

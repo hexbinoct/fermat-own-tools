@@ -4,8 +4,9 @@ import Fermat.GermainPlan.Finite
 # Certificates for a complete list of restrictive primes
 
 `Fermat/GermainPlan/Finite.lean` bounds the restrictive primes for an odd exponent `p` by
-`schurBound p`. To turn that into a complete list one has to show that every other prime below
-the bound is *not* restrictive. This file has the tools; the lists themselves are generated
+`schurBound p`, and `Fermat/GermainPlan/Lines.lean` by a number of order `p ^ 4`. To turn a
+bound into a complete list one has to show that every other prime below it is *not*
+restrictive. This file has the tools; the lists themselves are generated
 (`Fermat/GermainPlan/Complete.lean`).
 
 * A prime `q > 2` with `p` prime to `q - 1` is never restrictive: every residue is a `p`-th
@@ -123,11 +124,11 @@ theorem CoveredOn.append {p : ℕ} {exc : List ℕ} {a b c : ℕ} (h1 : CoveredO
 
 /-! ## From a table to a complete list -/
 
-/-- For an odd prime exponent `p`: if the tables cover everything from `2p + 1` to beyond
-`schurBound p`, then the restrictive primes are `2` and those on the list `exc`, at most. -/
-theorem eq_two_or_mem_of_restrictive {p : ℕ} (hp : p.Prime) (hodd : Odd p) {exc : List ℕ}
-    {hi : ℕ} (hc : CoveredOn p exc (2 * p + 1) hi) (hhi : schurBound p < hi) {q : ℕ}
-    (hq : q.Prime) (hr : Restrictive p q) : q = 2 ∨ q ∈ exc := by
+/-- For an odd prime exponent `p`: if the tables cover everything from `2p + 1` up to `hi`,
+then a restrictive prime below `hi` is `2` or on the list `exc`. -/
+theorem eq_two_or_mem_of_restrictive_of_lt {p : ℕ} (hp : p.Prime) (hodd : Odd p)
+    {exc : List ℕ} {hi : ℕ} (hc : CoveredOn p exc (2 * p + 1) hi) {q : ℕ} (hq : q.Prime)
+    (hr : Restrictive p q) (hlt : q < hi) : q = 2 ∨ q ∈ exc := by
   by_cases h2 : q = 2
   · exact Or.inl h2
   right
@@ -150,6 +151,14 @@ theorem eq_two_or_mem_of_restrictive {p : ℕ} (hp : p.Prime) (hodd : Odd p) {ex
   have hge : 2 * p + 1 ≤ q := by
     have := Nat.le_mul_of_pos_right (2 * p) ht0
     omega
-  exact hc q hge (lt_of_le_of_lt (le_schurBound_of_restrictive hodd hq hr) hhi) hmod hq hr
+  exact hc q hge hlt hmod hq hr
+
+/-- For an odd prime exponent `p`: if the tables cover everything from `2p + 1` to beyond
+`schurBound p`, then the restrictive primes are `2` and those on the list `exc`, at most. -/
+theorem eq_two_or_mem_of_restrictive {p : ℕ} (hp : p.Prime) (hodd : Odd p) {exc : List ℕ}
+    {hi : ℕ} (hc : CoveredOn p exc (2 * p + 1) hi) (hhi : schurBound p < hi) {q : ℕ}
+    (hq : q.Prime) (hr : Restrictive p q) : q = 2 ∨ q ∈ exc :=
+  eq_two_or_mem_of_restrictive_of_lt hp hodd hc hq hr
+    (lt_of_le_of_lt (le_schurBound_of_restrictive hodd hq hr) hhi)
 
 end Fermat

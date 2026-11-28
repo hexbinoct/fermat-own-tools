@@ -1,8 +1,88 @@
 import Fermat.Five.Descent
 
+/-!
+# Two fifth powers that add up to twice a fifth power: `x⁵ + y⁵ = 2z⁵`
+
+Said with a picture: three fifth powers `x⁵, z⁵, y⁵` in arithmetic progression. The expected
+truth is that only the obvious solutions exist: `x = y = z`, and `x = −y` with `z = 0`. A search
+over all pairs without common factor up to 3000 finds no other
+(`experiments/path_m_fivetwo_brute.py`). The statement is classical; it is **not fully proved
+here**. This file proves the part that the tools of the exponent 5 reach, and pins down the part
+they do not.
+
+## What is proved
+
+Everything below uses whole numbers and pairs `(a, b)` with the form `a² + ab − b²` only: the key
+lemma of `Fermat/Five/Golden.lean` and the descent of `Fermat/Five/Descent.lean`.
+
+* **The case `5 ∣ z`, for every power of 2 at once** (`FiveTwo.z_eq_zero_of_five_dvd`): if `x`, `y`
+  have no common factor and `x⁵ + y⁵ = 2^k z⁵` with `5 ∣ z`, then `z = 0`. The descent of the
+  exponent 5 runs as it stands. The reason is one line: the form `a² + ab − b²` is odd on a pair
+  without common factor, so the powers of 2 never reach the factor that the key lemma is applied
+  to. The statement the descent runs on becomes "`2^k·5⁴·b·M(a, b)` is a fifth power"; each step
+  doubles `k` and shrinks `b`. For `k = 0` this is the case `5 ∣ z` of Fermat's own equation.
+* **The factors 4 and 16, completely** (`five_add_five_eq_four_five`,
+  `five_add_five_eq_sixteen_five`): `x⁵ + y⁵ = 4z⁵` and `x⁵ + y⁵ = 16z⁵` only for `z = 0`.
+  Here a count modulo 25 forces `5 ∣ z`.
+* **The factor 2, up to one case** (`eq_of_five_add_five_eq_two_five_of_firstCase`): the expected
+  statement follows from the case "`x`, `y` without common factor, `5 ∤ z`" (`FiveTwo.FirstCase`).
+  Unconditionally: in a solution without common factor and with `z ≠ 0`, `5 ∤ z`
+  (`five_not_dvd_of_five_add_five_eq_two_five`).
+* **What one application of the key lemma gives in that case** (`FiveTwo.firstCase_structure`),
+  and the remaining gap as a statement about one pair (`FiveTwo.FirstCaseSystem`,
+  `FiveTwo.firstCase_of_system`).
+
+## What is not proved, and where the descent stops
+
+The case `5 ∤ z` of the factor 2. (For the factor 8 the case `5 ∤ z` is open too; there
+`5 ∤ x − y`, so the key lemma does not even apply.)
+
+1. No congruence can remove it, because the obvious solution `x = y = z = 1` lives in it.
+   Modulo 25 the equation only says `x ≡ y (mod 5)` (`FiveTwo.five_dvd_sub_of_not_dvd`).
+2. Write `x = u + v`, `y = u − v`. Then `u·(u⁴ + 10u²v² + 5v⁴) = z⁵`, the factors have no common
+   factor, `u = e⁵`, and the cofactor is the value of the form at `(u² + 3v², 4v²)`. Since `5 ∣ v`
+   the key lemma applies: this pair is the fifth power of a pair `(a, b)`.
+3. In Fermat's equation the second entry of that fifth power was `5r²`, with `r` the very number
+   the first factor makes a fifth power; so `b·M(a, b)` was a fifth power again and the step
+   repeated. Here the second entry is `4v²`, and `v = (x − y)/2` is the *free* number: the result
+   is `M(a, b) = w²` with `b = 20s²`, **a square, not a fifth power**. The fifth power `e⁵` sits in
+   the first entry, mixed with `v`: `e¹⁰ + 75s²w² = R(a, b)`, that is `4e¹⁰ = F(a, b)` with
+   `F = 4a⁵ − 15a⁴b + 10a³b² − 20a²b³ − 5ab⁴ − 3b⁵`.
+4. Neither relation can be descended on with pairs (computed,
+   `experiments/path_m_fivetwo_curve.gp`):
+   * `M(a, b) = w²` is a curve with infinitely many points (rank 1); the condition `b = 20s²` asks
+     for a term of an elliptic sequence to be ten times a square. None among the first 30 points,
+     but that is a search, not a descent.
+   * `F` does not factor, neither over the whole numbers nor over the pairs (its group has order
+     20), so there is no factor to which a "fifth power" lemma could be applied. Behind this is a
+     unit: `F` is the trace of `η³·(conjugate of (a, b))⁵`, and `η³` is not a fifth power. In the
+     case `5 ∣ z` the corresponding expression is `5·b·M(a, b)`, which splits.
+
+So the smaller object the step produces is not a solution of this equation, nor of a companion
+`x⁵ + y⁵ = 2^a 5^b z⁵` in whole numbers.
+
+A route that should close the case, derived on paper only and not formalised: numbers with
+*four* whole-number components (fifth roots of unity). There `u + v·τ = α⁵` with
+`τ = (1 − ζ)/(1 + ζ)`, hence `α⁵ + ᾱ⁵ = 2e⁵`: the same equation one level up, and the descent runs
+on the power of 5 in `x − y`, over the pairs instead of the whole numbers. The identities and
+local facts it uses are checked in `experiments/path_m_fivetwo_zeta.gp`.
+
+## Classical sources (recalled, not checked against the texts)
+
+The case `5 ∣ z` and the factors 4, 16 are of the kind treated by Dirichlet (1825–1828) and
+Lebesgue (1843) for `x⁵ + y⁵ = A z⁵`. The complete statement for the factor 2 is 20th-century
+(Dénes 1952, by Kummer's methods; Darmon and Merel 1997 for all exponents).
+-/
+
+-- Without this, `NoZeroDivisors ℤ` is found through the norm on ℤ, whose values are real
+-- numbers, and the proof terms then refer to ℝ for no mathematical reason (`tools/Audit.lean`).
+attribute [-instance] NormMulClass.toNoZeroDivisors
+
 namespace Fermat.Other
 
 open Fermat.Five
+
+namespace FiveTwo
 
 /-! ### Bookkeeping on the form `N` and the quartic `M` -/
 
@@ -303,6 +383,10 @@ theorem exists_coprime_solution {A c x y z : ℤ} (hA : A * c = 32) (hc : (2 : �
   apply mul_left_cancel₀ hc0
   linear_combination e2 - w' ^ 5 * hA
 
+end FiveTwo
+
+open FiveTwo
+
 /-! ### Results for the factors 4 and 16 (complete) -/
 
 /-- **`x⁵ + y⁵ = 4z⁵` only for `z = 0`** (and then `x = −y`). -/
@@ -327,6 +411,19 @@ theorem five_add_five_eq_sixteen_five {x y z : ℤ} (h : x ^ 5 + y ^ 5 = 16 * z 
   have : z' = 0 :=
     z_eq_zero_of_five_dvd (k := 4) hcop (by rw [h']; norm_num) (five_dvd_of_sixteen h')
   rw [hz, this, mul_zero]
+
+/-- All solutions of `x⁵ + y⁵ = 4z⁵`. -/
+theorem five_add_five_eq_four_five_iff {x y z : ℤ} :
+    x ^ 5 + y ^ 5 = 4 * z ^ 5 ↔ x = -y ∧ z = 0 := by
+  have hinj := (Odd.strictMono_pow (R := ℤ) (by decide : Odd 5)).injective
+  constructor
+  · intro h
+    obtain rfl := five_add_five_eq_four_five h
+    exact ⟨hinj (by show x ^ 5 = (-y) ^ 5; linear_combination h), rfl⟩
+  · rintro ⟨rfl, rfl⟩
+    ring
+
+namespace FiveTwo
 
 /-! ### The factor 2: what the method gives when `5 ∤ z` -/
 
@@ -463,9 +560,112 @@ theorem firstCase_structure {x y z : ℤ} (hxy : IsCoprime x y) (h : x ^ 5 + y ^
     intro hd
     exact h5 (hz ▸ Dvd.dvd.mul_left hd e)
   obtain ⟨v1, rfl⟩ := h5v
+  have hbM : b * M a b = 20 * v1 ^ 2 := by linarith
   have h5b : (5 : ℤ) ∣ b := by
-    have h1 : (5 : ℤ) ∣ b * M a b := ⟨4 * v1 ^ 2, by linear_combination (-1 / 5 : ℤ) * 0 + 0⟩
-    sorry
-  sorry
+    have h1 : (5 : ℤ) ∣ b * M a b := ⟨4 * v1 ^ 2, by rw [hbM]; ring⟩
+    rcases prime_five.dvd_mul.mp h1 with h2 | h2
+    · exact h2
+    · exfalso
+      have := h5M.isUnit_of_dvd' (dvd_refl 5) h2
+      rw [Int.isUnit_iff] at this
+      omega
+  obtain ⟨b1, rfl⟩ := h5b
+  -- `b₁ · M = (2v₁)²` with factors without common factor: both are squares
+  have hb1M : M a (5 * b1) * b1 = (2 * v1) ^ 2 := by linarith
+  have hcopM : IsCoprime (M a (5 * b1)) b1 := (isCoprime_right_M hab).symm.of_mul_right_right
+  have hMnn : 0 ≤ M a (5 * b1) := by
+    have h16 := sixteen_M a (5 * b1)
+    have t1 : (0 : ℤ) ≤ (2 * a + 5 * b1) ^ 4 := by positivity
+    have t2 : (0 : ℤ) ≤ 10 * (2 * a + 5 * b1) ^ 2 * (5 * b1) ^ 2 := by positivity
+    have t3 : (0 : ℤ) ≤ 5 * (5 * b1) ^ 4 := by positivity
+    linarith
+  obtain ⟨w, hw⟩ : ∃ w : ℤ, M a (5 * b1) = w ^ 2 := by
+    obtain ⟨w, hw | hw⟩ := Int.sq_of_isCoprime hcopM hb1M
+    · exact ⟨w, hw⟩
+    · exact ⟨w, by nlinarith [sq_nonneg w]⟩
+  have h2w : ¬ (2 : ℤ) ∣ w := by
+    intro hd
+    have h2M := isCoprime_two_M hab
+    rw [hw, Int.prime_two.coprime_iff_not_dvd] at h2M
+    exact h2M (dvd_pow hd two_ne_zero)
+  have hw0 : w ≠ 0 := by
+    rintro rfl
+    exact h2w (dvd_zero 2)
+  have hwv : w ∣ 2 * v1 := by
+    apply (Int.pow_dvd_pow_iff (n := 2) (by norm_num)).mp
+    exact ⟨b1, by rw [← hw, hb1M]⟩
+  obtain ⟨t, ht⟩ := hwv
+  have hb1 : b1 = t ^ 2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hw0)
+    have e2 : (2 * v1) ^ 2 = (w * t) ^ 2 := by rw [ht]
+    rw [hw] at hb1M
+    linear_combination hb1M + e2
+  have h2t : (2 : ℤ) ∣ t := by
+    have h1 : (2 : ℤ) ∣ w * t := ⟨v1, ht.symm⟩
+    exact (Int.prime_two.dvd_mul.mp h1).resolve_left h2w
+  obtain ⟨s, rfl⟩ := h2t
+  have hv1 : v1 = w * s := by linarith
+  have hb : 5 * b1 = 20 * s ^ 2 := by rw [hb1]; ring
+  rw [hb] at hab hNab hw hre
+  refine ⟨e, f, a, s, w, ?_, ?_, hz, hab, hNab, hw, ?_⟩
+  · rw [he]; ring
+  · rw [hv1]; ring
+  · rw [← hre, he, hv1]; ring
+
+/-! ### The factor 2: the result, and the exact gap -/
+
+/-- **The case that is not proved here**: `x`, `y` without common factor and `5 ∤ z`. -/
+def FirstCase : Prop :=
+  ∀ x y z : ℤ, IsCoprime x y → x ^ 5 + y ^ 5 = 2 * z ^ 5 → ¬ (5 : ℤ) ∣ z → x = y
+
+/-- The same gap after one application of the key lemma: a statement about one pair `(a, 20s²)`
+and two further whole numbers. -/
+def FirstCaseSystem : Prop :=
+  ∀ e a s w : ℤ, IsCoprime a (20 * s ^ 2) → M a (20 * s ^ 2) = w ^ 2 →
+    e ^ 10 + 75 * s ^ 2 * w ^ 2 = R a (20 * s ^ 2) → s = 0
+
+theorem firstCase_of_system (H : FirstCaseSystem) : FirstCase := by
+  intro x y z hxy h h5
+  obtain ⟨e, f, a, s, w, -, hv, -, hab, -, hM, hR⟩ := firstCase_structure hxy h h5
+  have hs := H e a s w hab hM hR
+  rw [hs] at hv
+  linarith
+
+end FiveTwo
+
+/-- **In a solution without common factor, `5 ∤ z`** (unless `z = 0`). Unconditional. -/
+theorem five_not_dvd_of_five_add_five_eq_two_five {x y z : ℤ} (hxy : IsCoprime x y)
+    (h : x ^ 5 + y ^ 5 = 2 * z ^ 5) (hz : z ≠ 0) : ¬ (5 : ℤ) ∣ z := fun h5 =>
+  hz (z_eq_zero_of_five_dvd (k := 1) hxy (by rw [h]; norm_num) h5)
+
+/-- **`x⁵ + y⁵ = 2z⁵` has only the obvious solutions, given the case `5 ∤ z`.** -/
+theorem eq_of_five_add_five_eq_two_five_of_firstCase (H : FirstCase) {x y z : ℤ}
+    (h : x ^ 5 + y ^ 5 = 2 * z ^ 5) : x = y ∨ z = 0 := by
+  by_cases h0 : x = 0 ∧ y = 0
+  · left
+    rw [h0.1, h0.2]
+  obtain ⟨d, x', y', z', hx, hy, hz, hcop, h'⟩ :=
+    exists_coprime_solution (A := 2) (c := 16) (by norm_num) (by norm_num) h h0
+  by_cases h5 : (5 : ℤ) ∣ z'
+  · right
+    have : z' = 0 := z_eq_zero_of_five_dvd (k := 1) hcop (by rw [h']; norm_num) h5
+    rw [hz, this, mul_zero]
+  · left
+    rw [hx, hy, H x' y' z' hcop h' h5]
+
+/-- All solutions of `x⁵ + y⁵ = 2z⁵`, given the case `5 ∤ z`: either `x = y = z`, or `x = −y`
+and `z = 0`. -/
+theorem five_add_five_eq_two_five_iff_of_firstCase (H : FirstCase) {x y z : ℤ} :
+    x ^ 5 + y ^ 5 = 2 * z ^ 5 ↔ (x = z ∧ y = z) ∨ (x = -y ∧ z = 0) := by
+  have hinj := (Odd.strictMono_pow (R := ℤ) (by decide : Odd 5)).injective
+  constructor
+  · intro h
+    rcases eq_of_five_add_five_eq_two_five_of_firstCase H h with rfl | rfl
+    · left
+      have : x = z := hinj (by show x ^ 5 = z ^ 5; linarith)
+      exact ⟨this, this⟩
+    · right
+      exact ⟨hinj (by show x ^ 5 = (-y) ^ 5; linear_combination h), rfl⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> ring
 
 end Fermat.Other

@@ -14,6 +14,10 @@ Stated against Mathlib's official `FermatLastTheorem`.
 * everything else is untouched by the elementary methods of this project.
 -/
 
+-- Without this, `NoZeroDivisors ℤ` is found through the norm on ℤ, whose values are real
+-- numbers, and the proof terms then refer to ℝ for no mathematical reason (`tools/Audit.lean`).
+attribute [-instance] NormMulClass.toNoZeroDivisors
+
 namespace Fermat
 
 /-- Case II for the exponent `p`: no solution in which `p` divides one of the three numbers.

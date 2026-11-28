@@ -23,10 +23,12 @@
 \\ Everything printed is COMPUTED.  Run:  gp -q experiments/path_l_wendt.gp < /dev/null
 
 default(parisizemax, 1000000000);    \\ the quadratic sieve inside factor() needs room
+default(factor_proven, 1);           \\ large factors proved prime, not only pseudoprime
 
 KMIN = 1;
 KMAX = 50;
-TLIM = 120;          \\ seconds allowed per cyclotomic value Phi_d(n) of n^n - 1
+TLIM = 900;          \\ seconds allowed per cyclotomic value Phi_d(n) of n^n - 1
+                     \\ (the slowest, Phi_47(94), took about 2 minutes; whole run about 6)
 
 orbnorms(m) =
 {
@@ -55,7 +57,7 @@ tryfactor(N) =
   F = factor(N, 2^22);                      \\ trial division only; last entry may be composite
   Q = List();
   for (i = 1, matsize(F)[1],
-    if (ispseudoprime(F[i, 1]), listput(Q, F[i, 1]), C *= F[i, 1]^F[i, 2]));
+    if (isprime(F[i, 1]), listput(Q, F[i, 1]), C *= F[i, 1]^F[i, 2]));
   if (C > 1,
     G = alarm(TLIM, factor(C));
     if (type(G) == "t_ERROR",

@@ -231,19 +231,22 @@ def main():
             tot_obs += row["q_prime"]
             tot_pred += pred
             nfail += len(row["fails"])
-            if k <= 50 or row["fails"]:
+            if k <= 50:
                 fl = ", ".join(f"{p}({w})" for p, w in row["fails"]) or "-"
                 print(f"   {k:>3} {row['q_prime']:>8} {pred:>10.1f} {row['q_prime'] / pred:>6.3f}  {fl}")
-        print(f"   all k in the file: q prime {tot_obs} times, predicted {tot_pred:.0f}, "
-              f"ratio {tot_obs / tot_pred:.4f}; (a) or (b) failed {nfail} times")
+        allf = [(int(ks), p, w) for ks, row in d["rows"].items() for p, w in row["fails"]]
+        kall = max(int(ks) for ks in d["rows"])
+        print(f"   all k <= {kall}, 3 not dividing k: q prime {tot_obs} times, predicted "
+              f"{tot_pred:.0f}, ratio {tot_obs / tot_pred:.4f}")
+        print(f"   (a) or (b) failed {nfail} times in all; with p > 1000: "
+              f"{sum(1 for f in allf if f[1] > 1000)}; with p > 10^5: "
+              f"{sum(1 for f in allf if f[1] > 10 ** 5)}; only (b): "
+              f"{sum(1 for f in allf if f[2] == 'b')}")
         # for which p did a failure of (a)/(b) actually delay the smallest k?
         kmin = dict(zip(p6.tolist(), k6.tolist()))
-        hit = sorted({p for ks, row in d["rows"].items() for p, _ in row["fails"]
-                      if int(ks) < kmin[p]})
-        print(f"   exponents whose smallest k is NOT simply the first k with 2kp+1 prime: "
-              f"{len(hit)}; the largest: {hit[-12:]}")
-        for lo in (100, 1000, 10000, 100000):
-            print(f"      of these, p > {lo}: {sum(1 for p in hit if p > lo)}")
+        hit = sorted({(p, k, w) for k, p, w in allf if k < kmin[p]})
+        print(f"   exponents whose smallest k is NOT simply the first k (3 not dividing k) "
+              f"with 2kp+1 prime: {len(hit)}: {hit}")
         print()
 
     # ---------------------------------------------------------------- heuristic, per range

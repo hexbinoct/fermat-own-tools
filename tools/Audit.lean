@@ -5,7 +5,9 @@ import Lean
 
 The project says of some proofs that they use "whole numbers only".  Prose cannot settle that:
 a tactic or an instance path can pull in the real numbers behind a statement about `ℤ` without
-any trace in the source.  This script reads the compiled proof terms instead.
+any trace in the source.  (It happened: under `import Mathlib`, `NoZeroDivisors ℤ` was found
+through `NormMulClass.toNoZeroDivisors`, that is, through the norm on `ℤ` with values in `ℝ`.)
+This script reads the compiled proof terms instead.
 
 For each theorem named, it walks every constant the proof term depends on, transitively (the
 same walk as `#print axioms`: type and value of every definition and theorem, type and
@@ -13,53 +15,71 @@ constructors of every inductive type), looks up the module each constant is defi
 reports
 
 * (a) the axioms;
-* (b) the modules, grouped into areas (see `rules` below), with the number of constants;
-* (c) for each area that is not plain whole-number material, where it enters: the dependency
-  edges that cross into the area, and one shortest chain from the theorem down to it.
+* (b) the modules, grouped into areas (`rules` and `componentRules` below), with the number of
+  constants in each;
+* (c) for each area that is not plain whole-number material, where it enters: the constants
+  of the area that are referred to from outside it, who refers to them (project constants
+  first), and one shortest chain from the theorem down to the area;
+* a summary: per theorem, and as two tables theorem × area.
 
 ## Usage
 
-From the project root, with the project built (the script only reads `.olean` files):
+From the project root, with the project built (the script only reads `.olean` files, it
+compiles nothing; about half a minute for the default list):
 
 ```
 lake env lean --run tools/Audit.lean                      # the headline theorems, full report
-lake env lean --run tools/Audit.lean --table              # only the summary table
+lake env lean --run tools/Audit.lean --table              # only the summary and the tables
+lake env lean --run tools/Audit.lean --strict --table     # exit code 3 if anything is foreign
 lake env lean --run tools/Audit.lean Fermat.caseI Fermat.Seven.fermatLastTheoremSeven
 lake env lean --run tools/Audit.lean --import Fermat.Germain Fermat.caseI
 lake env lean --run tools/Audit.lean --modules Fermat.caseI      # also list every module
-lake env lean --run tools/Audit.lean --edges 40 Fermat.caseI     # more entry edges per area
-lake env lean --run tools/Audit.lean --why Real Fermat.caseI     # chain to one constant
+lake env lean --run tools/Audit.lean --edges 40 Fermat.caseI     # more entry targets per area
+lake env lean --run tools/Audit.lean --why Rat Fermat.caseI      # shortest chain to a constant
 ```
 
-`--import M` (repeatable) replaces the default list of modules to load.  Exit code 1 if a name
-is not found.
+Names are full constant names; any constant can be audited, including Mathlib's (for example
+`--import Mathlib.NumberTheory.FLT.Basic FermatLastTheoremFor fermatLastTheoremFor_iff_int`).
+`--import M` (repeatable) replaces the default list of modules to load.  Exit code: 0; 1 if a
+name was not found; 2 for a bad option; with `--strict`, 3 if some audited constant reaches a
+foreign area or an axiom other than `propext`, `Classical.choice`, `Quot.sound`.
+
+After editing a file, its `.olean` must be rebuilt before the audit sees the change.
 
 ## What "whole numbers only" means here
 
-Areas are in three tiers.
+Every module belongs to one area, every area to one of three tiers.
 
-* **foreign** (tier `F`): a constant from a module about the real or complex numbers,
-  analysis, topology, filters, measure theory, p-adic numbers, number fields, cyclotomic
-  rings, quadratic rings (`ℤ[√d]`, `QuadraticAlgebra`, Gaussian integers), field extensions
-  and Galois theory.  A proof is **whole numbers only** if its closure contains no constant
-  of tier `F`.
-* **reported** (tier `R`): things that are not themselves whole numbers but are finite or
-  formal bookkeeping over them, listed so the reader can judge: `ℚ`, `ZMod q` (remainders),
-  finite fields, polynomials, ideals and modules, abstract group theory, cardinals.
+* **foreign** (tier `F`): modules about the real or complex numbers (Cauchy sequences
+  included), analysis, topology, filters, measure theory, geometry, p-adic numbers, number
+  fields, cyclotomic rings, quadratic rings (`ℤ[√d]`, `QuadraticAlgebra`, Gaussian integers),
+  field extensions and Galois theory, power series.
+  **A proof is "whole numbers only" if its closure contains no constant of tier `F`.**
+* **reported** (tier `R`): not whole numbers themselves, but finite or formal bookkeeping over
+  them; listed so that the reader can judge.  `Rat` (ℚ), `ZMod` (remainders modulo `q`;
+  acceptable), `FiniteField`, `Polynomial`, `RootsOfUnity` (primitive roots modulo `q`),
+  `Field (structure)` (the definitions of `DivisionRing`, `Field` and lemmas about fields in
+  general), `Ideal/Module` (ideals, submodules, principal ideal rings), `GroupTheory`
+  (subgroups, cosets, cyclic groups, order of an element), `Cardinal/Zorn`, and anything in
+  Mathlib that nobody has classified (`Mathlib (other)`).
 * **base** (tier `B`): Lean core, `Nat`, `Int`, lists, finite sets, logic, order, the general
-  algebraic hierarchy (monoids, rings, ordered rings as *structures*), tactics' support
-  lemmas.
+  algebraic hierarchy (monoids, rings, ordered rings as structures), divisibility and unique
+  factorisation, elementary number theory files, the support lemmas of tactics.
 
-Two cautions when reading the output.
+Cautions when reading the output.
 
-1. The closure follows *types* as well as proofs.  Mathlib's `DivisionRing`/`Field`
+1. The closure follows *types* as well as proofs.  Mathlib's `DivisionRing` and `Field`
    structures have fields `ratCast`, `qsmul`, `nnratCast`, so anything that mentions a field
-   (`ZMod q` for prime `q`, say) reaches the *type* `ℚ` without using a single fact about it.
-   Part (c) shows the crossing edges, which tells the two situations apart: if the only
-   edges into `Rat` come from `DivisionRing`, `Field` and the like, no rational arithmetic was
+   (`ZMod q` for a prime `q`, say) reaches the *type* `ℚ` without using a single fact about
+   it.  Part (c) tells the two situations apart: if the only constants referring to `Rat` are
+   `Field.mk`, `DivisionRing.mk`, `ZMod.instField` and the like, no rational arithmetic was
    used.
-2. The walk is over the constants the kernel checked.  It says nothing about which tactics
+2. A tier `R` or `F` area can be present only because of the path instance search happened to
+   take.  Part (c) names the instance, which is usually enough to see it.
+3. The walk is over the constants the kernel checked.  It says nothing about which tactics
    ran, only about what they produced.
+4. Like `#print axioms`, the walk follows `const` nodes.  A structure named only by a
+   projection node is still reached, through the type of the term projected from.
 -/
 
 open Lean
@@ -333,6 +353,7 @@ structure Opts where
   imports : Array Name := #[]
   names : Array Name := #[]
   tableOnly : Bool := false
+  strict : Bool := false
   listModules : Bool := false
   maxEdges : Nat := 8
   why : Array Name := #[]
@@ -360,6 +381,7 @@ def defaultNames : Array Name := #[
 partial def parseArgs (o : Opts) : List String → Except String Opts
   | [] => pure o
   | "--table" :: r => parseArgs { o with tableOnly := true } r
+  | "--strict" :: r => parseArgs { o with strict := true } r
   | "--modules" :: r => parseArgs { o with listModules := true } r
   | "--import" :: m :: r => parseArgs { o with imports := o.imports.push m.toName } r
   | "--edges" :: n :: r => parseArgs { o with maxEdges := n.toNat! } r
@@ -571,4 +593,12 @@ unsafe def main (args : List String) : IO UInt32 := do
     return (rows, missing)
   let ((rows, missing), _) ← run.run { env }
   printTable rows
-  return if missing then 1 else 0
+  let std := [`propext, `Classical.choice, `Quot.sound]
+  let bad := rows.filter fun r =>
+    r.areas.any (·.2.1 == .F) || r.axioms.any (!std.contains ·)
+  if missing then return 1
+  if o.strict && !bad.isEmpty then
+    IO.eprintln s!"--strict: foreign areas or non-standard axioms in \
+      {bad.toList.map (·.name)}"
+    return 3
+  return 0

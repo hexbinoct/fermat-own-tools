@@ -1,7 +1,14 @@
 import Mathlib.Data.Int.Lemmas
 import Mathlib.NumberTheory.PythagoreanTriples
 import Mathlib.NumberTheory.FLT.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # The area of a right triangle is never a square: `x⁴ − y⁴ = z²`
@@ -374,7 +381,11 @@ theorem not_fourMinus_four {x y z : ℤ} (hy : y ≠ 0) (hz : z ≠ 0) : x ^ 4 -
 /-- Fermat's Last Theorem for exponent 4, from `x⁴ − y⁴ = z²` instead of Mathlib's
 `x⁴ + y⁴ = z²`. -/
 theorem fermatLastTheoremFor_four : FermatLastTheoremFor 4 := by
-  rw [fermatLastTheoremFor_iff_int]
+  -- Natural numbers read as integers. (Mathlib's `fermatLastTheoremFor_iff_int` proves this
+  -- direction by a detour through the rationals, so it is not used.)
+  suffices hint : ∀ a b c : ℤ, a ≠ 0 → b ≠ 0 → c ≠ 0 → a ^ 4 + b ^ 4 ≠ c ^ 4 from
+    fun a b c ha hb hc h => hint a b c (by exact_mod_cast ha) (by exact_mod_cast hb)
+      (by exact_mod_cast hc) (by exact_mod_cast h)
   intro a b c ha hb _ h
   exact not_fourMinus_four (x := c) (y := b) (z := a) hb ha (by rw [← h]; ring)
 

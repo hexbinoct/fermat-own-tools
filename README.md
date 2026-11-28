@@ -4,6 +4,10 @@ An attempt to get as far as possible toward `x^n + y^n = z^n` having no solution
 using only techniques available in the 17th century: factorisation, coprimality, the little
 theorem, infinite descent, composition of forms, symmetric functions. Everything claimed as
 proved is checked by Lean 4 + Mathlib (`lake build`, no `sorry`, standard axioms only).
+"Integers only" is itself checked: `tools/Audit.lean` lists what each proof depends on, and the
+proofs for 3, 4 and 7, Case I and Germain's lists reach no real numbers, number fields or
+rings of algebraic numbers (`JOURNAL.md`, entry 20). Exponent 5 still uses a ring structure
+for its pairs.
 
 **Status: proved for every exponent from 3 to 10** (and every multiple of 3, 4, 5, 7), with
 the project's own proofs for 3, 4, 5 and 7.
