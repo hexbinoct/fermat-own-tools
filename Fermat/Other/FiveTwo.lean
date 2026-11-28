@@ -51,8 +51,8 @@ The case `5 ∤ z` of the factor 2. (For the factor 8 the case `5 ∤ z` is open
 4. Neither relation can be descended on with pairs (computed,
    `experiments/path_m_fivetwo_curve.gp`):
    * `M(a, b) = w²` is a curve with infinitely many points (rank 1); the condition `b = 20s²` asks
-     for a term of an elliptic sequence to be ten times a square. None among the first 30 points,
-     but that is a search, not a descent.
+     for the denominator of one of its points to be ten times a square. None among the first 30
+     points, but that is a search, not a descent.
    * `F` does not factor, neither over the whole numbers nor over the pairs (its group has order
      20), so there is no factor to which a "fifth power" lemma could be applied. Behind this is a
      unit: `F` is the trace of `η³·(conjugate of (a, b))⁵`, and `η³` is not a fifth power. In the
@@ -330,23 +330,23 @@ the case `5 ∤ z` cannot be dismissed by a congruence, as it is for Fermat's ow
 theorem five_dvd_sub_of_not_dvd {x y z : ℤ} (h : x ^ 5 + y ^ 5 = 2 * z ^ 5)
     (h5 : ¬ (5 : ℤ) ∣ z) : (5 : ℤ) ∣ x - y := by
   have hz5 : z % 5 ≠ 0 := fun h0 => h5 (Int.dvd_of_emod_eq_zero h0)
-  rcases pow_five_emod_cases x with ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
-  rcases pow_five_emod_cases y with ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ <;>
-  rcases pow_five_emod_cases z with ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ <;>
+  have hx := pow_five_emod_cases x
+  have hy := pow_five_emod_cases y
+  have hz := pow_five_emod_cases z
   omega
 
 /-- With the factor 4 the congruence decides: `5 ∣ z`. -/
 theorem five_dvd_of_four {x y z : ℤ} (h : x ^ 5 + y ^ 5 = 4 * z ^ 5) : (5 : ℤ) ∣ z := by
-  rcases pow_five_emod_cases x with ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
-  rcases pow_five_emod_cases y with ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ <;>
-  rcases pow_five_emod_cases z with ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ <;>
+  have hx := pow_five_emod_cases x
+  have hy := pow_five_emod_cases y
+  have hz := pow_five_emod_cases z
   omega
 
 /-- With the factor 16 the congruence decides: `5 ∣ z`. -/
 theorem five_dvd_of_sixteen {x y z : ℤ} (h : x ^ 5 + y ^ 5 = 16 * z ^ 5) : (5 : ℤ) ∣ z := by
-  rcases pow_five_emod_cases x with ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
-  rcases pow_five_emod_cases y with ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ <;>
-  rcases pow_five_emod_cases z with ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩ <;>
+  have hx := pow_five_emod_cases x
+  have hy := pow_five_emod_cases y
+  have hz := pow_five_emod_cases z
   omega
 
 /-! ### Dividing out the common factor -/
