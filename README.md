@@ -11,7 +11,7 @@ bridge lemma, for Case I and Germain's lists (`JOURNAL.md`, entries 20 and 24).
 
 **Status: proved for every exponent from 3 to 10** (and every multiple of 3, 4, 5, 7), with
 the project's own proofs for 3, 4, 5 and 7.
-Case I is proved for every prime exponent below 100,000, and for every exponent `p` such that
+Case I is proved for every prime exponent below 1,000,000, and for every exponent `p` such that
 `2kp + 1` is prime for some `k ≤ 22` not divisible by 3.
 No proof of the full theorem was found. The first open exponents are 11 and 13.
 
@@ -31,9 +31,9 @@ historical discussion should be read with ordinary care.
 | **Exponent 5**, complete, integers only (pairs of integers and the form `a² + ab − b²`) | `Fermat/Five/PlainDescent.lean` `fermatLastTheoremFive'` (first version, with a ring structure for the pairs: `Fermat/Five/Descent.lean`) |
 | **Exponent 7**, complete, integers only | `Fermat/Seven/Quartic.lean` `fermatLastTheoremSeven` |
 | Every exponent 3 ≤ n ≤ 10 | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
-| Exact remaining gap: Case II for primes 11 ≤ p < 100,000, everything for p ≥ 100,000 | `Fermat/CaseI/Below100000.lean` `fermatLastTheorem_of_gap_100000` |
+| Exact remaining gap: Case II for primes 11 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/CaseIMillion/Below1000000.lean` `fermatLastTheorem_of_gap_1000000` |
 | Sophie Germain's theorem, general auxiliary-prime form | `Fermat/Germain.lean` `caseI` |
-| Case I for every prime exponent p < 100,000 (9,591 exponents, one auxiliary prime each) | `Fermat/CaseI/Below100000.lean` `caseI_nat_lt_100000` |
+| Case I for every prime exponent p < 1,000,000 (78,497 exponents, one auxiliary prime each) | `Fermat/CaseIMillion/Below1000000.lean` `caseI_nat_lt_1000000` (below 100,000: `Fermat/CaseI/Below100000.lean`) |
 | Case I for every odd prime `p` with `2kp + 1` prime, for each `k ≤ 22` not divisible by 3 (Legendre's theorem and beyond) | `Fermat/CaseI/Families.lean` `caseI_of_legendre`, `caseI_of_family` |
 | Any solution for exponent 11 has `xyz` divisible by `23·89·947·1409`; similar for 13, 17, 19, 23 | `Fermat/GermainPlan/Lists.lean` `dvd_11` … `dvd_23` |
 | Germain's larger plan cannot finish: for every odd exponent `p`, no prime above `3·p!` is restrictive (Schur's pigeonhole argument) | `Fermat/GermainPlan/Finite.lean` `finite_restrictive` |
@@ -72,7 +72,7 @@ The same trick gives nothing new beyond 7: the degree in `q` is 1 for n = 5, 2 f
 | | Route | Outcome |
 |---|---|---|
 | A | Congruences alone | Dead: `1 + (−1) + 0 = 0` is a real solution, and unit solutions exist mod every `q ≡ 1 (3)`. |
-| B | Factor `x^p + y^p`, coprime factors are p-th powers, one auxiliary prime | Case I: Lean for every p < 100,000 (the hardest is 88,807, which needs `q = 2·113·p + 1`). Computed: an auxiliary prime exists for every odd prime below 10⁹ (`experiments/path_l_aux_million.py`). Whether one always exists is open; it comes down to how soon the progression `2kp + 1` contains a prime. Cannot touch Case II. |
+| B | Factor `x^p + y^p`, coprime factors are p-th powers, one auxiliary prime | Case I: Lean for every p < 1,000,000 (the hardest is 437,077, which needs `q = 2·158·p + 1`). Computed: an auxiliary prime exists for every odd prime below 10⁹ (`experiments/path_l_aux_million.py`). Whether one always exists is open; it comes down to how soon the progression `2kp + 1` contains a prime. Cannot touch Case II. |
 | J | Sophie Germain's larger plan: primes `q` such that the equation mod `q` forces `q ∣ xyz`; each divides `xyz` in both cases, and infinitely many would finish the proof | Dead, and now as a theorem: none exists above about `p⁴` (Lean, by counting points on lines; a first proof by Schur's pigeonhole argument gave `3·p!`). For 11 they are exactly 2, 23, 89, 947, 1409, as a Lean theorem. What survives is a Lean-checked divisibility: any solution for 11 has `xyz` divisible by 2,731,359,181 (and by 2). |
 | C | Descent by composition of binary forms | Works for 3 (here, with `a² + 3b²`) and, with a second layer, for 5 (here). For p ≥ 7 the two forms have degree (p−1)/2 in `x, y` and the lemma no longer returns `x, y`. |
 | D | Descent on the Frey curve `Y² = X(X − a^p)(X + b^p)` | Descent speaks about points on the curve, not whether the curve can exist. No elementary counterpart found. |
@@ -96,8 +96,8 @@ python tools/dk.py lean Fermat/Seven/Quartic.lean
 ```
 
 The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
-`Fermat/GermainPlan/` (`Lists.lean`, `Complete.lean`) are generated (`tools/gen_case1.py --all
-100000`, `tools/gen_families.py`, `tools/gen_germain_plan.py`,
+`Fermat/GermainPlan/` (`Lists.lean`, `Complete.lean`) and everything under `Fermat/CaseIMillion/`
+are generated (`tools/gen_case1.py --all 100000`, `tools/gen_case1_v2.py 100000 1000000`, `tools/gen_families.py`, `tools/gen_germain_plan.py`,
 `tools/gen_restrictive_complete.py`); the generators only search,
 and Lean re-checks every line.
 

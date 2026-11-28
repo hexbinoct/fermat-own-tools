@@ -15,16 +15,16 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 
 - Proved and machine-checked: every exponent from 3 to 10, with the project's own proofs for
   3, 4, 5 and 7, and checked to stay inside the whole numbers (`tools/Audit.lean`: no real
-  numbers, no rationals, no rings of algebraic numbers under `fermatLastTheoremFor_le_ten`); Case I (no variable divisible by the exponent) for every prime exponent
-  below 100,000.
+  numbers, no rationals, no rings of algebraic numbers under `fermatLastTheoremFor_le_ten`);
+  Case I (no variable divisible by the exponent) for every prime exponent below 1,000,000.
 - Germain's larger plan is closed as a theorem: for every odd exponent `p` no prime above
   about `p⁴` is restrictive. Complete lists, as Lean theorems, for 3, 5, 7, 11, 13, 17, 19, 23.
 - Computed: every odd prime below 10⁹ has an auxiliary prime, so Case I holds there (Lean
-  covers the first 100,000).
+  covers the first 1,000,000).
 - Neighbouring equations settled in Lean: `x⁴ − y⁴ = z²` (Fermat's own theorem),
-  `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`.
-- Exact remaining gap, as a Lean theorem: Case II for primes from 11 to 100,000, and
-  everything from 100,000 up (`fermatLastTheorem_of_gap_100000`).
+  `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 4z⁵`; `x⁵ + y⁵ = 2z⁵` only when `5 ∣ z`.
+- Exact remaining gap, as a Lean theorem: Case II for primes from 11 to 1,000,000, and
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_1000000`).
 - First open exponent: **11**.
 
 ## Queue of open directions
@@ -43,7 +43,7 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
 | Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
-| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Open: Lean certificates to a million; needs a cheaper primality proof for `q` (one witness suffices because `q − 1 = 2kp` with `p` prime and large) | open |
+| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Lean to 1,000,000: done (entry 25). Open: regenerate the range below 100,000 in the new certificate format (build 20 minutes → 2, compiled size 1.2 GB → 3 MB; replaces 100 generated files and the per-exponent theorem names, so it waits for the owner's word); and how far the new format goes (10⁷ looks cheap) | open |
 | Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
 | Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`: the two-component descent does not close (entry 23). A route through numbers with four components is sketched there, unverified; it is the same machinery Q3 needs, one size down, and would be the natural first test of it | open |
@@ -557,4 +557,40 @@ Legendre; the 19th-century quartic for 7).
 The gap theorem (`fermatLastTheorem_of_gap_100000`) is also free of foreign areas; it still
 passes through the rationals in one bridge lemma of Mathlib and uses polynomials and group
 theory in the Case I certificates (roots of `Xⁿ − 1` modulo `q`).
+
+### 25. 2026-11-28: Case I in Lean for every prime exponent below 1,000,000 (Q11)
+
+The certificates of entry 12 spent nearly all their time proving that `q = 2kp + 1` is
+prime, by trial division. Entry 22 pointed at a way out, and it works
+(`Fermat/CaseI/Pocklington.lean`): since `q − 1 = 2k·p` with `p` prime and `2k < p + 2`,
+one number `a` with `a^(q−1) ≡ 1` and `gcd(a^(2k) − 1, q) = 1` proves `q` prime
+(`prime_of_pocklington`; Pocklington 1914, classical, re-derived here through orders of
+residues). The same `a`, a primitive root modulo `q`, also supplies the residue of order
+`2k` that the old checks need. So one triple `(p, k, a)` per exponent is the whole
+certificate (`auxPrime_of_auxCheck`).
+
+No primality proof of `p` is needed either: the theorem is "for every prime `p` in the
+block", and the numbers in a block that are not on the list are shown composite by a failed
+Fermat test `b^(n−1) ≢ 1` for a small base `b`. Two blocks contain Carmichael numbers
+(252601 = 41·61·101 is one) and need bases up to 41.
+
+Result: 68,906 new certificates in 90 generated files (`Fermat/CaseIMillion/`, generator
+`tools/gen_case1_v2.py 100000 1000000`), and
+
+- `caseI_nat_lt_1000000`: Case I for every prime exponent below 1,000,000;
+- `fermatLastTheorem_of_gap_1000000`: the full theorem follows from Case II for primes from
+  11 to 1,000,000 and the full statement beyond.
+
+Cost: the whole extension builds in under five minutes on four cores and takes 24 MB
+compiled. The old format would have needed about six CPU-hours and 30 GB. The hardest
+exponent, 437,077 (`k = 158`), checks in 41 milliseconds.
+
+The old range below 100,000 is untouched. Regenerating it in the new format would cut its
+build from about 20 minutes to 2 and its compiled size from 1.2 GB to 3 MB, measured on a
+scratch copy. It is not done because it replaces 100 generated files and removes the
+per-exponent theorem names; noted under Q11 for a decision.
+
+What this does not change: the range is a matter of patience now, not of method. Ten
+million would cost about ten times as much. Nothing here bears on Case II, or on whether an
+auxiliary prime exists for every exponent.
 
