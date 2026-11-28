@@ -18,7 +18,7 @@ modes
                        confirm that (a) fails; and that the fast search = the naive search
   density HI KMAX [--json FILE]   for every k <= KMAX: how many p < HI have q prime, and for
                        how many of those (a) resp. (b) fails (with the list of failures)
-  sample X COUNT       the COUNT primes following X (any size below 3.3e24 / (2 kmax))
+  sample X COUNT [--json FILE]   the COUNT primes following the integer X (2kX < 3.3e24)
 """
 import json
 import math
@@ -281,19 +281,35 @@ def density(hi, kmax, jsonfile=None):
             json.dump({"hi": hi, "primes": len(ps), "rows": rows}, f)
 
 
-def sample(x, count):
+def sample(x, count, jsonfile=None):
     t0 = time.time()
     p = x | 1
-    res = []
-    while len(res) < count:
+    hist = {}
+    top = []
+    last = p
+    n = 0
+    while n < count:
         if is_prime(p):
             k, q = min_aux(p)
-            res.append((p, k))
+            hist[k] = hist.get(k, 0) + 1
+            top.append((k, p))
+            if len(top) > 2000:
+                top = sorted(top, reverse=True)[:20]
+            last = p
+            n += 1
         p += 2
-    ks = sorted(k for _, k in res)
-    print(f"{count} primes from {x}: mean k = {sum(ks) / count:.2f}, median {ks[count // 2]}, "
-          f"max k = {ks[-1]} at p = {max(res, key=lambda t: t[1])[0]}   [{time.time() - t0:.0f}s]",
+    top = sorted(top, reverse=True)[:20]
+    ks = sorted(k for k, c in hist.items() for _ in range(c))
+    res = {"x": x, "last": last, "count": count, "mean_k": sum(ks) / count,
+           "median_k": ks[count // 2], "q99": quantile(ks, 0.99), "max_k": top[0],
+           "top20_k_p": top, "hist": {str(k): hist[k] for k in sorted(hist)},
+           "seconds": round(time.time() - t0, 1)}
+    print(f"{count} primes from {x} to {last}: mean k = {res['mean_k']:.3f}, median "
+          f"{res['median_k']}, max k = {top[0][0]} at p = {top[0][1]}   [{res['seconds']}s]",
           flush=True)
+    if jsonfile:
+        with open(jsonfile, "w") as f:
+            json.dump(res, f)
     return res
 
 
@@ -310,6 +326,6 @@ if __name__ == "__main__":
     elif mode == "density":
         density(int(float(sys.argv[2])), int(sys.argv[3]), _opt("--json"))
     elif mode == "sample":
-        sample(int(float(sys.argv[2])), int(sys.argv[3]))
+        sample(int(sys.argv[2]), int(sys.argv[3]), _opt("--json"))
     else:
         sys.exit(__doc__)

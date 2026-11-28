@@ -22,6 +22,8 @@
 \\
 \\ Everything printed is COMPUTED.  Run:  gp -q experiments/path_l_wendt.gp < /dev/null
 
+default(parisizemax, 1000000000);    \\ the quadratic sieve inside factor() needs room
+
 KMIN = 1;
 KMAX = 50;
 TLIM = 120;          \\ seconds allowed per cyclotomic value Phi_d(n) of n^n - 1

@@ -236,6 +236,14 @@ def main():
                 print(f"   {k:>3} {row['q_prime']:>8} {pred:>10.1f} {row['q_prime'] / pred:>6.3f}  {fl}")
         print(f"   all k in the file: q prime {tot_obs} times, predicted {tot_pred:.0f}, "
               f"ratio {tot_obs / tot_pred:.4f}; (a) or (b) failed {nfail} times")
+        # for which p did a failure of (a)/(b) actually delay the smallest k?
+        kmin = dict(zip(p6.tolist(), k6.tolist()))
+        hit = sorted({p for ks, row in d["rows"].items() for p, _ in row["fails"]
+                      if int(ks) < kmin[p]})
+        print(f"   exponents whose smallest k is NOT simply the first k with 2kp+1 prime: "
+              f"{len(hit)}; the largest: {hit[-12:]}")
+        for lo in (100, 1000, 10000, 100000):
+            print(f"      of these, p > {lo}: {sum(1 for p in hit if p > lo)}")
         print()
 
     # ---------------------------------------------------------------- heuristic, per range
@@ -287,6 +295,21 @@ def main():
             print(f"   [{s['lo']}, {s['hi']}): observed max k = {s['max_k'][0]}; M1 expects "
                   f"{s1[s['max_k'][0] - 1]:.2f} exponents with k >= that, "
                   f"mean k {s1[:-1].sum() / s1[0]:.3f} (observed {s['mean_k']:.3f})")
+    print()
+
+    # ---------------------------------------------------------------- samples of large p
+    files = sorted(D.glob("sample_*.json"), key=lambda f: int(f.stem.split("_")[1]))
+    if files:
+        print("== samples: consecutive primes starting at x (no exponent without auxiliary "
+              "prime in any sample) ==")
+    for f in files:
+        s = json.loads(f.read_text())
+        s1 = survival_mc(s["x"], s["last"] + 1, 3000, steps=1)
+        s1 *= s["count"] / s1[0]
+        print(f"   x = {s['x']:.0e}: {s['count']} primes, mean k {s['mean_k']:.3f} "
+              f"(M1 {s1[:-1].sum() / s['count']:.3f}), median {s['median_k']}, 99% {s['q99']}, "
+              f"max k {s['max_k'][0]} at p = {s['max_k'][1]} (M1 expects 1 beyond K = "
+              f"{first_below(s1, 1)}),  ln x = {math.log(s['x']):.2f}")
 
 
 if __name__ == "__main__":
