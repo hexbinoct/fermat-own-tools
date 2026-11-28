@@ -206,7 +206,8 @@ theorem fourMinus_descent {x y z : ℤ} (hxy : IsCoprime x y) (hy : y ≠ 0) (hz
     have hpt : z ^ 2 + (y ^ 2) ^ 2 = (x ^ 2) ^ 2 := by
       linear_combination (-1 : ℤ) * h
     have hgcd : Int.gcd z (y ^ 2) = 1 := Int.isCoprime_iff_gcd_eq_one.mp hzy.pow_right
-    obtain ⟨m, n, -, hymn, hxmn, hmn, hpar, hm0⟩ := right_triangle_classification hpt hgcd hz2 hx2
+    obtain ⟨m, n, -, hymn, hxmn, hmn, hpar, hm0⟩ :=
+      right_triangle_classification hpt hgcd hz2 hx2
     have hmn' : IsCoprime m n := Int.isCoprime_iff_gcd_eq_one.mpr hmn
     obtain ⟨y1, rfl⟩ : (2 : ℤ) ∣ y := Int.dvd_of_emod_eq_zero hy2
     have hy1 : y1 ≠ 0 := by

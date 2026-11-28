@@ -19,7 +19,7 @@ recalled, not checked here against the text), and Fermat used it freely.
 
 `y` is even, since the sum of two odd squares leaves remainder 2 on division by 4 and a square
 never does. So `z` is odd, and `z − x = 2u`, `z + x = 2v`, `y = 2w` with `u·v = w²`. A common
-factor of `u` and `v` divides `v − u = x` and `w² `, hence `x` and `y`; so there is none. Two
+factor of `u` and `v` divides `v − u = x` and `u·v = w²`, hence `x` and `y`; so there is none. Two
 numbers without common factor whose product is a square are squares up to sign
 (`Int.sq_of_isCoprime`), and here `u + v = z > 0` and `u·v ≥ 0` make both non-negative:
 `v = m²`, `u = n²`. Then `w = ±mn`, and the sign goes into `n`.

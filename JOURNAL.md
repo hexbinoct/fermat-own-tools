@@ -37,7 +37,7 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | open |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
 | Q5 | Does an auxiliary prime exist for every exponent? Families of exponents: done (entry 19). Statistics to 10⁹: done (entry 22). A proof for all exponents: open, and it is a question about the least prime in a progression, beyond anything elementary known | open |
-| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. Active: `x⁵ + y⁵ = 2z⁵` | active |
+| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. `x⁵ + y⁵ = 4z⁵`, `= 16z⁵`, and `= 2z⁵` when `5 ∣ z` (entry 23). Stopped, with the reason stated: `x⁵ + y⁵ = 2z⁵` when `5 ∤ z` | open |
 | Q7 | Confirm from primary texts: the content of Fermat's 1659 summary to Carcavi (done, entry 14), and Weil's wording (open) | open |
 | Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
@@ -45,6 +45,7 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Open: Lean certificates to a million; needs a cheaper primality proof for `q` (one witness suffices because `q − 1 = 2kp` with `p` prime and large) | open |
 | Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
+| Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`: the two-component descent does not close (entry 23). A route through numbers with four components is sketched there, unverified; it is the same machinery Q3 needs, one size down, and would be the natural first test of it | open |
 | Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | active |
 | Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | active |
 
@@ -471,4 +472,50 @@ inside `norm_num`: about 26 GB of compiled output by extrapolation, and Mathlib 
 stack overflow for numbers of this size. Since `q − 1 = 2kp` with `p` prime and larger than
 `√q`, one witness `a` with `a^(q−1) ≡ 1` and `gcd(a^(2k) − 1, q) = 1` proves `q` prime
 (recalled: Pocklington). That would make the extension cheap; it is the open part of Q11.
+
+### 23. 2026-11-28: `x⁵ + y⁵ = 2z⁵`: half closes, half does not (Q6, third equation)
+
+`Fermat/Other/FiveTwo.lean`. Expected truth (classical, recalled): only `x = y = z` and
+`x = −y, z = 0`. A search over coprime odd `|y| ≤ x ≤ 3000` finds nothing else
+(`experiments/path_m_fivetwo_brute.py`).
+
+Proved:
+
+- If `5 ∣ z`, then `z = 0`, and this holds for `x⁵ + y⁵ = 2^k z⁵` with any `k` at once
+  (`z_eq_zero_of_five_dvd`). The exponent 5 descent of entry 3 goes through unchanged: the
+  form `a² + ab − b²` is odd on coprime pairs, so the powers of 2 never reach it.
+- `x⁵ + y⁵ = 4z⁵` and `x⁵ + y⁵ = 16z⁵` have only `z = 0` (`five_add_five_eq_four_five`,
+  `five_add_five_eq_sixteen_five`): remainders modulo 25 force `5 ∣ z`.
+- For the factor 2, a solution with `z ≠ 0` has `5 ∤ z`, and then `5 ∣ x − y`
+  (`five_not_dvd_of_five_add_five_eq_two_five`, `five_dvd_sub_of_not_dvd`).
+
+Not proved: the case `5 ∤ z` of `x⁵ + y⁵ = 2z⁵`. It is stated as the proposition
+`FirstCase`, and the full answer is proved conditional on it
+(`five_add_five_eq_two_five_iff_of_firstCase`).
+
+Where it stops, exactly. No congruence can help, because `(1, 1, 1)` is a solution in this
+case. With `x = u + v`, `y = u − v`: `u (u⁴ + 10u²v² + 5v⁴) = z⁵`, the factors have no common
+factor, `u = e⁵`, and the other factor is a value of the form on the pair
+`(u² + 3v², 4v²)`. The fifth-power lemma applies, so the first layer works
+(`firstCase_structure`). In Fermat's equation the second entry of that pair was `5r²` with
+`r` the number already known to be a fifth power, and that is what made a second layer
+possible. Here the second entry is `4v²` with `v` free. What comes out is a square
+condition, `a⁴ + 3a³b + 4a²b² + 2ab³ + b⁴ = w²` with `b = 20s²`, and the fifth power `e⁵`
+sits in a different, irreducible expression of degree 5. The square condition alone is a
+curve with infinitely many rational points (rank 1, by PARI:
+`experiments/path_m_fivetwo_curve.gp`), so there is nothing to descend on. The step does not
+return a solution of the same equation or of any companion `x⁵ + y⁵ = 2^a 5^b z⁵`.
+
+A route that should close it, on paper only and not machine-checked: numbers with four
+whole-number components (fifth roots of unity), where the equation reproduces itself one
+level up and a power of `√5` in `X − Y` drops by 3 at each double step. It needs unique
+factorisation and the units of that number system. This is the method of Q3 at its smallest
+size. Queue item Q16. The local identities it uses are checked by exact computation in
+`experiments/path_m_fivetwo_zeta.gp`; the descent is not.
+
+What this says about the range of the method: with pairs of integers, the two-layer descent
+at 5 depends on the second entry of the pair being tied to the number that is already a
+fifth power. That happens when 5 divides the right variable and not otherwise. It is the
+same division into cases as in Fermat's equation, where the first case is done by Germain's
+congruence argument instead; here no congruence argument can exist.
 
