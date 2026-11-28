@@ -18,3 +18,4 @@ import Fermat.CaseI.Families
 import Fermat.Other.FiveTwo
 import Fermat.Five.PlainDescent
 import Fermat.CaseIMillion.Below1000000
+import Fermat.Zeta5.FiveTwo

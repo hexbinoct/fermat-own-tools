@@ -10,8 +10,8 @@ import Mathlib.Tactic.IntervalCases
 Everything here follows from `Z5.div_rem` (`Fermat/Zeta5/Euclid.lean`) and explicit identities.
 All of it is classical (Kummer, 1840s). The general statements about greatest common divisors are
 taken from Mathlib's theory of Euclidean domains, applied to the instance built in `Euclid.lean`;
-no ideal and no ring other than `Z5` and `ℤ` is used in the statements, and the audit
-(`tools/Audit.lean`) reports what the proof terms reach.
+no ideal and no ring other than `Z5` and `ℤ` is used, in the statements or (by the audit,
+`tools/Audit.lean`) in the proof terms: only the general algebra of divisibility.
 
 ## What is proved
 
@@ -155,7 +155,8 @@ theorem conj_lam : conj lam = -ζ ^ 4 * lam := by decide
 
 /-- `α⁵ − β⁵` is the product of the five numbers `α − ζᵏβ`. -/
 theorem pow_five_sub_pow_five (x y : Z5) :
-    x ^ 5 - y ^ 5 = (x - y) * (x - ζ * y) * (x - ζ ^ 2 * y) * (x - ζ ^ 3 * y) * (x - ζ ^ 4 * y) := by
+    x ^ 5 - y ^ 5 =
+      (x - y) * (x - ζ * y) * (x - ζ ^ 2 * y) * (x - ζ ^ 3 * y) * (x - ζ ^ 4 * y) := by
   have h : ζ ^ 4 + ζ ^ 3 + ζ ^ 2 + ζ + 1 = 0 := by decide
   linear_combination (y * x ^ 4 - y ^ 2 * (ζ ^ 3 + ζ) * x ^ 3 + y ^ 3 * (ζ ^ 5 + ζ ^ 3) * x ^ 2 -
     y ^ 4 * ζ ^ 6 * x - y ^ 5 * (-ζ ^ 6 + ζ ^ 5 - ζ + 1)) * h

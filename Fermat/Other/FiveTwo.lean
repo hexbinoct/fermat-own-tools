@@ -7,8 +7,9 @@ Said with a picture: three fifth powers `x⁵, z⁵, y⁵` in arithmetic progres
 truth is that only the obvious solutions exist: `x = y = z`, and `x = −y` with `z = 0`. A search
 over all pairs without common factor up to 3000 finds no other
 (`experiments/path_m_fivetwo_brute.py`). The statement is classical; it is **not fully proved
-here**. This file proves the part that the tools of the exponent 5 reach, and pins down the part
-they do not.
+in this file**. This file proves the part that the tools of the exponent 5 reach, and pins down
+the part they do not. That remaining part is proved in `Fermat/Zeta5/`, with numbers of four
+whole-number components, and the full statement is `Fermat.Zeta5.five_add_five_eq_two_five_iff`.
 
 ## What is proved
 
@@ -32,7 +33,7 @@ lemma of `Fermat/Five/Golden.lean` and the descent of `Fermat/Five/Descent.lean`
   and the remaining gap as a statement about one pair (`FiveTwo.FirstCaseSystem`,
   `FiveTwo.firstCase_of_system`).
 
-## What is not proved, and where the descent stops
+## What is not proved in this file, and where the descent with pairs stops
 
 The case `5 ∤ z` of the factor 2. (For the factor 8 the case `5 ∤ z` is open too; there
 `5 ∤ x − y`, so the key lemma does not even apply.)
@@ -614,7 +615,8 @@ theorem firstCase_structure {x y z : ℤ} (hxy : IsCoprime x y) (h : x ^ 5 + y ^
 
 /-! ### The factor 2: the result, and the exact gap -/
 
-/-- **The case that is not proved here**: `x`, `y` without common factor and `5 ∤ z`. -/
+/-- **The case that is not proved in this file** (it is `Fermat.Zeta5.firstCase`): `x`, `y`
+without common factor and `5 ∤ z`. -/
 def FirstCase : Prop :=
   ∀ x y z : ℤ, IsCoprime x y → x ^ 5 + y ^ 5 = 2 * z ^ 5 → ¬ (5 : ℤ) ∣ z → x = y
 

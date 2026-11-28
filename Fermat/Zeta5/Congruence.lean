@@ -220,6 +220,21 @@ theorem I3.congr {w w' : Z5} (h : I3 w) (hd : lam ^ 3 ∣ w - w') : I3 w' := by
   obtain ⟨c, hc⟩ := h
   exact ⟨c, by have := dvd_sub hc hd; rwa [sub_sub_sub_cancel_left] at this⟩
 
+/-- An integer prime to 5 has an inverse modulo 5. (Elementary; stated so as not to go through
+the general theory of principal ideal rings.) -/
+theorem int_exists_inv_mod_five {c : ℤ} (h : ¬ (5 : ℤ) ∣ c) : ∃ s t : ℤ, s * 5 + t * c = 1 := by
+  have h0 := Int.emod_add_mul_ediv c 5
+  have h1 := Int.emod_nonneg c (by norm_num : (5 : ℤ) ≠ 0)
+  have h2 := Int.emod_lt_of_pos c (by norm_num : (0 : ℤ) < 5)
+  have h3 : c % 5 ≠ 0 := fun h' => h (Int.dvd_of_emod_eq_zero h')
+  generalize c % 5 = r at h0 h1 h2 h3
+  interval_cases r
+  · exact absurd rfl h3
+  · exact ⟨-(c / 5), 1, by omega⟩
+  · exact ⟨-(3 * (c / 5)) - 1, 3, by omega⟩
+  · exact ⟨-(2 * (c / 5)) - 1, 2, by omega⟩
+  · exact ⟨-(4 * (c / 5)) - 3, 4, by omega⟩
+
 /-- **Removing a unit.** If `ε` is a unit, `λ ∤ ω`, and both `ω` and `εω` are congruent to
 integers modulo `λ³`, then `ε` is the fifth power of a real unit. -/
 theorem unit_eq_pow_five_of_I3 {u w : Z5} (hu : IsUnit u) (hw : ¬ lam ∣ w) (h1 : I3 w)
@@ -230,8 +245,7 @@ theorem unit_eq_pow_five_of_I3 {u w : Z5} (hu : IsUnit u) (hw : ¬ lam ∣ w) (h
     have h3 : lam ∣ w - (c : Z5) := dvd_trans (dvd_pow_self lam (by norm_num)) hc
     have := dvd_add h3 (lam_dvd_intCast.mpr hd)
     rwa [sub_add_cancel] at this)
-  obtain ⟨s, t, hst⟩ : IsCoprime (5 : ℤ) c :=
-    (Fermat.Five.Plain.prime_five.coprime_iff_not_dvd).mpr h5c
+  obtain ⟨s, t, hst⟩ := int_exists_inv_mod_five h5c
   apply unit_eq_pow_five hu (c := t * c')
   have hst' : (s : Z5) * 5 + (t : Z5) * (c : Z5) = 1 := by
     have := congrArg (Int.cast : ℤ → Z5) hst

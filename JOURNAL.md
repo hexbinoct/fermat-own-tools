@@ -22,7 +22,9 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 - Computed: every odd prime below 10⁹ has an auxiliary prime, so Case I holds there (Lean
   covers the first 1,000,000).
 - Neighbouring equations settled in Lean: `x⁴ − y⁴ = z²` (Fermat's own theorem),
-  `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 4z⁵`; `x⁵ + y⁵ = 2z⁵` only when `5 ∣ z`.
+  `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 4z⁵`, `x⁵ + y⁵ = 2z⁵`.
+- The first piece of the machinery for exponent 11 exists at its smallest size: numbers with
+  four whole-number components, with division, units and a descent (`Fermat/Zeta5/`).
 - Exact remaining gap, as a Lean theorem: Case II for primes from 11 to 1,000,000, and
   everything from 1,000,000 up (`fermatLastTheorem_of_gap_1000000`).
 - First open exponent: **11**.
@@ -35,10 +37,10 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 |---|---|---|
 | Q1 | Push the Lean-verified Case I range past 100, using a certificate that checks only the `2k` relevant residues instead of all of them | done (entry 12): now 100,000 |
 | Q2 | Sophie Germain's larger plan: every auxiliary prime with the first property divides `xyz`, in both cases. For each exponent, find all such primes and turn them into a Lean-checked lower bound on any counterexample | done (entry 13) |
-| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | open |
+| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step. The template now exists for four components (entry 26). Stages for ten: (a) number system and norm; (b) division with remainder, where the margin is thin (the trace-form bound gives 10/11 against 5/8 for four components, and needs the true nearest point, not two candidates per coordinate); (c) units: the real units have four independent generators instead of one, and showing that the known ones are all of them is the step with no visible elementary proof; (d) the lemma that a unit congruent to a whole number modulo 11 is an 11th power; (e) the descent for Case II | open |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
 | Q5 | Does an auxiliary prime exist for every exponent? Families of exponents: done (entry 19). Statistics to 10⁹: done (entry 22). A proof for all exponents: open, and it is a question about the least prime in a progression, beyond anything elementary known | open |
-| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. `x⁵ + y⁵ = 4z⁵`, `= 16z⁵`, and `= 2z⁵` when `5 ∣ z` (entry 23). Stopped, with the reason stated: `x⁵ + y⁵ = 2z⁵` when `5 ∤ z` | open |
+| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. `x⁵ + y⁵ = 4z⁵`, `= 16z⁵` (entry 23), `x⁵ + y⁵ = 2z⁵` (entries 23 and 26) | done for these; open for further equations |
 | Q7 | Confirm from primary texts: the content of Fermat's 1659 summary to Carcavi (done, entry 14), and Weil's wording (open) | open |
 | Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
@@ -46,7 +48,8 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Lean to 1,000,000: done (entry 25). Open: regenerate the range below 100,000 in the new certificate format (build 20 minutes → 2, compiled size 1.2 GB → 3 MB; replaces 100 generated files and the per-exponent theorem names, so it waits for the owner's word); and how far the new format goes (10⁷ looks cheap) | open |
 | Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
-| Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`: the two-component descent does not close (entry 23). A route through numbers with four components is sketched there, unverified; it is the same machinery Q3 needs, one size down, and would be the natural first test of it | open |
+| Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | done (entry 26) |
+| Q17 | Port the `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` to the plain pairs of `Fermat/Five/PlainForm.lean`, so that the whole statement is free of ring structures | open |
 | Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
 | Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
 
@@ -593,4 +596,62 @@ per-exponent theorem names; noted under Q11 for a decision.
 What this does not change: the range is a matter of patience now, not of method. Ten
 million would cost about ten times as much. Nothing here bears on Case II, or on whether an
 auxiliary prime exists for every exponent.
+
+### 26. 2026-11-28: numbers with four components; `x⁵ + y⁵ = 2z⁵` completely (Q16, done)
+
+Entry 23 stopped at the case `5 ∤ z` and sketched a way through numbers
+`a₀ + a₁ζ + a₂ζ² + a₃ζ³` with `ζ⁵ = 1`. That is now carried out, from nothing, in
+`Fermat/Zeta5/` (seven files, about 2,400 lines). All of it is classical (Kummer's methods
+of the 1840s; the statement itself is recalled as due to Dénes, 1952). It is the first time
+this project leaves pairs of integers, and it is the method Q3 needs for exponent 11 at its
+smallest size.
+
+- **The number system** (`Basic.lean`): quadruples of integers with an explicit product; the
+  rules of arithmetic are proved component by component. The norm is an explicit quartic
+  form, multiplicative, non-negative (`16·Nm` is a sum of squares with coefficients 1, 5, 5,
+  5), and zero only at zero.
+- **Division with remainder** (`Euclid.lean`, `div_rem`): for `β ≠ 0` every `α` is
+  `κβ + ρ` with `Nm ρ < Nm β`. Rounding each component to the nearest integer does not
+  work (the norm at `(−½, ½, ½, −½)` is 25/16). What works: `4·Nm ≤ T²` for a positive
+  quadratic form `T`, and two candidate remainders per component, of which one has small
+  `T`. Proved margin: `Nm ρ ≤ (625/1024)·Nm β`.
+- **Consequences** (`Factor.lean`): common divisors as combinations; coprime factors of a
+  fifth power are fifth powers up to units; `λ = 1 − ζ` is prime with `λ⁴ = 5·unit`; a
+  difference of fifth powers divisible by `λ` is divisible by `λ⁶`.
+- **Units** (`Units.lean`): every unit is `±ζ^k` times a power of `η = −ζ² − ζ³` or of
+  `η − 1` (`unit_eq`); a number with `ω·ω̄ = 1` is `±ζ^k`, by a count on a sum of ten
+  squares; and the lemma the descent turns on: a unit congruent to a whole number modulo
+  `λ³` is the fifth power of a unit (`unit_eq_pow_five`).
+- **The descent** (`Congruence.lean`, `Descent.lean`): on solutions `X⁵ + Y⁵ = 2Z⁵` in
+  "real" numbers of the system (those fixed by `ζ ↦ ζ⁻¹`), prime to each other, `λ ∤ Z`.
+  Every such solution with `X ≠ Y` has `λ⁶ ∣ X − Y`, and yields another whose `X' − Y'` is
+  divisible by six fewer powers of `λ`. So `X = Y` (`eq_of_real`, `first_case`).
+
+Result (`Fermat/Zeta5/FiveTwo.lean`): `x⁵ + y⁵ = 2z⁵` in integers only for `x = y = z` or
+`x = −y, z = 0` (`five_add_five_eq_two_five_iff`). Three fifth powers of positive integers
+are never in arithmetic progression unless equal.
+
+Where the paper sketch of entry 23 was wrong or incomplete, as found while formalising:
+
+- The descent cannot run on integers. It runs on the real numbers of the system, and a unit
+  has to be scaled away at each step; over ℤ that unit is invisible.
+- The sketch placed the factor 2 by a count modulo 25. That does not work when `X − Y` is
+  divisible by exactly `λ⁶`. The repair uses the lemma on units to give three factors the
+  same unit, and rules out the wrong placement by the congruence `λ ∣ X − Y`.
+- For integer solutions, `λ⁶ ∣ X − Y` says `25 ∣ x − y`. No congruence gives this: modulo
+  5⁴ there are solutions with `y = x + 5` for every `x` prime to 5. It comes from the units.
+
+Audit: `first_case` and everything under `Fermat/Zeta5/` up to it refers to nothing but
+integers (the four-component numbers are built here, not taken from Mathlib). The combined
+statement still inherits the ring structures of the first exponent 5 proof through the
+`5 ∣ z` half (queue item Q17).
+
+What this changes for Q3. The skeleton carries over to ten components: arithmetic by
+components, division through the trace form, roots of unity through a sum of squares, the
+unit lemma through linear conditions modulo `p`. Two things do not carry over and are the
+real questions at 11. Division: the trace-form bound leaves a margin of 10/11 instead of
+5/8 and needs the true nearest point. Units: with four components the real units are the
+powers of one number, and that was shown by a descent on pairs; with ten components there
+are four independent ones, and showing that the known units are all of them is the step
+for which no elementary argument is in view. The queue entry for Q3 now lists the stages.
 
