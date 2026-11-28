@@ -28,7 +28,8 @@ The result is classical (Dickson 1909 by counting solutions, Schur 1916 by this 
 bound grows like `p!` and is far from the truth except for small exponents: see
 `experiments/path_k_schur.py`. For exponent 3 it is `16`, small enough to try every prime
 below it, which gives the complete list `2, 7, 13` (`restrictive_three_iff`). The prime `2` is
-restrictive for every exponent, for a trivial reason (`restrictive_two`).
+restrictive for every exponent, for a trivial reason (`restrictive_two`). The complete lists
+for the exponents 5 and 7 are in `Fermat/GermainPlan/Complete.lean`.
 
 Step 4 uses that `p` is odd. For exponent `0` the statement is false (every prime except `3`
 is restrictive, vacuously: `restrictive_zero`). For even exponents from `2` on it is true

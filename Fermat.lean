@@ -11,3 +11,5 @@ import Fermat.Frontier
 import Fermat.Reconstruction
 import Fermat.CaseI.Below100000
 import Fermat.GermainPlan.Lists
+import Fermat.GermainPlan.Complete
+import Fermat.Other.FourMinus

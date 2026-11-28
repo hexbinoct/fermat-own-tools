@@ -13,6 +13,8 @@ The brute force goes through every prime q up to a limit, not only q = 1 (mod p)
 restrictive exactly when no two nonzero p-th powers r, s have r + s + 1 = 0 (mod q).
 The limit is schurBound(p) where that is small enough (then the list is complete by the Lean
 theorem), and Dickson's bound otherwise (then completeness rests on the recalled bound).
+For 11 and 13 the search up to schurBound(p) itself is in path_k_complete11.py and
+path_k_complete13.c.
 """
 import sys
 
