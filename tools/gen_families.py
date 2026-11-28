@@ -218,15 +218,18 @@ def poly(c):
     return s
 
 
-def wrap(s, indent, width=100):
+def wrap(s, indent, width=100, cont=None):
+    """Break `s` at spaces; continuation lines get the indent `cont`."""
+    cont = indent + "  " if cont is None else cont
     words, lines, cur = s.split(" "), [], ""
     for w in words:
-        if cur and len(indent) + len(cur) + 1 + len(w) > width:
-            lines.append(indent + cur)
+        ind = indent if not lines else cont
+        if cur and len(ind) + len(cur) + 1 + len(w) > width:
+            lines.append(ind + cur)
             cur = w
         else:
             cur = (cur + " " + w) if cur else w
-    lines.append(indent + cur)
+    lines.append((indent if not lines else cont) + cur)
     return "\n".join(lines)
 
 
@@ -401,7 +404,7 @@ theorem auxPrime_of_bezout {p k : ℕ} (N : ℕ) (hp : p.Prime) (hq : (2 * k * p
       rcases Nat.eq_zero_or_pos k with rfl | hk
       · exact absurd hq (by simpa using Nat.not_prime_one)
       · omega))), ← ZMod.natCast_eq_natCast_iff]
-    push_cast
+    rw [Nat.cast_one, Nat.cast_pow]
     exact hpow.symm
 
 /-- The finite bookkeeping for one `k`, as a function the kernel evaluates:
@@ -484,14 +487,14 @@ def emit_family(d, all_data):
     out.append("")
     L = ", ".join(map(str, d["primes"]))
     E = ", ".join(map(str, exc))
-    out.append(f"/-- The primes dividing `{N} · ({n}^{n} - 1)`; "
-               + ("none of them is" if not exc else
-                  f"of the form `{n}p + 1` with `p` prime are only "
-                  + ", ".join(f"`{n * p + 1}` (`p = {p}`)" for p in exc)).replace(
-                      "none of them is", f"none of them is `{n}p + 1` with `p` prime")
-               + ". -/")
-    out.append(wrap(f"theorem cert_{n} : famCheck {k} {N} [{L}] [{E}] = true := by", "", 100)
-               .replace("\n", "\n    "))
+    if exc:
+        tail = (f"those of the form `{n}p + 1` with `p` prime are "
+                + ", ".join(f"`{n * p + 1}` (`p = {p}`)" for p in exc))
+    else:
+        tail = f"none of them is `{n}p + 1` with `p` prime"
+    out.append(wrap(f"/-- The primes dividing `{N} · ({n}^{n} - 1)`; {tail}. -/", "", cont=""))
+    out.append(wrap(f"theorem cert_{n} : famCheck {k} {N} [{L}] [{E}] = true := by", "",
+                    cont="    "))
     out.append("  decide +kernel")
     out.append("")
     # the auxiliary prime theorem
@@ -502,22 +505,24 @@ def emit_family(d, all_data):
     for p in odd_exc:
         hyps += f" (h{p} : p ≠ {p})"
     if not exc:
-        hE = "List.not_mem_nil"
+        hE = ["    List.not_mem_nil"]
     else:
-        steps = "intro hmem; simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem; "
+        hE = ["    (by"]
         if 2 in exc:
-            steps = "obtain ⟨m, hm⟩ := hodd; " + steps
-        hE = f"(by {steps}omega)"
+            hE.append("      obtain ⟨m, hm⟩ := hodd")
+        hE += ["      intro hmem",
+               "      simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem",
+               "      omega)"]
     doc = f"`{n}p + 1`, when prime, is an auxiliary prime for the prime `p`"
     if odd_exc:
         doc += ", except for `p = " + "`, `p = ".join(map(str, odd_exc)) + "`"
     if 2 in exc:
         doc += (" (and `p = 2`)" if odd_exc else ", except for `p = 2`")
-    out.append(f"/-- {doc}. -/")
-    out.append(wrap(f"theorem auxPrime_legendre_{n} {{p : ℕ}} {hyps} :", "").replace("\n", "\n    "))
+    out.append(wrap(f"/-- {doc}. -/", "", cont=""))
+    out.append(wrap(f"theorem auxPrime_legendre_{n} {{p : ℕ}} {hyps} :", "", cont="    "))
     out.append(f"    AuxPrime p ({n} * p + 1) :=")
     out.append(f"  auxPrime_of_cert (k := {k}) cert_{n} hp hq (fun h => wendt_{n} h)")
-    out.append(wrap(hE, "    "))
+    out += hE
     out.append("")
     # exceptions are genuine
     for p in odd_exc:
@@ -537,7 +542,7 @@ def emit_family(d, all_data):
     if odd_exc:
         doc += (". No exception: for `p = " + "`, `p = ".join(map(str, odd_exc))
                 + "` another family applies")
-    out.append(f"/-- {doc}. -/")
+    out.append(wrap(f"/-- {doc}. -/", "", cont=""))
     out.append(f"theorem caseI_of_legendre_{n} {{p : ℕ}} (hp : p.Prime) (hodd : Odd p) "
                f"(hq : ({n} * p + 1).Prime)\n"
                "    {x y z : ℤ} (h : x ^ p + y ^ p + z ^ p = 0)\n"
