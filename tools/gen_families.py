@@ -298,31 +298,34 @@ namespace Fermat
 /-! ### Trial division that the kernel can run -/
 
 /-- No number among `d, d + 2, d + 4, …` whose square is at most `r` divides `r`.
-The first argument is fuel. -/
+The first argument is fuel. (The second is matched as a successor only to make the kernel
+evaluate it at every step, instead of dragging along an unevaluated `3 + 2 + 2 + …`.) -/
 def trial (r : ℕ) : ℕ → ℕ → Bool
   | 0, _ => true
-  | f + 1, d => if r < d * d then true else r % d != 0 && trial r f (d + 2)
+  | _ + 1, 0 => true
+  | f + 1, d + 1 =>
+    if r < (d + 1) * (d + 1) then true else r % (d + 1) != 0 && trial r f (d + 3)
 
 /-- Primality by trial division. -/
 def isPrimeTD (r : ℕ) : Bool :=
   decide (2 ≤ r) && (r == 2 || (r % 2 == 1 && trial r r 3))
 
-theorem trial_true {r : ℕ} : ∀ f d, trial r f d = true →
+theorem trial_true {r : ℕ} : ∀ f d, 0 < d → trial r f d = true →
     ∀ m, d ≤ m → m < d + 2 * f → (m - d) % 2 = 0 → m * m ≤ r → ¬ m ∣ r := by
   intro f
   induction f with
-  | zero => intro d _ m h1 h2; omega
+  | zero => intro d _ _ m h1 h2; omega
   | succ f ih =>
-    intro d ht m h1 h2 h3 h4
+    intro d hd ht m h1 h2 h3 h4
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
     rw [trial] at ht
     split at ht
     · next hlt =>
-      have := Nat.mul_le_mul h1 h1
-      omega
+      exact absurd (lt_of_lt_of_le hlt ((Nat.mul_le_mul h1 h1).trans h4)) (lt_irrefl _)
     · rw [Bool.and_eq_true, bne_iff_ne] at ht
       rcases Nat.eq_or_lt_of_le h1 with rfl | hlt
       · exact fun hd => ht.1 (Nat.mod_eq_zero_of_dvd hd)
-      · exact ih (d + 2) ht.2 m (by omega) (by omega) (by omega) h4
+      · exact ih (d + 3) (by omega) ht.2 m (by omega) (by omega) (by omega) h4
 
 theorem trial_false {r : ℕ} : ∀ f d, trial r f d = false →
     ∃ m, d ≤ m ∧ m * m ≤ r ∧ m ∣ r := by
@@ -331,16 +334,19 @@ theorem trial_false {r : ℕ} : ∀ f d, trial r f d = false →
   | zero => intro d h; simp [trial] at h
   | succ f ih =>
     intro d ht
-    rw [trial] at ht
-    split at ht
-    · exact absurd ht (by simp)
-    · next hlt =>
-      rw [Bool.and_eq_false_iff] at ht
-      rcases ht with ht | ht
-      · refine ⟨d, le_rfl, by omega, Nat.dvd_of_mod_eq_zero ?_⟩
-        simpa using ht
-      · obtain ⟨m, h1, h2, h3⟩ := ih (d + 2) ht
-        exact ⟨m, by omega, h2, h3⟩
+    cases d with
+    | zero => simp [trial] at ht
+    | succ d =>
+      rw [trial] at ht
+      split at ht
+      · exact absurd ht (by simp)
+      · next hlt =>
+        rw [Bool.and_eq_false_iff] at ht
+        rcases ht with ht | ht
+        · refine ⟨d + 1, le_rfl, Nat.le_of_not_lt hlt, Nat.dvd_of_mod_eq_zero ?_⟩
+          simpa using ht
+        · obtain ⟨m, h1, h2, h3⟩ := ih (d + 3) ht
+          exact ⟨m, by omega, h2, h3⟩
 
 theorem isPrimeTD_iff (r : ℕ) : isPrimeTD r = true ↔ r.Prime := by
   constructor
@@ -359,7 +365,7 @@ theorem isPrimeTD_iff (r : ℕ) : isPrimeTD r = true ↔ r.Prime := by
         omega
       have hfodd := hf.eq_two_or_odd.resolve_left hf2
       have := hf.two_le
-      exact trial_true r 3 ht (Nat.minFac r) (by omega) (by omega) (by omega)
+      exact trial_true r 3 (by norm_num) ht (Nat.minFac r) (by omega) (by omega) (by omega)
         (by rw [← sq]; exact hsq) hdvd
   · intro hr
     have h2 := hr.two_le
