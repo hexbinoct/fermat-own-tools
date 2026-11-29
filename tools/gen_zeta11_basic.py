@@ -337,7 +337,7 @@ def section_sig():
             o.append(f"/-- `σ_{k} : ζ ↦ ζ^{k}`. -/")
         o.append(f"def {nm} : Z11 →+* Z11 where")
         o.append("  toFun x :=\n    ⟨" + wrap([sig_comp(k, i) for i in range(N)], 5) + "⟩")
-        o.append("  map_one' := by decide\n  map_zero' := by decide")
+        o.append("  map_one' := by decide +kernel\n  map_zero' := by decide +kernel")
         o.append("  map_add' x y := by z11\n  map_mul' x y := by z11\n")
     for k in [2, 4, 8, 5, 10, 9, 7, 3, 6]:
         nm = sig_name(k)
@@ -359,7 +359,7 @@ def section_table():
                      f"{sig_name(j)} ({sig_name(k)} x) = {rhs} := by z11_sig")
     o.append("")
     for k in range(2, 11):
-        o.append(f"theorem {sig_name(k)}_ζ : {sig_name(k)} ζ = ζ ^ {k} := by decide")
+        o.append(f"theorem {sig_name(k)}_ζ : {sig_name(k)} ζ = ζ ^ {k} := by decide +kernel")
     o.append("")
     for k in range(2, 11):
         nm = sig_name(k)
@@ -395,6 +395,9 @@ def fill(template):
     rep["COMPONENTS"] = wrap_expr(
         "(x.a0 : Z11) + (x.a1 : Z11) * ζ + " +
         " + ".join(f"(x.a{i} : Z11) * ζ ^ {i}" for i in range(2, 10)), 6)
+    rep["ZETA_POWERS"] = "\n".join(
+        f"theorem ζ_pow_{k} : ζ ^ {k} = {lit(power(ZETA, k))} := by decide +kernel"
+        for k in range(2, 10))
     rep["SIG"] = section_sig()
     rep["SIG_NAMES"] = wrap(comp_names(SIGS), 6)
     rep["TABLE"] = section_table()

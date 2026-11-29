@@ -81,14 +81,17 @@ def ζ : Z11 := @@ZETA@@
 /-- `λ = 1 − ζ`, the number of norm 11. -/
 def lam : Z11 := @@LAM@@
 
-theorem ζ_pow_eleven : ζ ^ 11 = 1 := by decide
-theorem ζ_pow_ten : ζ ^ 10 = @@ZETA10@@ := by decide
-theorem lam_eq : lam = 1 - ζ := by decide
+theorem ζ_pow_eleven : ζ ^ 11 = 1 := by decide +kernel
+theorem ζ_pow_ten : ζ ^ 10 = @@ZETA10@@ := by decide +kernel
+theorem lam_eq : lam = 1 - ζ := by decide +kernel
+
+@@ZETA_POWERS@@
 
 /-- Every number is `a₀ + a₁ζ + … + a₉ζ⁹`. -/
 theorem eq_components (x : Z11) :
     x = @@COMPONENTS@@ := by
-  simp only [ζ]; z11
+  rw [ζ_pow_2, ζ_pow_3, ζ_pow_4, ζ_pow_5, ζ_pow_6, ζ_pow_7, ζ_pow_8, ζ_pow_9]
+  simp only [ζ]; z11_ext <;> ring
 
 /-! ### The conjugates `ζ ↦ ζ^k`
 
@@ -166,7 +169,7 @@ theorem eq_zero_of_Tr_eq_zero {x : Z11} (h : Tr x = 0) : x = 0 := by
   ext
 @@TR_ZERO_CASES@@
 
-theorem Tr_zero : Tr 0 = 0 := by decide
+theorem Tr_zero : Tr 0 = 0 := by decide +kernel
 
 theorem Tr_two_mul (x : Z11) : Tr (2 * x) = 4 * Tr x := by
   simp only [Tr, @@MUL_NAMES@@, @@OFNAT_NAMES@@]; ring
@@ -210,11 +213,11 @@ theorem Nm_intCast (n : ℤ) : Nm (n : Z11) = n ^ 10 := by
   simp only [map_intCast]
   push_cast; ring
 
-theorem Nm_zero : Nm 0 = 0 := by decide
-theorem Nm_one : Nm 1 = 1 := by decide
-theorem Nm_ζ : Nm ζ = 1 := by decide
-theorem Nm_lam : Nm lam = 11 := by decide
-theorem Nm_two : Nm 2 = 1024 := by decide
+theorem Nm_zero : Nm 0 = 0 := by decide +kernel
+theorem Nm_one : Nm 1 = 1 := by decide +kernel
+theorem Nm_ζ : Nm ζ = 1 := by decide +kernel
+theorem Nm_lam : Nm lam = 11 := by decide +kernel
+theorem Nm_two : Nm 2 = 1024 := by decide +kernel
 
 theorem Nm_neg (x : Z11) : Nm (-x) = Nm x := by
   have h : -x = ((-1 : ℤ) : Z11) * x := by simp
@@ -589,8 +592,8 @@ theorem ev_mul (x y : Z11) :
 theorem ev_conj (x : Z11) : ev (conj x) = ev x - 11 * x.a1 := by
   simp only [ev, @@CONJ_NAMES@@]; ring
 
-theorem ev_one : ev 1 = 1 := by decide
-theorem ev_ζ : ev ζ = 1 := by decide
+theorem ev_one : ev 1 = 1 := by decide +kernel
+theorem ev_ζ : ev ζ = 1 := by decide +kernel
 
 theorem eleven_dvd_ev_mul_sub (x y : Z11) : (11 : ℤ) ∣ ev (x * y) - ev x * ev y :=
   ⟨-(@@EV_MUL_C@@), by rw [ev_mul]; ring⟩
@@ -636,17 +639,17 @@ theorem not_lam_dvd_of_isUnit {x : Z11} (h : IsUnit x) : ¬ lam ∣ x := fun hd 
   prime_lam.not_isUnit (isUnit_of_dvd_unit hd h)
 
 /-- `λ¹⁰ = 11 · unit`. -/
-theorem lam_pow_ten : lam ^ 10 = 11 * @@LAM10_UNIT@@ := by decide
+theorem lam_pow_ten : lam ^ 10 = 11 * @@LAM10_UNIT@@ := by decide +kernel
 
 /-- `11 = λ¹⁰ · unit`; the unit is `(1 + ζ)(1 + ζ + ζ²)⋯(1 + ζ + … + ζ⁹)`. -/
-theorem eleven_eq : (11 : Z11) = lam ^ 10 * @@LAM10_INV@@ := by decide
+theorem eleven_eq : (11 : Z11) = lam ^ 10 * @@LAM10_INV@@ := by decide +kernel
 
 theorem lam_pow_ten_dvd_eleven : lam ^ 10 ∣ (11 : Z11) := ⟨_, eleven_eq⟩
 
 theorem eleven_dvd_lam_pow_ten : (11 : Z11) ∣ lam ^ 10 := ⟨_, lam_pow_ten⟩
 
 /-- `conj λ = −ζ¹⁰ · λ`. -/
-theorem conj_lam : conj lam = -ζ ^ 10 * lam := by decide
+theorem conj_lam : conj lam = -ζ ^ 10 * lam := by decide +kernel
 
 end Z11
 

@@ -300,16 +300,26 @@ def ζ : Z11 := ⟨0, 1, 0, 0, 0, 0, 0, 0, 0, 0⟩
 /-- `λ = 1 − ζ`, the number of norm 11. -/
 def lam : Z11 := ⟨1, -1, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
-theorem ζ_pow_eleven : ζ ^ 11 = 1 := by decide
-theorem ζ_pow_ten : ζ ^ 10 = -1 - ζ - ζ ^ 2 - ζ ^ 3 - ζ ^ 4 - ζ ^ 5 - ζ ^ 6 - ζ ^ 7 - ζ ^ 8 - ζ ^ 9 := by decide
-theorem lam_eq : lam = 1 - ζ := by decide
+theorem ζ_pow_eleven : ζ ^ 11 = 1 := by decide +kernel
+theorem ζ_pow_ten : ζ ^ 10 = -1 - ζ - ζ ^ 2 - ζ ^ 3 - ζ ^ 4 - ζ ^ 5 - ζ ^ 6 - ζ ^ 7 - ζ ^ 8 - ζ ^ 9 := by decide +kernel
+theorem lam_eq : lam = 1 - ζ := by decide +kernel
+
+theorem ζ_pow_2 : ζ ^ 2 = ⟨0, 0, 1, 0, 0, 0, 0, 0, 0, 0⟩ := by decide +kernel
+theorem ζ_pow_3 : ζ ^ 3 = ⟨0, 0, 0, 1, 0, 0, 0, 0, 0, 0⟩ := by decide +kernel
+theorem ζ_pow_4 : ζ ^ 4 = ⟨0, 0, 0, 0, 1, 0, 0, 0, 0, 0⟩ := by decide +kernel
+theorem ζ_pow_5 : ζ ^ 5 = ⟨0, 0, 0, 0, 0, 1, 0, 0, 0, 0⟩ := by decide +kernel
+theorem ζ_pow_6 : ζ ^ 6 = ⟨0, 0, 0, 0, 0, 0, 1, 0, 0, 0⟩ := by decide +kernel
+theorem ζ_pow_7 : ζ ^ 7 = ⟨0, 0, 0, 0, 0, 0, 0, 1, 0, 0⟩ := by decide +kernel
+theorem ζ_pow_8 : ζ ^ 8 = ⟨0, 0, 0, 0, 0, 0, 0, 0, 1, 0⟩ := by decide +kernel
+theorem ζ_pow_9 : ζ ^ 9 = ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 1⟩ := by decide +kernel
 
 /-- Every number is `a₀ + a₁ζ + … + a₉ζ⁹`. -/
 theorem eq_components (x : Z11) :
     x = (x.a0 : Z11) + (x.a1 : Z11) * ζ + (x.a2 : Z11) * ζ ^ 2 + (x.a3 : Z11) * ζ ^ 3
         + (x.a4 : Z11) * ζ ^ 4 + (x.a5 : Z11) * ζ ^ 5 + (x.a6 : Z11) * ζ ^ 6 + (x.a7 : Z11) * ζ ^ 7
         + (x.a8 : Z11) * ζ ^ 8 + (x.a9 : Z11) * ζ ^ 9 := by
-  simp only [ζ]; z11
+  rw [ζ_pow_2, ζ_pow_3, ζ_pow_4, ζ_pow_5, ζ_pow_6, ζ_pow_7, ζ_pow_8, ζ_pow_9]
+  simp only [ζ]; z11_ext <;> ring
 
 /-! ### The conjugates `ζ ↦ ζ^k`
 
@@ -323,8 +333,8 @@ def sig2 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a5, x.a6 - x.a5, x.a1 - x.a5, x.a7 - x.a5, x.a2 - x.a5, x.a8 - x.a5, x.a3 - x.a5,
      x.a9 - x.a5, x.a4 - x.a5, -x.a5⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -333,8 +343,8 @@ def sig4 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a8, x.a3 - x.a8, x.a6 - x.a8, x.a9 - x.a8, x.a1 - x.a8, x.a4 - x.a8, x.a7 - x.a8,
      -x.a8, x.a2 - x.a8, x.a5 - x.a8⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -343,8 +353,8 @@ def sig8 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a4, x.a7 - x.a4, x.a3 - x.a4, -x.a4, x.a6 - x.a4, x.a2 - x.a4, x.a9 - x.a4,
      x.a5 - x.a4, x.a1 - x.a4, x.a8 - x.a4⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -353,8 +363,8 @@ def sig5 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a2, x.a9 - x.a2, x.a7 - x.a2, x.a5 - x.a2, x.a3 - x.a2, x.a1 - x.a2, -x.a2,
      x.a8 - x.a2, x.a6 - x.a2, x.a4 - x.a2⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -363,8 +373,8 @@ def conj : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a1, -x.a1, x.a9 - x.a1, x.a8 - x.a1, x.a7 - x.a1, x.a6 - x.a1, x.a5 - x.a1,
      x.a4 - x.a1, x.a3 - x.a1, x.a2 - x.a1⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -373,8 +383,8 @@ def sig9 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a6, x.a5 - x.a6, -x.a6, x.a4 - x.a6, x.a9 - x.a6, x.a3 - x.a6, x.a8 - x.a6,
      x.a2 - x.a6, x.a7 - x.a6, x.a1 - x.a6⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -383,8 +393,8 @@ def sig7 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a3, x.a8 - x.a3, x.a5 - x.a3, x.a2 - x.a3, -x.a3, x.a7 - x.a3, x.a4 - x.a3,
      x.a1 - x.a3, x.a9 - x.a3, x.a6 - x.a3⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -393,8 +403,8 @@ def sig3 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a7, x.a4 - x.a7, x.a8 - x.a7, x.a1 - x.a7, x.a5 - x.a7, x.a9 - x.a7, x.a2 - x.a7,
      x.a6 - x.a7, -x.a7, x.a3 - x.a7⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -403,8 +413,8 @@ def sig6 : Z11 →+* Z11 where
   toFun x :=
     ⟨x.a0 - x.a9, x.a2 - x.a9, x.a4 - x.a9, x.a6 - x.a9, x.a8 - x.a9, -x.a9, x.a1 - x.a9,
      x.a3 - x.a9, x.a5 - x.a9, x.a7 - x.a9⟩
-  map_one' := by decide
-  map_zero' := by decide
+  map_one' := by decide +kernel
+  map_zero' := by decide +kernel
   map_add' x y := by z11
   map_mul' x y := by z11
 
@@ -594,15 +604,15 @@ macro "z11_sig" : tactic =>
 @[simp] theorem conj_sig9 (x : Z11) : conj (sig9 x) = sig2 x := by z11_sig
 @[simp] theorem conj_conj (x : Z11) : conj (conj x) = x := by z11_sig
 
-theorem sig2_ζ : sig2 ζ = ζ ^ 2 := by decide
-theorem sig3_ζ : sig3 ζ = ζ ^ 3 := by decide
-theorem sig4_ζ : sig4 ζ = ζ ^ 4 := by decide
-theorem sig5_ζ : sig5 ζ = ζ ^ 5 := by decide
-theorem sig6_ζ : sig6 ζ = ζ ^ 6 := by decide
-theorem sig7_ζ : sig7 ζ = ζ ^ 7 := by decide
-theorem sig8_ζ : sig8 ζ = ζ ^ 8 := by decide
-theorem sig9_ζ : sig9 ζ = ζ ^ 9 := by decide
-theorem conj_ζ : conj ζ = ζ ^ 10 := by decide
+theorem sig2_ζ : sig2 ζ = ζ ^ 2 := by decide +kernel
+theorem sig3_ζ : sig3 ζ = ζ ^ 3 := by decide +kernel
+theorem sig4_ζ : sig4 ζ = ζ ^ 4 := by decide +kernel
+theorem sig5_ζ : sig5 ζ = ζ ^ 5 := by decide +kernel
+theorem sig6_ζ : sig6 ζ = ζ ^ 6 := by decide +kernel
+theorem sig7_ζ : sig7 ζ = ζ ^ 7 := by decide +kernel
+theorem sig8_ζ : sig8 ζ = ζ ^ 8 := by decide +kernel
+theorem sig9_ζ : sig9 ζ = ζ ^ 9 := by decide +kernel
+theorem conj_ζ : conj ζ = ζ ^ 10 := by decide +kernel
 
 theorem sig2_eq_zero {x : Z11} : sig2 x = 0 ↔ x = 0 :=
   ⟨fun h => by have h' := congrArg sig6 h; simpa using h', fun h => by rw [h, map_zero]⟩
@@ -731,7 +741,7 @@ theorem eq_zero_of_Tr_eq_zero {x : Z11} (h : Tr x = 0) : x = 0 := by
   · exact pow_eq_zero_iff two_ne_zero |>.mp (by linarith [sq_nonneg x.a0, sq_nonneg x.a1, sq_nonneg x.a2, sq_nonneg x.a3, sq_nonneg x.a4, sq_nonneg x.a5, sq_nonneg x.a6, sq_nonneg x.a7, sq_nonneg x.a8, sq_nonneg x.a9] : x.a8 ^ 2 = 0)
   · exact pow_eq_zero_iff two_ne_zero |>.mp (by linarith [sq_nonneg x.a0, sq_nonneg x.a1, sq_nonneg x.a2, sq_nonneg x.a3, sq_nonneg x.a4, sq_nonneg x.a5, sq_nonneg x.a6, sq_nonneg x.a7, sq_nonneg x.a8, sq_nonneg x.a9] : x.a9 ^ 2 = 0)
 
-theorem Tr_zero : Tr 0 = 0 := by decide
+theorem Tr_zero : Tr 0 = 0 := by decide +kernel
 
 theorem Tr_two_mul (x : Z11) : Tr (2 * x) = 4 * Tr x := by
   simp only [Tr, mul_a0, mul_a1, mul_a2, mul_a3, mul_a4, mul_a5, mul_a6, mul_a7, mul_a8, mul_a9, ofNat_a0, ofNat_a1, ofNat_a2, ofNat_a3, ofNat_a4, ofNat_a5, ofNat_a6, ofNat_a7, ofNat_a8, ofNat_a9]; ring
@@ -775,11 +785,11 @@ theorem Nm_intCast (n : ℤ) : Nm (n : Z11) = n ^ 10 := by
   simp only [map_intCast]
   push_cast; ring
 
-theorem Nm_zero : Nm 0 = 0 := by decide
-theorem Nm_one : Nm 1 = 1 := by decide
-theorem Nm_ζ : Nm ζ = 1 := by decide
-theorem Nm_lam : Nm lam = 11 := by decide
-theorem Nm_two : Nm 2 = 1024 := by decide
+theorem Nm_zero : Nm 0 = 0 := by decide +kernel
+theorem Nm_one : Nm 1 = 1 := by decide +kernel
+theorem Nm_ζ : Nm ζ = 1 := by decide +kernel
+theorem Nm_lam : Nm lam = 11 := by decide +kernel
+theorem Nm_two : Nm 2 = 1024 := by decide +kernel
 
 theorem Nm_neg (x : Z11) : Nm (-x) = Nm x := by
   have h : -x = ((-1 : ℤ) : Z11) * x := by simp
@@ -1226,8 +1236,8 @@ theorem ev_mul (x y : Z11) :
 theorem ev_conj (x : Z11) : ev (conj x) = ev x - 11 * x.a1 := by
   simp only [ev, conj_a0, conj_a1, conj_a2, conj_a3, conj_a4, conj_a5, conj_a6, conj_a7, conj_a8, conj_a9]; ring
 
-theorem ev_one : ev 1 = 1 := by decide
-theorem ev_ζ : ev ζ = 1 := by decide
+theorem ev_one : ev 1 = 1 := by decide +kernel
+theorem ev_ζ : ev ζ = 1 := by decide +kernel
 
 theorem eleven_dvd_ev_mul_sub (x y : Z11) : (11 : ℤ) ∣ ev (x * y) - ev x * ev y :=
   ⟨-(x.a1 * y.a9 + x.a2 * y.a8 + x.a3 * y.a7 + x.a4 * y.a6 + x.a5 * y.a5 + x.a6 * y.a4 + x.a7 * y.a3 + x.a8 * y.a2 + x.a9 * y.a1), by rw [ev_mul]; ring⟩
@@ -1278,17 +1288,17 @@ theorem not_lam_dvd_of_isUnit {x : Z11} (h : IsUnit x) : ¬ lam ∣ x := fun hd 
   prime_lam.not_isUnit (isUnit_of_dvd_unit hd h)
 
 /-- `λ¹⁰ = 11 · unit`. -/
-theorem lam_pow_ten : lam ^ 10 = 11 * ⟨0, -1, 4, -11, 19, -23, 19, -11, 4, -1⟩ := by decide
+theorem lam_pow_ten : lam ^ 10 = 11 * ⟨0, -1, 4, -11, 19, -23, 19, -11, 4, -1⟩ := by decide +kernel
 
 /-- `11 = λ¹⁰ · unit`; the unit is `(1 + ζ)(1 + ζ + ζ²)⋯(1 + ζ + … + ζ⁹)`. -/
-theorem eleven_eq : (11 : Z11) = lam ^ 10 * ⟨188, 188, 0, -317, -663, -928, -1027, -928, -663, -317⟩ := by decide
+theorem eleven_eq : (11 : Z11) = lam ^ 10 * ⟨188, 188, 0, -317, -663, -928, -1027, -928, -663, -317⟩ := by decide +kernel
 
 theorem lam_pow_ten_dvd_eleven : lam ^ 10 ∣ (11 : Z11) := ⟨_, eleven_eq⟩
 
 theorem eleven_dvd_lam_pow_ten : (11 : Z11) ∣ lam ^ 10 := ⟨_, lam_pow_ten⟩
 
 /-- `conj λ = −ζ¹⁰ · λ`. -/
-theorem conj_lam : conj lam = -ζ ^ 10 * lam := by decide
+theorem conj_lam : conj lam = -ζ ^ 10 * lam := by decide +kernel
 
 end Z11
 
