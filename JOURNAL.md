@@ -13,11 +13,14 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 
 ## Where things stand
 
-- Proved and machine-checked: every exponent from 3 to 10; Case I (no variable divisible by
-  the exponent) for every prime exponent below 100,000.
-- Exact remaining gap, as a Lean theorem: Case II for primes from 11 to 100,000, and
-  everything from 100,000 up (`fermatLastTheorem_of_gap_100000`).
-- First open exponent: **11**.
+- Proved and machine-checked with Fermat's tools: every exponent from 3 to 10; Case I (no
+  variable divisible by the exponent) for every prime exponent below 100,000.
+- Proved and machine-checked, but **not** with Fermat's tools: exponent 11 (entry 15), hence
+  every exponent from 3 to 12. It needs numbers with ten components, unique factorisation
+  for them (via Minkowski's bound) and a lemma on units (via Dirichlet's unit theorem).
+- Exact remaining gap, as a Lean theorem: Case II for primes from 13 to 100,000, and
+  everything from 100,000 up (`fermatLastTheorem_of_gap_13_100000`).
+- First open exponent: **13**. With Fermat's tools alone the first open exponent is still 11.
 
 ## Queue of open directions
 
@@ -27,7 +30,7 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 |---|---|---|
 | Q1 | Push the Lean-verified Case I range past 100, using a certificate that checks only the `2k` relevant residues instead of all of them | done (entry 12): now 100,000 |
 | Q2 | Sophie Germain's larger plan: every auxiliary prime with the first property divides `xyz`, in both cases. For each exponent, find all such primes and turn them into a Lean-checked lower bound on any counterexample | done (entry 13) |
-| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | open |
+| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | done (entry 15): exponent 11 proved; two inputs taken from 19th-century theory |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
 | Q5 | Does an auxiliary prime exist for every exponent? Statistics on the smallest one up to 100,000 exist; look for structure, or a proof for families of exponents | open |
 | Q6 | Other equations within reach of the same tools (for instance `x⁴ + y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 2z⁵`), to map the true range of the method | open |
@@ -36,6 +39,10 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
 | Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | open |
 | Q11 | Case I beyond 100,000: how far does the smallest auxiliary prime stay small, and can the certificates be made to scale to a million | open |
+| Q12 | Exponents 13, 17, 19 by the route of entry 15. The descent is already general. Needed for each: unique factorisation (Minkowski's bound is about 306 for 13, about 13,000 for 17, about 106,000 for 19, so generated certificates of principal primes) and the unit lemma (cumulants up to order `p − 3`; better done once for all `p` from a generating function than by explicit polynomials) | open |
+| Q13 | Make unique factorisation at 11 elementary: Euclid's algorithm for the numbers with ten components (recalled, not checked here: shown to work in 1975), in place of Minkowski's bound. Is there a division step a 17th-century worker could have carried out? | open |
+| Q14 | The unit lemma at 11 uses Dirichlet's theorem only for an upper bound: "at most `11⁵` units modulo 11th powers". Find the most elementary proof of that bound, or show what it must contain | open |
+| Q15 | At 23 unique factorisation fails but the theorem is still classical (23 is regular). Extend the descent of entry 15 from numbers to ideals, so that the hypothesis becomes "11th powers of ideals" in place of unique factorisation | open |
 
 ## Log
 
@@ -192,3 +199,67 @@ New queue item Q10 from this: prove from scratch that the lists are finite.
   by 19th-century methods) and a reported Lean proof of the full theorem by the modern route.
 - Integrity note: a search result mentioned a bug in Lean's checking that affected stable
   versions up to 4.33.1. This project builds with 4.36.0. The report itself was not examined.
+
+### 15. 2026-12-06: exponent 11, complete, by the full-splitting descent (Q3, done)
+
+**Result.** `Fermat.Eleven.fermatLastTheoremEleven : FermatLastTheoremFor 11`, standard axioms
+only. With it `fermatLastTheoremFor_le_twelve` (every exponent from 3 to 12) and the new gap
+statement `fermatLastTheorem_of_gap_13_100000`. This is **not** a proof with Fermat's tools; it
+is Kummer's proof (1847–1850) in the special case of unique factorisation, with two inputs
+taken from 19th-century theory through Mathlib. Case I for 11 was already here (auxiliary
+prime 23), so only Case II was needed.
+
+**Three parts.**
+
+1. *The descent* (`Fermat/Kummer/Descent.lean`, `CaseII.lean`). Written for any odd prime `p`
+   and any number system `R`, with the hypotheses collected in `Fermat.Kummer.Setting`:
+   unique factorisation; a primitive `p`-th root `ζ` with `λ = ζ − 1` prime and `λ^(p−1)`
+   equal to `p` up to a unit; every element a whole number modulo `λ`; `λ` divides a whole
+   number only if `p` does; and the unit lemma. Conclusion (`Setting.no_solution`):
+   `x^p + y^p = ε·(λ^m·z)^p` has no solution with `x, y` coprime, `λ ∤ z`, `m ≥ 1`. Each step
+   lowers `m` by one and shows `m ≥ 2`. `Setting.caseII` turns this into Case II for whole
+   numbers. This part is elementary once the number system is granted: divisibility, a
+   product of coprime factors being a `p`-th power, and one linear relation between three of
+   the factors.
+2. *Unique factorisation at 11* (`Fermat/Eleven/PID.lean`). Minkowski's bound for the field is
+   58.96, so only primes up to 58 matter. All but 11 and 23 have prime factors of norm above
+   58 (their order modulo 11 is at least 2 and large enough). Above 11 the prime is `(ζ − 1)`.
+   Above 23, the kernel of `ζ ↦ 4 (mod 23)` is generated by `1 + ζ + ζ³` (norm 23); the two
+   cofactor identities were found with PARI/GP (`experiments/path_k_eleven.gp`) and are
+   re-checked by Lean.
+3. *The unit lemma at 11* (`Fermat/Eleven/Units.lean`): a unit congruent to a whole number
+   modulo 11 is an 11th power. For `x = Σ aᵢζⁱ` the moments `m_k(x) = Σ aᵢiᵏ (mod 11)` are
+   well defined for `k ≤ 9` and obey the Leibniz rule for products. Hence the cumulants
+   `κ₁, κ₂, κ₄, κ₆, κ₈` of the normalised moments are additive on units, and vanish on a unit
+   congruent to a whole number. On `ζ, 1+ζ, 1+ζ+ζ², 1+ζ+ζ²+ζ³, 1+ζ+ζ²+ζ³+ζ⁴` they give a
+   matrix of determinant 5 modulo 11 (`experiments/path_k_cumulants.py`). By Dirichlet's unit
+   theorem the units are generated by a root of unity and four more, so modulo 11th powers
+   there are at most `11⁵` of them; a map from them onto `(ℤ/11)⁵` loses nothing. These
+   additive quantities are Kummer's logarithmic derivatives. The determinant is nonzero
+   because 11 divides none of the Bernoulli numbers `B₂, B₄, B₆, B₈` (classical; here only the
+   number 5 is checked).
+
+**What is and is not from scratch.** The descent and the unit computation were derived and
+written here. Taken from Mathlib and not re-proved: Minkowski's bound and the reduction of
+"every ideal is principal" to small primes; how a prime splits in a cyclotomic field;
+Dirichlet's unit theorem; basic facts about `ζ − 1`. The descent uses Dirichlet's theorem only
+through the unit lemma, and the unit lemma uses it only for the upper bound `11⁵` (Q14).
+
+**What it changes.** The claim in `RECONSTRUCTION.md` that the full-splitting version closes
+wherever its two lemmas hold is now a Lean theorem, for every odd prime at once. Carrying it
+through for 11 shows where the weight is: the descent is short, and both lemmas need
+19th-century theorems that are invisible in the statement of the descent. The first open
+exponent moves to 13; with Fermat's tools alone it stays at 11.
+
+**Snags.**
+
+- The session had no Docker daemon. Lean was installed natively (`elan`, then
+  `lake exe cache get`, `lake build`); PARI/GP from the system packages. Noted in `CLAUDE.md`.
+- Mathlib has two structures of "algebra over the rationals" on a cyclotomic field, and the
+  standard instance for `CyclotomicField 11 ℚ` is stated with the other one. They are equal;
+  `Fermat/Eleven/Main.lean` converts between them explicitly.
+- `ring` does not expand `(a·b − b)^p` for a variable `p`; factor before raising to the power.
+- The three parts were written in parallel and joined at the end; the only clash was two
+  definitions of `ζ` with the same name, solved by a separate namespace for the unit lemma.
+
+New queue items from this round: Q12 to Q15.

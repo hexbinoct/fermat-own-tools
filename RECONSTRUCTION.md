@@ -128,12 +128,25 @@ specific to 5.
 There is a second way to run the template: split `x^p + y^p` completely, into `p` linear
 factors, using the p-th roots of unity (numbers with `p − 1` whole-number components). Then:
 
-- Step 5 closes for every exponent where the lemmas hold.
-- Unique factorisation holds for `p ≤ 19` and fails at 23 **[computed]**.
+- Step 5 closes for every exponent where the lemmas hold **[Lean]**
+  (`Fermat.Kummer.Setting.no_solution`, for any odd prime and any number system with unique
+  factorisation and the lemma on units).
+- Unique factorisation holds for `p ≤ 19` and fails at 23 **[computed]**; at 11 it is
+  **[Lean]** (`Fermat.Eleven.pid`).
 - The lemma on units fails at 37, 59, 67, 101, 103, 131, 149, 157 **[computed]**, with the
   failing unit exhibited and certified at 37, 59, 67 (`experiments/path_h_certify.py`). That
   list equals the classical list of irregular primes below 160, obtained by a completely
-  different criterion (`reconstruction_forms.gp`, part c) **[computed]**.
+  different criterion (`reconstruction_forms.gp`, part c) **[computed]**. At 11 the lemma is
+  **[Lean]** (`Fermat.Eleven.Units.kummer_lemma`).
+
+For 11 the whole version has been carried through: **[Lean]** `fermatLastTheoremEleven`.
+Doing so shows what it costs beyond the new kind of number. The descent itself is short and
+uses nothing but divisibility. The two lemmas are where the weight is. Unique factorisation
+was proved here from a bound on the size of the smallest number in each class of ideals, and
+the lemma on units needed to know that five units generate all the others. Both are theorems
+of the 19th century (Minkowski, Dirichlet) with no counterpart in Fermat's methods, and
+neither is visible in the statement of the descent: to someone running the template they look
+like routine facts about whole numbers.
 
 Here the failure gives no warning at all: the argument reads the same at 37 as at 31. This is
 the trap Lamé fell into in 1847 **[history]**. But it needs a kind of number that appears
@@ -205,7 +218,8 @@ unusual assumption and that B needs one. It does not show what was in his mind.
 | Counterexamples to the lemma; Fermat's `a² + 5b²` anomaly | `Fermat/Reconstruction.lean` |
 | Forms up to 31; class numbers below 100,000; irregular primes | `experiments/reconstruction_forms.gp` |
 | Search for failures of the lemma | `experiments/reconstruction_naive_lemma.py` |
-| Full-splitting version | `experiments/path_h_unit_lemma.py`, `path_h_certify.py` |
+| Full-splitting version: tests of the lemmas | `experiments/path_h_unit_lemma.py`, `path_h_certify.py` |
+| Full-splitting version: the descent, and exponent 11 complete | `Fermat/Kummer/`, `Fermat/Eleven/` |
 
 Historical sources consulted:
 

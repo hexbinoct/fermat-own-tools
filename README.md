@@ -5,9 +5,14 @@ using only techniques available in the 17th century: factorisation, coprimality,
 theorem, infinite descent, composition of forms, symmetric functions. Everything claimed as
 proved is checked by Lean 4 + Mathlib (`lake build`, no `sorry`, standard axioms only).
 
-**Status: proved for every exponent from 3 to 10** (and every multiple of 3, 4, 5, 7).
-Case I is proved for every prime exponent below 100,000.
-No proof of the full theorem was found. The first open exponents are 11 and 13.
+**Status with Fermat's tools: proved for every exponent from 3 to 10** (and every multiple of
+3, 4, 5, 7). Case I is proved for every prime exponent below 100,000.
+No proof of the full theorem was found.
+
+**Exponent 11 is also proved and machine-checked, but not with Fermat's tools.** It goes
+through numbers with ten whole-number components (built from an 11th root of unity) and needs
+two facts about them that are 19th-century mathematics: unique factorisation, and a lemma on
+units. With it every exponent from 3 to 12 is done. The first open exponent is 13.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
 The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md).
@@ -22,8 +27,14 @@ historical discussion should be read with ordinary care.
 |---|---|
 | **Exponent 5**, complete | `Fermat/Five/Descent.lean` `fermatLastTheoremFive` |
 | **Exponent 7**, complete, integers only | `Fermat/Seven/Quartic.lean` `fermatLastTheoremSeven` |
-| Every exponent 3 ≤ n ≤ 10 | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
-| Exact remaining gap: Case II for primes 11 ≤ p < 100,000, everything for p ≥ 100,000 | `Fermat/CaseI/Below100000.lean` `fermatLastTheorem_of_gap_100000` |
+| Every exponent 3 ≤ n ≤ 10, with Fermat's tools | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
+| **Exponent 11**, complete, by Kummer's route (not Fermat's tools) | `Fermat/Eleven/Main.lean` `fermatLastTheoremEleven` |
+| Every exponent 3 ≤ n ≤ 12 | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_twelve` |
+| Exact remaining gap: Case II for primes 13 ≤ p < 100,000, everything for p ≥ 100,000 | `Fermat/Gap.lean` `fermatLastTheorem_of_gap_13_100000` |
+| The full-splitting descent for any odd prime `p`, in any number system with unique factorisation and the unit lemma | `Fermat/Kummer/Descent.lean` `Setting.no_solution` |
+| Case II for a prime `p`, given unique factorisation and the unit lemma for the numbers built from a `p`-th root of unity | `Fermat/Kummer/CaseII.lean` `caseII_of_cyclotomic` |
+| Unique factorisation for the numbers with ten components (11th roots of unity) | `Fermat/Eleven/PID.lean` `pid` |
+| The unit lemma at 11: a unit congruent to a whole number modulo 11 is an 11th power | `Fermat/Eleven/Units.lean` `kummer_lemma` |
 | Sophie Germain's theorem, general auxiliary-prime form | `Fermat/Germain.lean` `caseI` |
 | Case I for every prime exponent p < 100,000 (9,591 exponents, one auxiliary prime each) | `Fermat/CaseI/Below100000.lean` `caseI_nat_lt_100000` |
 | Any solution for exponent 11 has `xyz` divisible by `23·89·947·1409`; similar for 13, 17, 19, 23 | `Fermat/GermainPlan/Lists.lean` `dvd_11` … `dvd_23` |
@@ -53,6 +64,31 @@ back, with `|mk|` strictly decreasing.
 The same trick gives nothing new beyond 7: the degree in `q` is 1 for n = 5, 2 for n = 7,
 3 for n = 11, 4 for n = 13 (`experiments/path_f_symmetric.py`).
 
+## How 11 goes, and what it borrows
+
+Case I for 11 is Sophie Germain's (auxiliary prime 23). Case II (`Fermat/Kummer/`,
+`Fermat/Eleven/`) uses numbers `a₀ + a₁ζ + … + a₉ζ⁹` with `ζ¹¹ = 1`. There
+`x¹¹ + y¹¹` splits into eleven factors `x + ζᵏy`. Put `λ = ζ − 1` (a prime, and `λ¹⁰` is 11 up to a unit). After `x` and `y` are
+multiplied by suitable powers of `ζ`, each factor is divisible by `λ` exactly once, except
+`x + y`, which takes all the rest. The quotients are pairwise coprime, so each is a unit times an 11th power. The three
+factors for `k = 0, 1, −1` satisfy a linear relation, which gives a new equation
+`x'¹¹ + η·y'¹¹ = ε·(λ^(m−1)·z')¹¹` with units `η, ε`. Modulo 11 every 11th power is a whole
+number, so `η` is one too, and the unit lemma makes `η` an 11th power. The exponent `m` of `λ`
+has dropped by one, and it can never be 1.
+
+The descent is written for any odd prime and any number system satisfying a short list of
+hypotheses (`Fermat.Kummer.Setting`). Two of them are not elementary, and are proved for 11
+with tools Fermat did not have:
+
+- **Unique factorisation.** Proved from Minkowski's bound (Mathlib): only primes up to 58
+  matter, and only 23 needs work; `1 + ζ + ζ³` has norm 23.
+- **The unit lemma.** For `x = Σ aᵢζⁱ` the moments `Σ aᵢiᵏ (mod 11)` obey the Leibniz rule, so
+  five combinations of them (cumulants) are additive on units. On five explicit units they
+  form a matrix of determinant 5 modulo 11. Dirichlet's unit theorem (Mathlib) says five
+  generators are all there is, so a unit on which the five vanish is an 11th power.
+
+In outline this is Kummer's proof (1847–1850). It is route H below, carried through.
+
 ## Routes tried and where each stops
 
 | | Route | Outcome |
@@ -66,7 +102,8 @@ The same trick gives nothing new beyond 7: the degree in `q` is 1 for n = 5, 2 f
 | F | Symmetric functions, discriminant must be a square | Complete proof for 7. Degree in `q` grows as n/3, so no collapse from 11 on. |
 | G | Look for any hidden low-dimensional piece at 11 | None. The symmetric quotient for 11 has zeta polynomial `3125T¹⁰ + 75T⁵ + 1` over F₅, irreducible: one 5-dimensional block. Among all primes only 7 has a 1-dimensional block; 13 has a 2-dimensional one (`experiments/path_g_quotient_zeta.gp`). |
 | I | Exponent 13's two-dimensional block (quotient of `w¹³ = a(1−a)³` by the order-3 symmetry; model `y² = x⁶ − 8x⁴ − 8x³ + 8x² + 12x − 8`, matched against direct point counts) | Dead for descent, two independent reasons. No rational half-step: Frobenius acts irreducibly on the 2-torsion, so no difference-of-squares factorisation exists. And the block is not finite: it has a rational point of infinite order (no torsion, `L(1) = 0`, `L'(1) ≈ 1.13`), and the curve has at least three rational points while Fermat's equation contributes one (`experiments/path_i_block13*.gp`). |
-| H | Use the remaining symmetry (p-th roots of unity): numbers with p−1 integer components | Needs unique factorisation (true for p ≤ 19, class number 3 at p = 23) and a lemma on units, tested by linear algebra mod p: holds at 11…31, **fails at 37, 59, 67, 101, 103, 131, 149, 157** (`experiments/path_h_unit_lemma.py`). At 37, 59, 67 the failing unit is exhibited, multiplied out mod p, and shown not to be a p-th power of anything by witness primes (`experiments/path_h_certify.py`). Not uniform. |
+| H | Use the remaining symmetry (p-th roots of unity): numbers with p−1 integer components | Needs unique factorisation (true for p ≤ 19, class number 3 at p = 23) and a lemma on units, tested by linear algebra mod p: holds at 11…31, **fails at 37, 59, 67, 101, 103, 131, 149, 157** (`experiments/path_h_unit_lemma.py`). At 37, 59, 67 the failing unit is exhibited, multiplied out mod p, and shown not to be a p-th power of anything by witness primes (`experiments/path_h_certify.py`). Not uniform. Carried out in full for 11 (route K). |
+| K | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean.** Not Fermat's tools: unique factorisation rests on Minkowski's bound and the unit lemma on Dirichlet's unit theorem, both taken from Mathlib (`experiments/path_k_eleven.gp`, `path_k_cumulants.py`). The same descent would give 13, 17, 19 once those two facts are proved there. |
 
 ## Running
 
@@ -79,9 +116,12 @@ python tools/dk.py build                 # check everything
 python tools/dk.py lean Fermat/Seven/Quartic.lean
 ```
 
+Without Docker: install [elan](https://github.com/leanprover/elan), then `lake exe cache get`
+and `lake build` in the project root.
+
 The certificate files under `Fermat/CaseI/` and `Fermat/GermainPlan/Lists.lean` are generated
 (`tools/gen_case1.py --all 100000`, `tools/gen_germain_plan.py`); the generators only search,
 and Lean re-checks every line.
 
-Experiments (Python + sympy) are in `experiments/`. The rank computation for the exponent-7
+Experiments (Python, some with sympy, and PARI/GP) are in `experiments/`. The rank computation for the exponent-7
 curve used PARI/GP inside the container; it guided the proof and is not part of it.

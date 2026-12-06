@@ -7,7 +7,13 @@ import Fermat.Five.Golden
 import Fermat.Five.Descent
 import Fermat.Seven.Reduction
 import Fermat.Seven.Quartic
+import Fermat.Kummer.Descent
+import Fermat.Kummer.CaseII
+import Fermat.Eleven.PID
+import Fermat.Eleven.Units
+import Fermat.Eleven.Main
 import Fermat.Frontier
 import Fermat.Reconstruction
 import Fermat.CaseI.Below100000
 import Fermat.GermainPlan.Lists
+import Fermat.Gap
