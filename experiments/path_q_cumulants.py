@@ -1,4 +1,4 @@
-"""Path K: the lemma on units for exponent 11.
+"""Path Q: the lemma on units for exponent 11.
 
 Data for Fermat/Eleven/Units.lean. Nothing here is trusted by the proof; Lean re-checks the
 additivity of the cumulants, their values on the five units, and the inverse matrix.
@@ -15,7 +15,7 @@ A nonzero determinant is what makes the lemma true at 11. Classically the entrie
 B_k (a^k - 1) / k with B_k the Bernoulli numbers, so the determinant is nonzero exactly when 11
 divides none of B_2, B_4, B_6, B_8.
 
-Run:  python3 experiments/path_k_cumulants.py
+Run:  python3 experiments/path_q_cumulants.py
 """
 from math import comb
 

@@ -1,4 +1,17 @@
-import Mathlib
+import Mathlib.Algebra.Ring.Int.Parity
+import Mathlib.Data.Int.Lemmas
+import Mathlib.Data.Nat.Prime.Int
+import Mathlib.NumberTheory.FLT.Basic
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # Exponent 7: reduction to one "quartic = square" equation
@@ -78,7 +91,11 @@ theorem mul_eq_zero_of_quartic (hQ : Quartic) {x y z : ℤ} (h : x ^ 7 + y ^ 7 +
 
 /-- **Fermat's Last Theorem for the exponent 7, reduced to one quartic.** -/
 theorem fermatLastTheoremFor_seven_of_quartic (hQ : Quartic) : FermatLastTheoremFor 7 := by
-  rw [fermatLastTheoremFor_iff_int]
+  -- Natural numbers read as integers. (Mathlib's `fermatLastTheoremFor_iff_int` proves this
+  -- direction by a detour through the rationals, so it is not used.)
+  suffices hint : ∀ a b c : ℤ, a ≠ 0 → b ≠ 0 → c ≠ 0 → a ^ 7 + b ^ 7 ≠ c ^ 7 from
+    fun a b c ha hb hc h => hint a b c (by exact_mod_cast ha) (by exact_mod_cast hb)
+      (by exact_mod_cast hc) (by exact_mod_cast h)
   intro a b c ha hb hc h
   have h0 : a ^ 7 + b ^ 7 + (-c) ^ 7 = 0 := by
     rw [Odd.neg_pow (by decide), h]

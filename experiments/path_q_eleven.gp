@@ -1,9 +1,9 @@
-\\ Path K: exponent 11 through numbers with ten whole-number components.
+\\ Path Q: exponent 11 through numbers with ten whole-number components.
 \\
 \\ Data for Fermat/Eleven/PID.lean. Nothing here is trusted by the proof: Lean re-checks the
 \\ two cofactor identities and the root modulo 23.
 \\
-\\ Run:  gp -q experiments/path_k_eleven.gp < /dev/null
+\\ Run:  gp -q experiments/path_q_eleven.gp < /dev/null
 
 Phi = polcyclo(11, 'z);
 K = bnfinit(Phi, 1);

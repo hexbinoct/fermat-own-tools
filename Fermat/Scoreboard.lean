@@ -1,4 +1,5 @@
 import Fermat.CaseIBelow100
+import Fermat.Three.Descent
 import Fermat.FermatQuotient
 import Fermat.Barriers
 
@@ -12,6 +13,10 @@ Stated against Mathlib's official `FermatLastTheorem`.
   those exponents is *equivalent to Case II* (`Fermat.CaseII`);
 * everything else is untouched by the elementary methods of this project.
 -/
+
+-- Without this, `NoZeroDivisors ℤ` is found through the norm on ℤ, whose values are real
+-- numbers, and the proof terms then refer to ℝ for no mathematical reason (`tools/Audit.lean`).
+attribute [-instance] NormMulClass.toNoZeroDivisors
 
 namespace Fermat
 
@@ -80,7 +85,7 @@ theorem fermatLastTheorem_of_gap
         rcases hodd with ⟨k, rfl⟩
         omega
       subst h3
-      exact fermatLastTheoremThree
+      exact Three.fermatLastTheoremThree'
   · exact h2 p hp hge
 
 end Fermat

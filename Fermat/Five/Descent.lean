@@ -14,6 +14,10 @@ square again. So the step repeats, with a strictly smaller `b`.
 The descent therefore does not run on Fermat's equation but on the statement `S a b` below.
 -/
 
+-- Without this, `NoZeroDivisors ℤ` is found through the norm on ℤ, whose values are real
+-- numbers, and the proof terms then refer to ℝ for no mathematical reason (`tools/Audit.lean`).
+attribute [-instance] NormMulClass.toNoZeroDivisors
+
 namespace Fermat.Five
 
 theorem M_eq_N_sq (a b : ℤ) : M a b = N a b ^ 2 + 5 * (a * b ^ 2 * (a + b)) := by

@@ -13,14 +13,29 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 
 ## Where things stand
 
-- Proved and machine-checked with Fermat's tools: every exponent from 3 to 10; Case I (no
-  variable divisible by the exponent) for every prime exponent below 100,000.
-- Proved and machine-checked, but **not** with Fermat's tools: exponent 11 (entry 15), hence
-  every exponent from 3 to 12. It needs numbers with ten components, unique factorisation
-  for them (via Minkowski's bound) and a lemma on units (via Dirichlet's unit theorem).
-- Exact remaining gap, as a Lean theorem: Case II for primes from 13 to 100,000, and
-  everything from 100,000 up (`fermatLastTheorem_of_gap_13_100000`).
-- First open exponent: **13**. With Fermat's tools alone the first open exponent is still 11.
+- Proved and machine-checked: every exponent from 3 to 10, with the project's own proofs for
+  3, 4, 5 and 7, and checked to stay inside the whole numbers (`tools/Audit.lean`: no real
+  numbers, no rationals, no rings of algebraic numbers under `fermatLastTheoremFor_le_ten`);
+  Case I (no variable divisible by the exponent) for every prime exponent below 1,000,000.
+- Germain's larger plan is closed as a theorem: for every odd exponent `p` no prime above
+  about `p⁴` is restrictive. Complete lists, as Lean theorems, for 3, 5, 7, 11, 13, 17, 19, 23.
+- Computed: every odd prime below 10⁹ has an auxiliary prime, so Case I holds there (Lean
+  covers the first 1,000,000).
+- Neighbouring equations settled in Lean: `x⁴ − y⁴ = z²` (Fermat's own theorem),
+  `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 4z⁵`, `x⁵ + y⁵ = 2z⁵`.
+- Proved and machine-checked, but **not** with Fermat's tools and not inside the whole
+  numbers: exponent 11 (entry 28), hence every exponent from 3 to 12. It uses Mathlib's
+  numbers with ten components, unique factorisation for them (via Minkowski's bound) and a
+  lemma on units (via Dirichlet's unit theorem). The descent it runs on is proved for every
+  odd prime at once (`Fermat.Kummer.Setting.no_solution`).
+- The from-scratch machinery for exponent 11 exists at its smallest size: numbers with four
+  whole-number components, with division, units and a descent (`Fermat/Zeta5/`). For ten
+  components it is started and unfinished (`Fermat/Zeta11/Basic.lean`, `notes/UNITS11.md`;
+  entry 29).
+- Exact remaining gap, as a Lean theorem: Case II for primes from 13 to 1,000,000, and
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_13_1000000`). Inside the whole
+  numbers the gap still starts at 11 (`fermatLastTheorem_of_gap_1000000`).
+- First open exponent: **13**. With Fermat's tools alone it is still **11**.
 
 ## Queue of open directions
 
@@ -30,19 +45,24 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 |---|---|---|
 | Q1 | Push the Lean-verified Case I range past 100, using a certificate that checks only the `2k` relevant residues instead of all of them | done (entry 12): now 100,000 |
 | Q2 | Sophie Germain's larger plan: every auxiliary prime with the first property divides `xyz`, in both cases. For each exponent, find all such primes and turn them into a Lean-checked lower bound on any counterexample | done (entry 13) |
-| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step (number system, norm, factorisation, units, descent) | done (entry 15): exponent 11 proved; two inputs taken from 19th-century theory |
+| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step. The theorem itself is now proved with two borrowed lemmas (entry 28); what stays open is the version built from nothing, as for four components (entry 26). Stages for ten: (a) number system and norm (started: `Fermat/Zeta11/Basic.lean`, entry 29); (b) division with remainder, where the margin is thin (the trace-form bound gives 10/11 against 5/8 for four components, and needs the true nearest point, not two candidates per coordinate); this would replace Minkowski's bound in entry 28; (c) units: showing that the known ones are all of them; a paper argument by size reduction exists (`notes/UNITS11.md`, not machine-checked); this would replace Dirichlet's unit theorem in entry 28; (d) the lemma that a unit congruent to a whole number modulo 11 is an 11th power: done in entry 28 given (c), by moments and cumulants; (e) the descent for Case II: done in entry 28 for any number system with the properties of `Fermat.Kummer.Setting`; to be used here it needs narrow imports and the hypothesis "principal ideal domain" replaced by what (b) gives | open |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
-| Q5 | Does an auxiliary prime exist for every exponent? Statistics on the smallest one up to 100,000 exist; look for structure, or a proof for families of exponents | open |
-| Q6 | Other equations within reach of the same tools (for instance `x⁴ + y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 2z⁵`), to map the true range of the method | open |
+| Q5 | Does an auxiliary prime exist for every exponent? Families of exponents: done (entry 19). Statistics to 10⁹: done (entry 22). A proof for all exponents: open, and it is a question about the least prime in a progression, beyond anything elementary known | open |
+| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. `x⁵ + y⁵ = 4z⁵`, `= 16z⁵` (entry 23), `x⁵ + y⁵ = 2z⁵` (entries 23 and 26) | done for these; open for further equations |
 | Q7 | Confirm from primary texts: the content of Fermat's 1659 summary to Carcavi (done, entry 14), and Weil's wording (open) | open |
-| Q8 | Plain-language write-up of the exponent 7 proof | open |
+| Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
-| Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | open |
-| Q11 | Case I beyond 100,000: how far does the smallest auxiliary prime stay small, and can the certificates be made to scale to a million | open |
-| Q12 | Exponents 13, 17, 19 by the route of entry 15. The descent is already general. Needed for each: unique factorisation (Minkowski's bound is about 306 for 13, about 13,000 for 17, about 106,000 for 19, so generated certificates of principal primes) and the unit lemma (cumulants up to order `p − 3`; better done once for all `p` from a generating function than by explicit polynomials) | open |
-| Q13 | Make unique factorisation at 11 elementary: Euclid's algorithm for the numbers with ten components (recalled, not checked here: shown to work in 1975), in place of Minkowski's bound. Is there a division step a 17th-century worker could have carried out? | open |
-| Q14 | The unit lemma at 11 uses Dirichlet's theorem only for an upper bound: "at most `11⁵` units modulo 11th powers". Find the most elementary proof of that bound, or show what it must contain | open |
-| Q15 | At 23 unique factorisation fails but the theorem is still classical (23 is regular). Extend the descent of entry 15 from numbers to ideals, so that the hypothesis becomes "11th powers of ideals" in place of unique factorisation | open |
+| Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
+| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Lean to 1,000,000: done (entry 25). Open: regenerate the range below 100,000 in the new certificate format (build 20 minutes → 2, compiled size 1.2 GB → 3 MB; replaces 100 generated files and the per-exponent theorem names, so it waits for the owner's word); and how far the new format goes (10⁷ looks cheap) | open |
+| Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
+| Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
+| Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | done (entry 26) |
+| Q17 | Port the `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` to the plain pairs of `Fermat/Five/PlainForm.lean`, so that the whole statement is free of ring structures | done (entry 27) |
+| Q18 | Remove the last reported dependency (ideals of ℤ, through two Mathlib lemmas) from the proofs for 3, 5 and 7, by the replacements found in entry 27 | open |
+| Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
+| Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
+| Q19 | Exponents 13, 17, 19 by the route of entry 28. The descent is already general. Needed for each: unique factorisation (Minkowski's bound is about 306 for 13, about 13,000 for 17, about 106,000 for 19, so generated certificates of principal primes) and the unit lemma (cumulants up to order `p − 3`; better done once for all `p` from a generating function than by explicit polynomials) | open |
+| Q20 | At 23 unique factorisation fails but the theorem is still classical (23 is regular). Extend the descent of entry 28 from numbers to ideals, so that the hypothesis becomes "an ideal whose 23rd power is principal is principal" in place of unique factorisation | open |
 
 ## Log
 
@@ -200,11 +220,473 @@ New queue item Q10 from this: prove from scratch that the lists are finite.
 - Integrity note: a search result mentioned a bug in Lean's checking that affected stable
   versions up to 4.33.1. This project builds with 4.36.0. The report itself was not examined.
 
-### 15. 2026-12-06: exponent 11, complete, by the full-splitting descent (Q3, done)
+### 15. 2026-11-28: the exponent 7 proof in plain words (Q8, done)
+
+`EXPONENT7.md`: the whole proof for a reader with school algebra, each step tagged with the
+name of the Lean statement that checks it. Part 1 is the reduction (the equation is a
+quadratic in `xyz`, so a discriminant is a square, which gives one equation of degree four);
+Part 2 is the descent between two such equations. Written from the Lean files, not from
+memory of the classical proof. The attribution of the classical route (Genocchi, after Lamé)
+is recalled, not checked.
+
+### 16. 2026-11-28: Fermat's own theorem, `x⁴ − y⁴ = z²` (Q6, first equation)
+
+The one theorem for which Fermat's proof survives: the area of a right triangle with
+whole-number sides is never a square. `Fermat/Other/FourMinus.lean`, a self-contained descent
+that does not use Mathlib's fourth-power file.
+
+- `not_fourMinus`: `x⁴ − y⁴ = z²` has no solution with `y, z ≠ 0`.
+- `not_fourPlusFour`: `x⁴ + 4y⁴ = z²` has none with `x, y ≠ 0`. It falls out of the same
+  descent: the even case of the first equation passes through the second.
+- `fermat_right_triangle`: `a² + b² = c²` in positive integers implies `ab ≠ 2d²`. Also for
+  rational sides (`rat_area_ne_sq`), so 1 is not the area of a rational right triangle.
+- `fermatLastTheoremFor_four`: exponent 4, a second proof independent of Mathlib's.
+
+The descent: from `x² = m² + n²`, if `y` is odd then `y² = m² − n²` and `m⁴ − n⁴ = (xy)²`;
+if `y` is even then `y² = 2mn`, so `x² = b⁴ + 4a⁴`, a second right triangle, and from it
+`r⁴ − s⁴ = b²`. Classical. A search of Mathlib found the statement absent there. That the
+source is Observation 45 on Diophantus is recalled, not checked against the text.
+
+### 17. 2026-11-28: Germain's lists are finite, by counting alone (Q10, done)
+
+`Fermat/GermainPlan/Finite.lean`. For an odd exponent `p`, no prime above `schurBound p` is
+restrictive, where `schurBound 0 = 1`, `schurBound (n+1) = (n+1)·schurBound n + 1`, and
+`schurBound p < 3·p!` (`finite_restrictive`, `lt_three_mul_factorial_of_restrictive`). So
+Germain's larger plan cannot finish for any odd exponent, and this is now a theorem of the
+project instead of a recalled fact.
+
+The argument is Schur's (1916, classical) and uses nothing but the pigeonhole principle:
+colour `1, …, N` with `n` colours; if `N ≥ schurBound n` some `a`, `b`, `a + b` share a
+colour (`schur`). Colour a nonzero residue `g^k` modulo `q` by `k mod p`; a one-coloured
+`a + b = c` is a solution of `u^p + v^p = w^p` in nonzero residues.
+
+Complete lists (`Fermat/GermainPlan/Complete.lean`, generated by
+`tools/gen_restrictive_complete.py`, with general lemmas in
+`Fermat/GermainPlan/Certificate.lean`):
+
+| Exponent | All restrictive primes | Status |
+|---|---|---|
+| 3 | 2, 7, 13 | Lean (`restrictive_three_iff`) |
+| 5 | 2, 11, 41, 71, 101 | Lean (`restrictive_five_iff`) |
+| 7 | 2, 29, 71, 113, 491 | Lean (`restrictive_seven_iff`) |
+| 11 | 2, 23, 89, 947, 1409 | Lean bound 108,505,112 plus computation over 622,214 primes |
+| 13 | 2, 53, 131, 443, 521 | Lean bound 16,926,797,486 plus computation over 62,682,222 primes |
+
+The computations (`experiments/path_k_complete11.py`, 65 s; `experiments/path_k_complete13.c`,
+about 5 minutes) find, for each prime `q ≡ 1 (mod 2p)` up to the bound, two consecutive
+`p`-th power residues. They are computed facts, not Lean theorems: the Lean table method would
+need millions of lines.
+
+**Correction to entry 13.** The prime 2 is restrictive for every exponent, by parity
+(`restrictive_two`), and was missing from the lists there: the search started at `2p + 1`.
+Every product in that table, and in `Fermat/GermainPlan/Lists.lean`, can be doubled. Also,
+entry 13 leaned on a recalled bound (Dickson's `(p−1)²(p−2)² + 6p − 2`); for 3 to 13 that is
+no longer needed.
+
+Where it stops: `schurBound 17` is about `9.7 × 10¹⁴`, out of reach of this computation. A
+sharper bound proved from scratch (Dickson's, by counting solutions) would be needed; that is
+new queue item Q12. Even exponents are not covered (the last step needs `−1` to be a `p`-th
+power).
+
+### 18. 2026-11-28: exponent 3 without leaving the whole numbers; `x³ + y³ = 2z³` (Q6)
+
+Mathlib proves exponent 3 through numbers of the form `a + bω`. Here it is done with pairs of
+integers and the form `a² + 3b²`, which Fermat studied (that he did is recalled, not checked).
+
+- `Fermat/Three/Form.lean`, `cube_form`: if `a`, `b` have no common factor and `a² + 3b²` is
+  a cube, then `a = s³ − 9st²`, `b = 3s²t − 3t³` for some `s`, `t`. This is the lemma Euler
+  used in 1770 with a gap. The gap is closed by `prime_eq_form`: every odd prime dividing
+  such a value is itself of the form `c² + 3d²` (descent on the cofactor), and then the cube
+  is unwound one prime at a time (`div_form`). The hypothesis that the cube is odd turned out
+  to be unnecessary.
+- `Fermat/Three/Descent.lean`, `fermatLastTheoremThree'`: exponent 3 by Euler's descent.
+- `Fermat/Other/CubeTwo.lean`, `cube_add_cube_eq_two_cube_iff`: `x³ + y³ = 2z³` only for
+  `x = y = z` or `x = −y, z = 0`. So three different positive cubes are never in arithmetic
+  progression (`nat_cubes_arith_prog`).
+
+All classical. `Fermat/Frontier.lean` and `Fermat/Scoreboard.lean` now use the project's own
+proofs for 3 and 4, so the statement "every exponent from 3 to 10" no longer borrows a proof
+from Mathlib.
+
+A finding on the way: with a broad import, a proof about integers can end up referring, at
+the level of what the kernel checks, to the real numbers (through an instance that a tactic
+picked). The three new files use narrow imports and are free of it. Whether the older files
+are is new queue item Q13.
+
+### 19. 2026-11-28: Case I for whole families of exponents (Q5, the structural half)
+
+Until now each exponent had its own certificate. `Fermat/CaseI/Families.lean` (generated by
+`tools/gen_families.py`) proves statements for all exponents at once: for each
+`k ≤ 22` not divisible by 3, if `p` is an odd prime and `2kp + 1` is prime, Case I holds for
+`p` (`caseI_of_family`; for `k ≤ 8`, Legendre's list, `caseI_of_legendre`). Classical:
+Legendre 1823 for `k ≤ 8`, Wendt 1894 for the criterion.
+
+How: with `q = 2kp + 1`, the `p`-th powers modulo `q` are the residues `h` with
+`h^(2k) = 1`. Two of them are consecutive only if `q` divides a fixed number `N_k`. That
+is shown without any theory of resultants, by an explicit identity
+`A(X)(X^(2k) − 1) + B(X)((X+1)^(2k) − 1) = N_k` with integer polynomials, checked by Lean
+by expansion (`wendt_n`). The second condition fails only if `q` divides `(2k)^(2k) − 1`.
+So for each `k` only finitely many `q` can fail, and they are listed and checked.
+
+| k | q | N_k | exponents p where `q` fails |
+|---|---|---|---|
+| 1 | 2p+1 | 3 | none |
+| 2 | 4p+1 | 3·5 | none |
+| 4 | 8p+1 | 3·5·17 | 2 |
+| 5 | 10p+1 | 3·11·31 | 3 |
+| 7 | 14p+1 | 2³·3·29·43·127 | 2, 3 |
+| 8 | 16p+1 | 3·5·7·17·257 | none |
+| 10 | 20p+1 | 3·5³·11·31·41·61 | 2, 3 |
+| 11 | 22p+1 | 3·23·67·89·199·683 | 3, 31 |
+| 13 | 26p+1 | 3·53·79·131·521·2731·8191 | 2, 3, 5 |
+| 14 | 28p+1 | 2⁵·3·5·13·29·43·113·127·197 | 7 |
+| 16 | 32p+1 | 3·5·7·17·47·97·193·257·353·449·65537 | 3, 11 |
+| 17 | 34p+1 | ten primes up to 131071 | 3, 7, 13, 3313 |
+| 19 | 38p+1 | twelve primes up to 524287 | 5, 11, 17 |
+| 20 | 40p+1 | twelve primes up to 61681 | 7 |
+| 22 | 44p+1 | fifteen primes up to 4357 | 2, 23, 53 |
+
+Each failure is proved to be a real one (`not_auxPrime_3_31` and the like), so the lists are
+exact. The Case I conclusion still holds for the exceptional exponents, through another
+family or, for 3313, a direct certificate.
+
+Why multiples of 3 are absent: if `3 ∣ k` a cube root of unity `ω` has
+`ω^(2k) = (ω + 1)^(2k) = 1`, so `q = 2kp + 1` never works. This is the barrier of entry 2
+again.
+
+Where it stops: `k = 23` needs the factorisation of `46⁴⁶ − 1`, which the generator's own
+factoring routine cannot do; PARI could. More to the point, no finite set of families covers
+every exponent, and nothing here says that some `k` works for each `p`. That half of Q5
+stays open.
+
+### 20. 2026-11-28: what "whole numbers only" means once the kernel has checked it (Q13, done)
+
+`tools/Audit.lean` walks everything a theorem's proof depends on, down to the axioms, and
+sorts it by the Mathlib area it is defined in. Run with
+`lake env lean --run tools/Audit.lean --table`. "Foreign" means: real or complex numbers,
+analysis, topology, number fields, cyclotomic or quadratic rings. Remainders modulo `q`,
+polynomials and rational numbers are reported separately.
+
+First result: before any change, exponent 7, exponent 4 and `x⁴ − y⁴ = z²` formally depended
+on the real numbers (831 constants). Not through any mathematical step: with all of Mathlib
+imported, Lean found "a product of integers is zero only if a factor is" through the absolute
+value on ℤ, which takes real values. Narrow imports (`Fermat/Seven/`,
+`Fermat/Other/FourMinus.lean`) or switching that one route off (`Fermat/Scoreboard.lean`,
+`Fermat/Five/`) removes it. Also removed: a detour through the rationals in the last line of
+the exponent 7 proof (Mathlib's bridge between the statement for integers and for natural
+numbers goes through ℚ).
+
+After the changes:
+
+| Theorem | Foreign | Also reported |
+|---|---|---|
+| Exponent 3 (`fermatLastTheoremThree'`), `x³ + y³ = 2z³` | none | none beyond ideals of ℤ (through "Bézout" in Mathlib) |
+| Exponent 7 | none | remainders modulo 7 |
+| Exponent 4, `x⁴ − y⁴ = z²` | none | rationals: Mathlib's classification of right triangles parametrises the circle over ℚ |
+| Exponent 5 | quadratic-ring structures (136 constants) | rationals (bridge lemma) |
+| Case I chain, Germain's lists, finiteness | none | remainders, polynomials (roots of `Xⁿ − 1`), group theory |
+| Exponents 3 to 10; the gap theorem | only through exponent 5 | as above |
+
+For contrast, Mathlib's own proof of exponent 3 reaches number fields, cyclotomic rings,
+analysis and measure theory (thousands of constants); this project's reaches none.
+
+What this changes: "integers only" for exponents 3 and 7 is now a checked property, not a
+description. For exponent 5 it is not yet true in this sense: the proof treats pairs
+`(a, b)` as elements of a ring structure from Mathlib. That is bookkeeping and can be
+replaced by explicit formulas on pairs (new item Q14). For exponent 4 the rationals enter
+through a borrowed lemma (new item Q15).
+
+### 21. 2026-11-28: a bound of order `p⁴` by counting points on lines; complete lists to 23 (Q12, done)
+
+Schur's bound grows like `p!` and was useless from 17 on. A different count gives
+`q ≤ p⁴ − 3p³ + 4p² − 2p + 4` for every restrictive prime `q` of an odd exponent `p`
+(`Fermat/GermainPlan/Lines.lean`, `le_pow_four_of_restrictive`).
+
+The argument, in the plane of pairs of residues modulo `q`: let `H` be the nonzero `p`-th
+powers, `m` of them, and `P` the `m²` points with both coordinates in `H`. For any set of
+points, counting pairs (two points lie on one line) gives the exact average and an upper
+bound for the spread of "number of points of `P` on a line" over all lines. If `q` is
+restrictive, each of the `m²` lines `ax + by = 1` with `a, b` in `H` carries no point of `P`
+at all, far from the average `m²/q`. Too many empty lines contradict the bound on the spread
+unless `m⁴ ≲ q³`, that is `q ≲ p⁴`. Only finite sums of whole numbers; no roots of unity
+beyond `H` itself, no real numbers.
+
+Classical in substance: bounds of this order are Dickson's and Hurwitz's (1909), by counting
+solutions; the count over lines is standard in finite geometry. Re-derived here. Dickson's
+sharper constant is still recalled, not proved.
+
+| p | Schur bound | new bound | largest restrictive prime |
+|---|---|---|---|
+| 7 | 13,700 | 1,558 | 491 |
+| 11 | 108,505,112 | 11,114 | 1,409 |
+| 13 | 16,926,797,486 | 22,624 | 521 |
+| 17 | about 9.7 × 10¹⁴ | 69,908 | 4,013 |
+| 19 | | 111,154 | 2,129 |
+| 23 | | 245,414 | 6,947 |
+
+With the bound this small, the tables fit in Lean. `Fermat/GermainPlan/Complete.lean` now
+has `restrictive_eleven_iff`, `restrictive_thirteen_iff`, `restrictive_seventeen_iff`,
+`restrictive_nineteen_iff`, `restrictive_twentythree_iff`: the lists of entry 13, with 2
+added, are complete, as theorems. For 11 the restrictive primes are exactly
+2, 23, 89, 947, 1409. The computations of entry 17 for 11 and 13 are no longer needed as
+evidence; they agree.
+
+What this settles: Germain's plan yields, for exponent 11, exactly the statement
+"`2 · 23 · 89 · 947 · 1409` divides `xyz`", and provably nothing more.
+
+### 22. 2026-11-28: auxiliary primes for every exponent below 10⁹ (Q11, Q5; computed)
+
+Everything in this entry is computed, not proved. Scripts: `experiments/path_l_aux_million.py`,
+`experiments/path_l_stats.py`, `experiments/path_l_wendt.gp`; compact results in
+`experiments/path_l_results.txt`.
+
+**Every odd prime below 10⁹ (50,847,533 of them) has an auxiliary prime**, so Case I holds
+for all of them, given the computation. The search was run twice, and its output below
+100,000 equals the 9,591 Lean certificates.
+
+| range of p | mean k | median | largest k | at p |
+|---|---|---|---|---|
+| below 10³ | 5.8 | 4 | 35 | 751 |
+| 10³ to 10⁴ | 8.7 | 7 | 76 | 9,533 |
+| 10⁴ to 10⁵ | 11.3 | 8 | 113 | 88,807 |
+| 10⁵ to 10⁶ | 13.6 | 10 | 158 | 437,077 |
+| 10⁶ to 10⁷ | 16.0 | 11 | 229 | 8,669,777 |
+| 10⁷ to 10⁸ | 18.4 | 13 | 352 | 54,698,003 |
+| 10⁸ to 10⁹ | 20.8 | 14 | 401 | 986,733,829 |
+
+Samples of a million consecutive primes near 10¹⁰, 10¹², 10¹⁵, 10¹⁸ also found one every
+time (largest k: 340, 409, 527, 593).
+
+What the numbers say:
+
+- The two conditions on `q` almost never matter. For every odd prime below 10⁹ except
+  3313, the smallest auxiliary prime is simply the first prime `q = 2kp + 1` with `3 ∤ k`.
+  So the question "does an auxiliary prime always exist" is in practice the question "how
+  soon does the progression `2kp + 1` contain a prime".
+- Only `k ≡ 2p (mod 3)` can work: `3 ∣ k` is the cube-root-of-unity barrier, and `k ≡ p`
+  makes `q` divisible by 3.
+- The mean of the smallest `k` is about `ln p + 1`; the largest up to `x` grows like
+  `0.9 (ln x)²`. A model with independent trials, corrected for small prime divisors, fits
+  the tail counts and predicts the record values (161 predicted up to 10⁶ against 158 seen;
+  385 up to 10⁹ against 401).
+- Nothing suggests an exponent without an auxiliary prime. For a fixed `p` the number of
+  usable `q` grows like `p / ln p` while the first is expected near `k ≈ ln p`.
+- No proof is in sight, and this is where the route stops for a stated reason: it needs a
+  prime in the progression `1 mod 2p` below about `p²`, for every `p`. Recalled: the known
+  unconditional bounds for the least prime in a progression are far weaker, and the results
+  of the 1980s in this direction give infinitely many `p`, not all.
+
+Families (Wendt's criterion) for `k ≤ 50`, by PARI: all exceptional exponents are listed in
+the results file; the largest is 2,938,213 (`k = 26`). `k ≤ 8` covers 49% of the primes below
+10⁶ and `k ≤ 50` covers 97.7%, but the share falls slowly with the size of `p` (70% near
+10¹⁸): no fixed set of families covers everything.
+
+Lean certificates to a million: the modular checks would cost about 13 times the present
+ones, which is fine. The obstacle is the primality proof of `q`, done now by trial division
+inside `norm_num`: about 26 GB of compiled output by extrapolation, and Mathlib warns of
+stack overflow for numbers of this size. Since `q − 1 = 2kp` with `p` prime and larger than
+`√q`, one witness `a` with `a^(q−1) ≡ 1` and `gcd(a^(2k) − 1, q) = 1` proves `q` prime
+(recalled: Pocklington). That would make the extension cheap; it is the open part of Q11.
+
+### 23. 2026-11-28: `x⁵ + y⁵ = 2z⁵`: half closes, half does not (Q6, third equation)
+
+`Fermat/Other/FiveTwo.lean`. Expected truth (classical, recalled): only `x = y = z` and
+`x = −y, z = 0`. A search over coprime odd `|y| ≤ x ≤ 3000` finds nothing else
+(`experiments/path_m_fivetwo_brute.py`).
+
+Proved:
+
+- If `5 ∣ z`, then `z = 0`, and this holds for `x⁵ + y⁵ = 2^k z⁵` with any `k` at once
+  (`z_eq_zero_of_five_dvd`). The exponent 5 descent of entry 3 goes through unchanged: the
+  form `a² + ab − b²` is odd on coprime pairs, so the powers of 2 never reach it.
+- `x⁵ + y⁵ = 4z⁵` and `x⁵ + y⁵ = 16z⁵` have only `z = 0` (`five_add_five_eq_four_five`,
+  `five_add_five_eq_sixteen_five`): remainders modulo 25 force `5 ∣ z`.
+- For the factor 2, a solution with `z ≠ 0` has `5 ∤ z`, and then `5 ∣ x − y`
+  (`five_not_dvd_of_five_add_five_eq_two_five`, `five_dvd_sub_of_not_dvd`).
+
+Not proved: the case `5 ∤ z` of `x⁵ + y⁵ = 2z⁵`. It is stated as the proposition
+`FirstCase`, and the full answer is proved conditional on it
+(`five_add_five_eq_two_five_iff_of_firstCase`).
+
+Where it stops, exactly. No congruence can help, because `(1, 1, 1)` is a solution in this
+case. With `x = u + v`, `y = u − v`: `u (u⁴ + 10u²v² + 5v⁴) = z⁵`, the factors have no common
+factor, `u = e⁵`, and the other factor is a value of the form on the pair
+`(u² + 3v², 4v²)`. The fifth-power lemma applies, so the first layer works
+(`firstCase_structure`). In Fermat's equation the second entry of that pair was `5r²` with
+`r` the number already known to be a fifth power, and that is what made a second layer
+possible. Here the second entry is `4v²` with `v` free. What comes out is a square
+condition, `a⁴ + 3a³b + 4a²b² + 2ab³ + b⁴ = w²` with `b = 20s²`, and the fifth power `e⁵`
+sits in a different, irreducible expression of degree 5. The square condition alone is a
+curve with infinitely many rational points (rank 1, by PARI:
+`experiments/path_m_fivetwo_curve.gp`), so there is nothing to descend on. The step does not
+return a solution of the same equation or of any companion `x⁵ + y⁵ = 2^a 5^b z⁵`.
+
+A route that should close it, on paper only and not machine-checked: numbers with four
+whole-number components (fifth roots of unity), where the equation reproduces itself one
+level up and a power of `√5` in `X − Y` drops by 3 at each double step. It needs unique
+factorisation and the units of that number system. This is the method of Q3 at its smallest
+size. Queue item Q16. The local identities it uses are checked by exact computation in
+`experiments/path_m_fivetwo_zeta.gp`; the descent is not.
+
+What this says about the range of the method: with pairs of integers, the two-layer descent
+at 5 depends on the second entry of the pair being tied to the number that is already a
+fifth power. That happens when 5 divides the right variable and not otherwise. It is the
+same division into cases as in Fermat's equation, where the first case is done by Germain's
+congruence argument instead; here no congruence argument can exist.
+
+### 24. 2026-11-28: exponents 3 to 10 inside the whole numbers, as a checked property (Q14, Q15, done)
+
+Two repairs after the audit of entry 20.
+
+- **Exponent 4** (`Fermat/Other/Triangles.lean`, `right_triangle_classification`): right
+  triangles without common factor have sides `m² − n²`, `2mn`, `m² + n²`, proved in the
+  integers by the classical argument (`(z − x)(z + x) = y²`, the halves are coprime, so each
+  is a square). `Fermat/Other/FourMinus.lean` uses it instead of Mathlib's classification.
+  The audit now reports nothing at all under `not_fourMinus` and
+  `fermatLastTheoremFor_four`: no rationals, no remainders.
+- **Exponent 5** (`Fermat/Five/PlainForm.lean`, `Fermat/Five/PlainDescent.lean`,
+  `fermatLastTheoremFive'`): a second proof in which a pair is two integers and nothing
+  else. Composition, the fifth power of a pair and multiplication by the unit `(0, 1)` are
+  explicit formulas. The key lemma (`Plain.key_lemma`: coprime `A`, `B` with `5 ∣ B` and
+  `A² + AB − B²` a fifth power are the two entries of the fifth power of a pair) is proved
+  as for cubes in entry 18: every prime dividing a value of the form is a value of the form
+  (descent on the cofactor), then the fifth power is unwound one prime at a time. The units
+  are infinitely many here, unlike for `a² + 3b²`; they are handled by carrying "a fifth
+  power of a pair times one of five fixed units" through the induction. Case I for 5 is done
+  by remainders modulo 25 instead of the auxiliary prime 11. The first proof
+  (`Fermat/Five/Golden.lean`, `Descent.lean`) stays in the repository; `x⁵ + y⁵ = 2z⁵`
+  (entry 23) still builds on it.
+
+`Fermat/Frontier.lean` now uses the plain proofs throughout. Audit of
+`fermatLastTheoremFor_le_ten` (every exponent from 3 to 10): foreign areas none; rationals
+none; what is reported is remainders modulo 7 (one finite check in the exponent 7 proof) and
+ideals of ℤ, which sit behind Mathlib's lemma "coprime factors of a `k`-th power are `k`-th
+powers".
+
+So the statement at the head of this project can now be made precisely: the theorem for
+every exponent from 3 to 10 is proved, and the checked proof refers to no number that is not
+a whole number. All four proofs are classical in outline (Euler; Fermat; Dirichlet and
+Legendre; the 19th-century quartic for 7).
+
+The gap theorem (`fermatLastTheorem_of_gap_100000`) is also free of foreign areas; it still
+passes through the rationals in one bridge lemma of Mathlib and uses polynomials and group
+theory in the Case I certificates (roots of `Xⁿ − 1` modulo `q`).
+
+### 25. 2026-11-28: Case I in Lean for every prime exponent below 1,000,000 (Q11)
+
+The certificates of entry 12 spent nearly all their time proving that `q = 2kp + 1` is
+prime, by trial division. Entry 22 pointed at a way out, and it works
+(`Fermat/CaseI/Pocklington.lean`): since `q − 1 = 2k·p` with `p` prime and `2k < p + 2`,
+one number `a` with `a^(q−1) ≡ 1` and `gcd(a^(2k) − 1, q) = 1` proves `q` prime
+(`prime_of_pocklington`; Pocklington 1914, classical, re-derived here through orders of
+residues). The same `a`, a primitive root modulo `q`, also supplies the residue of order
+`2k` that the old checks need. So one triple `(p, k, a)` per exponent is the whole
+certificate (`auxPrime_of_auxCheck`).
+
+No primality proof of `p` is needed either: the theorem is "for every prime `p` in the
+block", and the numbers in a block that are not on the list are shown composite by a failed
+Fermat test `b^(n−1) ≢ 1` for a small base `b`. Two blocks contain Carmichael numbers
+(252601 = 41·61·101 is one) and need bases up to 41.
+
+Result: 68,906 new certificates in 90 generated files (`Fermat/CaseIMillion/`, generator
+`tools/gen_case1_v2.py 100000 1000000`), and
+
+- `caseI_nat_lt_1000000`: Case I for every prime exponent below 1,000,000;
+- `fermatLastTheorem_of_gap_1000000`: the full theorem follows from Case II for primes from
+  11 to 1,000,000 and the full statement beyond.
+
+Cost: the whole extension builds in under five minutes on four cores and takes 24 MB
+compiled. The old format would have needed about six CPU-hours and 30 GB. The hardest
+exponent, 437,077 (`k = 158`), checks in 41 milliseconds.
+
+The old range below 100,000 is untouched. Regenerating it in the new format would cut its
+build from about 20 minutes to 2 and its compiled size from 1.2 GB to 3 MB, measured on a
+scratch copy. It is not done because it replaces 100 generated files and removes the
+per-exponent theorem names; noted under Q11 for a decision.
+
+What this does not change: the range is a matter of patience now, not of method. Ten
+million would cost about ten times as much. Nothing here bears on Case II, or on whether an
+auxiliary prime exists for every exponent.
+
+### 26. 2026-11-28: numbers with four components; `x⁵ + y⁵ = 2z⁵` completely (Q16, done)
+
+Entry 23 stopped at the case `5 ∤ z` and sketched a way through numbers
+`a₀ + a₁ζ + a₂ζ² + a₃ζ³` with `ζ⁵ = 1`. That is now carried out, from nothing, in
+`Fermat/Zeta5/` (seven files, about 2,400 lines). All of it is classical (Kummer's methods
+of the 1840s; the statement itself is recalled as due to Dénes, 1952). It is the first time
+this project leaves pairs of integers, and it is the method Q3 needs for exponent 11 at its
+smallest size.
+
+- **The number system** (`Basic.lean`): quadruples of integers with an explicit product; the
+  rules of arithmetic are proved component by component. The norm is an explicit quartic
+  form, multiplicative, non-negative (`16·Nm` is a sum of squares with coefficients 1, 5, 5,
+  5), and zero only at zero.
+- **Division with remainder** (`Euclid.lean`, `div_rem`): for `β ≠ 0` every `α` is
+  `κβ + ρ` with `Nm ρ < Nm β`. Rounding each component to the nearest integer does not
+  work (the norm at `(−½, ½, ½, −½)` is 25/16). What works: `4·Nm ≤ T²` for a positive
+  quadratic form `T`, and two candidate remainders per component, of which one has small
+  `T`. Proved margin: `Nm ρ ≤ (625/1024)·Nm β`.
+- **Consequences** (`Factor.lean`): common divisors as combinations; coprime factors of a
+  fifth power are fifth powers up to units; `λ = 1 − ζ` is prime with `λ⁴ = 5·unit`; a
+  difference of fifth powers divisible by `λ` is divisible by `λ⁶`.
+- **Units** (`Units.lean`): every unit is `±ζ^k` times a power of `η = −ζ² − ζ³` or of
+  `η − 1` (`unit_eq`); a number with `ω·ω̄ = 1` is `±ζ^k`, by a count on a sum of ten
+  squares; and the lemma the descent turns on: a unit congruent to a whole number modulo
+  `λ³` is the fifth power of a unit (`unit_eq_pow_five`).
+- **The descent** (`Congruence.lean`, `Descent.lean`): on solutions `X⁵ + Y⁵ = 2Z⁵` in
+  "real" numbers of the system (those fixed by `ζ ↦ ζ⁻¹`), prime to each other, `λ ∤ Z`.
+  Every such solution with `X ≠ Y` has `λ⁶ ∣ X − Y`, and yields another whose `X' − Y'` is
+  divisible by six fewer powers of `λ`. So `X = Y` (`eq_of_real`, `first_case`).
+
+Result (`Fermat/Zeta5/FiveTwo.lean`): `x⁵ + y⁵ = 2z⁵` in integers only for `x = y = z` or
+`x = −y, z = 0` (`five_add_five_eq_two_five_iff`). Three fifth powers of positive integers
+are never in arithmetic progression unless equal.
+
+Where the paper sketch of entry 23 was wrong or incomplete, as found while formalising:
+
+- The descent cannot run on integers. It runs on the real numbers of the system, and a unit
+  has to be scaled away at each step; over ℤ that unit is invisible.
+- The sketch placed the factor 2 by a count modulo 25. That does not work when `X − Y` is
+  divisible by exactly `λ⁶`. The repair uses the lemma on units to give three factors the
+  same unit, and rules out the wrong placement by the congruence `λ ∣ X − Y`.
+- For integer solutions, `λ⁶ ∣ X − Y` says `25 ∣ x − y`. No congruence gives this: modulo
+  5⁴ there are solutions with `y = x + 5` for every `x` prime to 5. It comes from the units.
+
+Audit: `first_case` and everything under `Fermat/Zeta5/` up to it refers to nothing but
+integers (the four-component numbers are built here, not taken from Mathlib). The combined
+statement still inherits the ring structures of the first exponent 5 proof through the
+`5 ∣ z` half (queue item Q17).
+
+What this changes for Q3. The skeleton carries over to ten components: arithmetic by
+components, division through the trace form, roots of unity through a sum of squares, the
+unit lemma through linear conditions modulo `p`. Two things do not carry over and are the
+real questions at 11. Division: the trace-form bound leaves a margin of 10/11 instead of
+5/8 and needs the true nearest point. Units: with four components the real units are the
+powers of one number, and that was shown by a descent on pairs; with ten components there
+are four independent ones, and showing that the known units are all of them is the step
+for which no elementary argument is in view. The queue entry for Q3 now lists the stages.
+
+### 27. 2026-11-28: `x⁵ + y⁵ = 2z⁵` with nothing but integers underneath (Q17, done)
+
+`Fermat/Other/FiveTwoPlain.lean` redoes the `5 ∣ z` half of entry 23 on the plain pairs of
+entry 24, and `Fermat/Zeta5/FiveTwoPlain.lean` joins it to the other half
+(`Fermat.Other.Plain.five_add_five_eq_two_five_iff`, and the statements for the factors 4
+and 16). The audit reports nothing foreign and nothing in the "reported" class either: no
+remainders-as-a-type, no rationals, no ideals.
+
+Two small replacements made the last reported items disappear, and they apply elsewhere:
+"coprime factors of a fifth power are fifth powers" taken from the version of Mathlib's
+lemma that goes through greatest common divisors instead of ideals, and "a prime not
+dividing `n` is coprime to it" written as an explicit combination. The same would clear the
+remaining "ideals of ℤ" entry under exponent 5, and probably 3 and 7 (queue item Q18).
+
+
+### 28. 2026-12-06: exponent 11, complete, by the full-splitting descent with two borrowed lemmas (Q3, in part)
 
 **Result.** `Fermat.Eleven.fermatLastTheoremEleven : FermatLastTheoremFor 11`, standard axioms
-only. With it `fermatLastTheoremFor_le_twelve` (every exponent from 3 to 12) and the new gap
-statement `fermatLastTheorem_of_gap_13_100000`. This is **not** a proof with Fermat's tools; it
+only. With it `fermatLastTheoremFor_le_twelve` (every exponent from 3 to 12,
+`Fermat/Eleven/Frontier.lean`) and the new gap statement
+`fermatLastTheorem_of_gap_13_1000000` (`Fermat/Gap.lean`). This is **not** a proof with Fermat's tools; it
 is Kummer's proof (1847–1850) in the special case of unique factorisation, with two inputs
 taken from 19th-century theory through Mathlib. Case I for 11 was already here (auxiliary
 prime 23), so only Case II was needed.
@@ -225,14 +707,14 @@ prime 23), so only Case II was needed.
    58.96, so only primes up to 58 matter. All but 11 and 23 have prime factors of norm above
    58 (their order modulo 11 is at least 2 and large enough). Above 11 the prime is `(ζ − 1)`.
    Above 23, the kernel of `ζ ↦ 4 (mod 23)` is generated by `1 + ζ + ζ³` (norm 23); the two
-   cofactor identities were found with PARI/GP (`experiments/path_k_eleven.gp`) and are
+   cofactor identities were found with PARI/GP (`experiments/path_q_eleven.gp`) and are
    re-checked by Lean.
 3. *The unit lemma at 11* (`Fermat/Eleven/Units.lean`): a unit congruent to a whole number
    modulo 11 is an 11th power. For `x = Σ aᵢζⁱ` the moments `m_k(x) = Σ aᵢiᵏ (mod 11)` are
    well defined for `k ≤ 9` and obey the Leibniz rule for products. Hence the cumulants
    `κ₁, κ₂, κ₄, κ₆, κ₈` of the normalised moments are additive on units, and vanish on a unit
    congruent to a whole number. On `ζ, 1+ζ, 1+ζ+ζ², 1+ζ+ζ²+ζ³, 1+ζ+ζ²+ζ³+ζ⁴` they give a
-   matrix of determinant 5 modulo 11 (`experiments/path_k_cumulants.py`). By Dirichlet's unit
+   matrix of determinant 5 modulo 11 (`experiments/path_q_cumulants.py`). By Dirichlet's unit
    theorem the units are generated by a root of unity and four more, so modulo 11th powers
    there are at most `11⁵` of them; a map from them onto `(ℤ/11)⁵` loses nothing. These
    additive quantities are Kummer's logarithmic derivatives. The determinant is nonzero
@@ -243,7 +725,8 @@ prime 23), so only Case II was needed.
 written here. Taken from Mathlib and not re-proved: Minkowski's bound and the reduction of
 "every ideal is principal" to small primes; how a prime splits in a cyclotomic field;
 Dirichlet's unit theorem; basic facts about `ζ − 1`. The descent uses Dirichlet's theorem only
-through the unit lemma, and the unit lemma uses it only for the upper bound `11⁵` (Q14).
+through the unit lemma, and the unit lemma uses it only for the upper bound `11⁵` (stage (c)
+of Q3).
 
 **What it changes.** The claim in `RECONSTRUCTION.md` that the full-splitting version closes
 wherever its two lemmas hold is now a Lean theorem, for every odd prime at once. Carrying it
@@ -262,4 +745,50 @@ exponent moves to 13; with Fermat's tools alone it stays at 11.
 - The three parts were written in parallel and joined at the end; the only clash was two
   definitions of `ζ` with the same name, solved by a separate namespace for the unit lemma.
 
-New queue items from this round: Q12 to Q15.
+**How this round sits beside entries 15 to 27.** It was done on a branch started from the
+state of entry 14, without sight of entries 15 to 27, and merged afterwards (entry 29). So it
+does not follow the standard those entries set: nothing here is built from scratch or kept
+inside the whole numbers, and `Fermat/Kummer/` and `Fermat/Eleven/` import all of Mathlib.
+`Fermat/Frontier.lean` and the audited statements for 3 to 10 are untouched; exponent 11 is
+added in separate files. In the stages of Q3 this round supplies (d) and (e) and borrows (b)
+and (c).
+
+The audit of entry 20, run on `fermatLastTheoremEleven` after the merge, puts a number on the
+borrowing: 75,369 constants under the proof, among them real numbers (2,219), analysis
+(5,252), measure theory (5,091), topology (6,508), number fields (1,876) and field theory
+(1,650). Minkowski's bound and Dirichlet's theorem are proved in Mathlib by geometry of
+numbers, which is where the analysis comes from. For comparison, `fermatLastTheoremFor_le_ten`
+is unchanged by the merge: nothing foreign, 410 constants of ideals and modules, 75 of
+remainders.
+
+New queue items from this round: Q19 and Q20.
+
+### 29. 2026-12-07: two lines of work merged; state of the unfinished ten-component work
+
+Two branches had grown apart from the state of entry 14: one with entries 15 to 27, one with
+the exponent 11 round (now entry 28). They are merged here. Changes made in merging:
+
+- Entry and queue numbers: the exponent 11 round was first logged as entry 15 with queue items
+  Q12 to Q15. It is now entry 28. Its items on Euclid's algorithm and on the unit bound were
+  already stages (b) and (c) of Q3 and are folded in there; the other two are Q19 and Q20.
+- `Fermat/Frontier.lean` is the whole-numbers version unchanged. The statements that include
+  exponent 11 moved to `Fermat/Eleven/Frontier.lean`; `Fermat/Gap.lean` now starts from the
+  range below 1,000,000.
+- The scripts of entry 28 are `experiments/path_q_*` (the letter K was taken).
+
+The other branch ended with two snapshot commits (2026-11-29) that have no journal entry:
+`Fermat/Zeta11/Basic.lean` (generated by `tools/gen_zeta11_basic.py`; ten-component numbers
+with explicit arithmetic, not imported by `Fermat.lean`), `Fermat/Tools/Coprime.lean`,
+`notes/UNITS11.md` and `experiments/path_p_*`. They are kept as they were. `Fermat/Zeta11/Basic.lean` does not check as it
+stands: the first error is at line 747, where a `simp` reaches the recursion limit; the
+check was stopped after ten minutes and the rest of the file was not examined.
+The note claims, on paper, that every real unit of the ten-component numbers is a product of
+the four known ones, by a size-reduction argument with a finite list of cases; if that is
+machine-checked it removes Dirichlet's unit theorem from entry 28. That is the natural next
+step under Q3, stage (c).
+
+Checked after merging: full `lake build` passes (18,724 jobs), standard axioms only for the
+new statements, and the audit tables for the whole-numbers results are as in entry 24.
+
+Snag: after the cloud session was restored overnight, `lake` hung without output. Setting
+`UV_USE_IO_URING=0` fixed it (noted in `CLAUDE.md`).

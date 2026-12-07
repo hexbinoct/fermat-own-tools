@@ -16,4 +16,14 @@ import Fermat.Frontier
 import Fermat.Reconstruction
 import Fermat.CaseI.Below100000
 import Fermat.GermainPlan.Lists
+import Fermat.GermainPlan.Complete
+import Fermat.Other.FourMinus
+import Fermat.Other.CubeTwo
+import Fermat.CaseI.Families
+import Fermat.Other.FiveTwo
+import Fermat.Five.PlainDescent
+import Fermat.CaseIMillion.Below1000000
+import Fermat.Zeta5.FiveTwo
+import Fermat.Zeta5.FiveTwoPlain
+import Fermat.Eleven.Frontier
 import Fermat.Gap

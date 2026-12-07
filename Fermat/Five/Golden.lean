@@ -17,6 +17,10 @@ Three facts are proved, all by elementary means:
 
 open QuadraticAlgebra
 
+-- Without this, `NoZeroDivisors ℤ` is found through the norm on ℤ, whose values are real
+-- numbers, and the proof terms then refer to ℝ for no mathematical reason (`tools/Audit.lean`).
+attribute [-instance] NormMulClass.toNoZeroDivisors
+
 namespace Fermat.Five
 
 /-- The golden integers `ℤ[η]`, `η² = 1 + η`. -/
