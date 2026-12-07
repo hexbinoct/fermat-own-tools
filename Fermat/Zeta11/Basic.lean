@@ -21,6 +21,8 @@ explicit product. The rules of arithmetic are proved component by component; not
 numbers is used. This file has the arithmetic and the special numbers `ζ` and `λ = 1 − ζ`.
 -/
 
+set_option linter.unusedSimpArgs false
+
 namespace Fermat.Zeta11
 
 /-- A number `a₀ + a₁ζ + … + a₉ζ⁹`: ten integers. -/

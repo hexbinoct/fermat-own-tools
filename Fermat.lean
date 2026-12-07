@@ -25,5 +25,7 @@ import Fermat.Five.PlainDescent
 import Fermat.CaseIMillion.Below1000000
 import Fermat.Zeta5.FiveTwo
 import Fermat.Zeta5.FiveTwoPlain
+import Fermat.Kummer.Cumulants
+import Fermat.Zeta11.Eleven
 import Fermat.Eleven.Frontier
 import Fermat.Gap

@@ -23,19 +23,19 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   covers the first 1,000,000).
 - Neighbouring equations settled in Lean: `x⁴ − y⁴ = z²` (Fermat's own theorem),
   `x⁴ + 4y⁴ = z²`, `x³ + y³ = 2z³`, `x⁵ + y⁵ = 4z⁵`, `x⁵ + y⁵ = 2z⁵`.
-- Proved and machine-checked, but **not** with Fermat's tools and not inside the whole
-  numbers: exponent 11 (entry 28), hence every exponent from 3 to 12. It uses Mathlib's
-  numbers with ten components, unique factorisation for them (via Minkowski's bound) and a
-  lemma on units (via Dirichlet's unit theorem). The descent it runs on is proved for every
-  odd prime at once (`Fermat.Kummer.Setting.no_solution`).
-- The from-scratch machinery for exponent 11 exists at its smallest size: numbers with four
-  whole-number components, with division, units and a descent (`Fermat/Zeta5/`). For ten
-  components it is started and unfinished (`Fermat/Zeta11/Basic.lean`, `notes/UNITS11.md`;
-  entry 29).
+- Proved and machine-checked, but **not** with Fermat's tools: exponent 11, hence every
+  exponent from 3 to 12. Two proofs. The first (entry 28) uses Mathlib's number fields:
+  unique factorisation from Minkowski's bound, the lemma on units from Dirichlet's unit
+  theorem. The second (entry 30) builds the numbers with ten components from whole numbers
+  and proves both facts there: division with remainder, and the list of all units. The audit
+  finds nothing foreign under the second proof (`fermatLastTheoremEleven'`); it reports
+  polynomials, ideals and remainders as bookkeeping in the general descent.
+- The descent both proofs run on is proved for every odd prime at once
+  (`Fermat.Kummer.Setting.no_solution`).
 - Exact remaining gap, as a Lean theorem: Case II for primes from 13 to 1,000,000, and
-  everything from 1,000,000 up (`fermatLastTheorem_of_gap_13_1000000`). Inside the whole
-  numbers the gap still starts at 11 (`fermatLastTheorem_of_gap_1000000`).
-- First open exponent: **13**. With Fermat's tools alone it is still **11**.
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_13_1000000`).
+- First open exponent: **13**. With Fermat's tools alone it is still **11**: the numbers with
+  ten components are not his, and the proof about them is far from a hand computation.
 
 ## Queue of open directions
 
@@ -45,7 +45,7 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 |---|---|---|
 | Q1 | Push the Lean-verified Case I range past 100, using a certificate that checks only the `2k` relevant residues instead of all of them | done (entry 12): now 100,000 |
 | Q2 | Sophie Germain's larger plan: every auxiliary prime with the first property divides `xyz`, in both cases. For each exponent, find all such primes and turn them into a Lean-checked lower bound on any counterexample | done (entry 13) |
-| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step. The theorem itself is now proved with two borrowed lemmas (entry 28); what stays open is the version built from nothing, as for four components (entry 26). Stages for ten: (a) number system and norm (started: `Fermat/Zeta11/Basic.lean`, entry 29); (b) division with remainder, where the margin is thin (the trace-form bound gives 10/11 against 5/8 for four components, and needs the true nearest point, not two candidates per coordinate); this would replace Minkowski's bound in entry 28; (c) units: showing that the known ones are all of them; a paper argument by size reduction exists (`notes/UNITS11.md`, not machine-checked); this would replace Dirichlet's unit theorem in entry 28; (d) the lemma that a unit congruent to a whole number modulo 11 is an 11th power: done in entry 28 given (c), by moments and cumulants; (e) the descent for Case II: done in entry 28 for any number system with the properties of `Fermat.Kummer.Setting`; to be used here it needs narrow imports and the hypothesis "principal ideal domain" replaced by what (b) gives | open |
+| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step: (a) number system and norm; (b) division with remainder; (c) all units; (d) the lemma that a unit congruent to a whole number modulo 11 is an 11th power; (e) the descent for Case II | done (entries 28, 30): every stage in `Fermat/Zeta11/`, with the general descent of `Fermat/Kummer/` |
 | Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
 | Q5 | Does an auxiliary prime exist for every exponent? Families of exponents: done (entry 19). Statistics to 10⁹: done (entry 22). A proof for all exponents: open, and it is a question about the least prime in a progression, beyond anything elementary known | open |
 | Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. `x⁵ + y⁵ = 4z⁵`, `= 16z⁵` (entry 23), `x⁵ + y⁵ = 2z⁵` (entries 23 and 26) | done for these; open for further equations |
@@ -61,8 +61,10 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q18 | Remove the last reported dependency (ideals of ℤ, through two Mathlib lemmas) from the proofs for 3, 5 and 7, by the replacements found in entry 27 | open |
 | Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
 | Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
-| Q19 | Exponents 13, 17, 19 by the route of entry 28. The descent is already general. Needed for each: unique factorisation (Minkowski's bound is about 306 for 13, about 13,000 for 17, about 106,000 for 19, so generated certificates of principal primes) and the unit lemma (cumulants up to order `p − 3`; better done once for all `p` from a generating function than by explicit polynomials) | open |
+| Q19 | Exponents 13, 17, 19. The descent is already general (entry 28). Needed for each: unique factorisation and the unit lemma. Borrowed route: Minkowski's bound is about 306 for 13, about 13,000 for 17, about 106,000 for 19, so generated certificates of principal primes; unit lemma by cumulants up to order `p − 3` and Dirichlet's theorem. From-scratch route (entry 30): the division argument does not carry over as it stands, since the trace-form bound `(p² − 1)/12` equals `p − 1` exactly at 11 and exceeds it from 13 on; it would need a weighted form or another idea. The unit reduction and the unit lemma look as if they generalise | open |
 | Q20 | At 23 unique factorisation fails but the theorem is still classical (23 is regular). Extend the descent of entry 28 from numbers to ideals, so that the hypothesis becomes "an ideal whose 23rd power is principal is principal" in place of unique factorisation | open |
+| Q21 | Bring the second proof of exponent 11 to the reporting standard of exponents 3 to 10. The audit reports polynomials, roots-of-unity lemmas, ideals and remainders modulo 11 under it; all of that comes from the general descent (`Fermat/Kummer/Descent.lean`) and from `ZMod 11` in the unit lemma. Either run the descent directly on `Z11` with greatest common divisors from `div_rem`, or restate the general one without finite sets of roots and without ideals | open |
+| Q22 | What the two identities of entry 30 are. The inequality of the means with multiplier 24 and the unit identity with 64000 were both found by linear programming. Is there a structural derivation, and does the unit identity have a counterpart at 13? | open |
 
 ## Log
 
@@ -792,3 +794,100 @@ new statements, and the audit tables for the whole-numbers results are as in ent
 
 Snag: after the cloud session was restored overnight, `lake` hung without output. Setting
 `UV_USE_IO_URING=0` fixed it (noted in `CLAUDE.md`).
+
+### 30. 2026-12-07: exponent 11 on ten-component numbers built from whole numbers (Q3, done)
+
+**Result.** `Fermat.Zeta11.fermatLastTheoremEleven' : FermatLastTheoremFor 11`, a second proof
+in which the two inputs of entry 28 are no longer borrowed. `fermatLastTheoremFor_le_twelve`
+and the gap statements now rest on this proof. Full `lake build` passes (18,754 jobs),
+standard axioms only.
+
+Audit (`tools/Audit.lean`, default list extended):
+
+| Theorem | Foreign | Reported |
+|---|---|---|
+| `Z11.div_rem` (division with remainder) | none | none |
+| `R5.real_unit_eq`, `Z11.unit_form` (all units) | none | none |
+| `Z11.kummer` (the unit lemma) | none | remainders modulo 11 as a field |
+| `fermatLastTheoremEleven'`, `fermatLastTheoremFor_le_twelve` | none | polynomials 603, ideals and modules 935, group theory 626, remainders 140, roots of unity 87, rationals 306 (bridge lemma) |
+| first proof, `fermatLastTheoremEleven` (entry 28) | reals, analysis, measure theory, topology, number fields: 75,369 constants in all | |
+
+The second proof has 20,652 constants under it. What is reported comes from the general
+descent, which speaks of the finite set of roots of `xⁿ = 1` and of ideals (Q21).
+
+**The chain** (`Fermat/Zeta11/`, about 3,700 lines; all classical in outline).
+
+1. *The numbers* (`Basic`, `Conj`, `Norm`, `Amgm`, `Lambda`; generated by
+   `tools/gen_zeta11_basic.py`). This is the unfinished file of entry 29, repaired. It held
+   more than entry 29 said: besides arithmetic, the nine conjugations, the norm as the product
+   of the ten conjugates (never written as a formula), "norm zero only at zero" by halving,
+   `λ` prime, and the inequality `10⁵·Nm x ≤ (Tr x)⁵` with its case of equality. Five faults
+   kept it from checking, none mathematical: lemmas about numerals stated in a form the
+   simplifier does not use (`OfNat.ofNat n` where `ofNat(n)` is needed); the names of
+   composed conjugations in the wrong order; a positivity tactic that unfolded products
+   instead of matching them; two small ones. Cut into five files it builds in about 70
+   seconds; as one file a check took seven minutes.
+2. *Division with remainder* (`Covering.lean`, `Euclid.lean`): for `β ≠ 0` every `α` is
+   `κβ + ρ` with `Nm ρ < Nm β`. With `n = Nm β` and `δ = α·adj β` choose `κ` with least trace
+   form of `δ − nκ`. Then no shift by `n` on a set of the eleven coordinates lowers the trace
+   form, and sorting the coordinates and summing by parts twice gives trace form `≤ 10n²`
+   (the covering radius of the lattice A₁₀*, classical). With the inequality of item 1,
+   `Nm (δ − nκ) ≤ n¹⁰`, and strictly less unless the bound `10n²` is reached. It is reached,
+   exactly when the coordinates are `n/11` times a rearrangement of `0, …, 10`; there
+   equality of norms would force `θ·conj θ = 121` for a number `θ` whose components are
+   differences of distinct numbers among `0, …, 10`, hence `λ¹⁰ ∣ θ`, hence 11 divides those
+   differences. So the margin is zero and the extreme case is settled by `λ`. From division:
+   every ideal has one generator. Recalled: Lenstra proved in 1975 that Euclid's algorithm
+   works for the norm at 11, by these two ingredients; the arrangement without real numbers
+   was made here.
+3. *Units* (`RealUnits.lean`, `RootsOfUnity.lean`, `Real.lean`, `Units.lean`): every unit is
+   `±ζ^k·η₂^a·η₃^b·η₄^c·η₅^d`. The real part is the argument of `notes/UNITS11.md`, now
+   checked: one identity between values of the form `T` on quintuples (leading constant
+   64000), twenty units to reduce by, and a box of `5⁵` quintuples with `T ≤ 22`, of which 72
+   are units and are on the list. `ω·conj ω = 1` only for `±ζ^k` is a count on a sum of
+   squares equal to 10. This replaces Dirichlet's unit theorem for this one ring.
+4. *The lemma on units* (`Kummer.lean`, with `Fermat/Kummer/Cumulants.lean`): the moments
+   and cumulants of entry 28, now on explicit components, where the Leibniz rule modulo 11
+   is nine polynomial identities with the multiple of 11 written out. On `ζ, η₂, …, η₅` the
+   cumulants give a matrix of determinant 5 modulo 11. With item 3 a unit congruent to a
+   whole number modulo 11 has all five exponents divisible by 11.
+5. *The descent*: `Fermat.Kummer.Setting` of entry 28, unchanged in substance, applied to
+   these numbers (`Eleven.lean`). One change: the factorisation of `xⁿ + yⁿ` into the factors
+   `x + μy` is now proved in `Descent.lean` by counting roots, because Mathlib's lemma sits
+   in a file on cyclotomic polynomials and goes through fractions.
+
+**Scripts.** `experiments/path_p_lean_units.py` (data for item 3), `path_r_moments.py` (item
+4), the generator for item 1. The script that found the multipliers of the inequality of the
+means was not kept by the earlier session; the generator re-checks the result. The first
+Lean file for item 3 (`UnitsPlan.lean`) was lost before it was committed and was rewritten.
+
+**What this changes.**
+
+- Entry 28 and `RECONSTRUCTION.md` said the two lemmas "need 19th-century theorems". That
+  was true of the first proof and is not true of the mathematics: both can be had with whole
+  numbers. Corrected in `RECONSTRUCTION.md`.
+- It does not bring exponent 11 within Fermat's reach. The kind of number is not his; the
+  division step works at 11 with no margin and by this argument not at 13; the two central
+  identities were found by machine search. What the round shows is narrower and firmer:
+  the obstacle at 11 is not that some non-elementary theorem is needed, but that the
+  elementary proof is far too long and too particular to be found without knowing where it
+  leads.
+- Entry 26 named two things that would not carry over from four components to ten: division
+  (needs the true nearest point) and units (four independent ones). Both carried over, each
+  with a new idea: the nearest point through its inequalities against all `2¹¹` shifts, and
+  the units through one identity that bounds every reduced unit.
+
+**How the round was run.** The pieces were written in parallel by separate workers from
+written briefs (the nearest-point bound; the real units; roots of unity; the unit lemma) or
+by hand (the repair of item 1; division; the bridge and the assembly), each checked alone and
+then built together. Nothing mathematical in the briefs or in `notes/UNITS11.md` turned out
+wrong.
+
+**Snags.**
+
+- After a restored session the first read of Mathlib's compiled files is slow (minutes); the
+  second is not.
+- Reordering a product of units of `Z11` by a general tactic timed out, because the
+  unifier unfolded the explicit product; generalising the factors to letters first fixes it.
+
+New queue items: Q21, Q22.

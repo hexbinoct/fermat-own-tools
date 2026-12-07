@@ -40,6 +40,40 @@ lemma exists_one_add_pow_eq (y : R) (k : ℕ) : ∃ q, (1 + y) ^ k = 1 + k * y +
     obtain ⟨q, hq⟩ := ih
     exact ⟨q + k + y * q, by rw [pow_succ, hq]; push_cast; ring⟩
 
+/-- `xⁿ + yⁿ` is the product of the `n` factors `x + μ·y`, `μ` running over the `n`-th roots of
+unity (`n` odd). Both sides are polynomials in `x` of degree `n` with leading coefficient 1 and
+they agree at the `n` values `x = −μ·y`. -/
+theorem pow_add_pow_eq_prod {n : ℕ} {ζ : R} (hodd : Odd n) (h : IsPrimitiveRoot ζ n) (x y : R) :
+    x ^ n + y ^ n = ∏ μ ∈ nthRootsFinset n (1 : R), (x + μ * y) := by
+  classical
+  have hpos : 0 < n := hodd.pos
+  have hcard : (nthRootsFinset n (1 : R)).card = n := h.card_nthRootsFinset
+  by_cases hy : y = 0
+  · subst hy
+    simp [zero_pow hpos.ne', hcard]
+  have key : (X ^ n + C (y ^ n) : R[X]) = ∏ μ ∈ nthRootsFinset n (1 : R), (X + C (μ * y)) := by
+    have hq : (∏ μ ∈ nthRootsFinset n (1 : R), (X + C (μ * y)) : R[X]).Monic :=
+      monic_prod_of_monic _ _ fun μ _ => monic_X_add_C _
+    have hdq : (∏ μ ∈ nthRootsFinset n (1 : R), (X + C (μ * y)) : R[X]).degree = n := by
+      rw [degree_prod_of_monic _ _ fun μ _ => monic_X_add_C _]
+      rw [Finset.sum_congr rfl fun μ _ => degree_X_add_C (μ * y)]
+      simp [hcard]
+    have hdp : (X ^ n + C (y ^ n) : R[X]).degree = n := degree_X_pow_add_C hpos _
+    refine Polynomial.eq_of_degree_sub_lt_of_eval_finset_eq
+      ((nthRootsFinset n (1 : R)).image fun μ => -(μ * y)) ?_ ?_
+    · rw [Finset.card_image_of_injective _ (fun a b hab => by simpa [hy] using hab), hcard]
+      calc _ < (X ^ n + C (y ^ n) : R[X]).degree :=
+            degree_sub_lt_left (hdp.trans hdq.symm) (monic_X_pow_add_C _ hpos.ne').ne_zero
+              (by rw [(monic_X_pow_add_C _ hpos.ne').leadingCoeff, hq.leadingCoeff])
+        _ = n := hdp
+    · intro t ht
+      obtain ⟨μ, hμ, rfl⟩ := Finset.mem_image.mp ht
+      have hμn : μ ^ n = 1 := (mem_nthRootsFinset hpos 1).mp hμ
+      rw [eval_prod, Finset.prod_eq_zero hμ (by simp)]
+      simp [hodd.neg_pow, mul_pow, hμn]
+  have := congrArg (eval x) key
+  simpa [eval_prod] using this
+
 /-- What the descent needs from the number system `R` and the exponent `p`. -/
 structure Setting (p : ℕ) (ζ : R) : Prop where
   prime : p.Prime
@@ -177,7 +211,7 @@ theorem step {m : ℕ} {x y z : R} {ε : Rˣ} (hm : 1 ≤ m) (hxy : IsCoprime x 
     exact hl.not_isUnit (hxy.isUnit_of_dvd' hx hy)
   -- the factorisation
   have hprod : x ^ p + y ^ p = ∏ μ ∈ nthRootsFinset p (1 : R), (x + μ * y) :=
-    S.root.pow_add_pow_eq_prod_add_mul x y hodd
+    pow_add_pow_eq_prod hodd S.root x y
   -- `λ` divides `x + y`
   have hxy1 : ζ - 1 ∣ x + y := by
     rw [hprod, hl.dvd_finsetProd_iff] at hsum

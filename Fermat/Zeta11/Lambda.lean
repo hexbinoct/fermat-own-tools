@@ -10,6 +10,8 @@ this file.
 `λ¹⁰` is 11 up to a unit.
 -/
 
+set_option linter.unusedSimpArgs false
+
 namespace Fermat.Zeta11
 
 namespace Z11

@@ -12,6 +12,8 @@ zero" by halving, and from it: no zero divisors, and a number has an inverse exa
 norm is 1.
 -/
 
+set_option linter.unusedSimpArgs false
+
 namespace Fermat.Zeta11
 
 namespace Z11

@@ -361,7 +361,8 @@ structure Opts where
 def defaultImports : Array Name := #[
   `Fermat.Three.Descent, `Fermat.Other.FourMinus, `Fermat.Other.CubeTwo, `Fermat.Five.Descent,
   `Fermat.Seven.Quartic, `Fermat.Frontier, `Fermat.Germain, `Fermat.CaseI.Below100000,
-  `Fermat.GermainPlan.Basic, `Fermat.GermainPlan.Finite, `Fermat.GermainPlan.Complete]
+  `Fermat.GermainPlan.Basic, `Fermat.GermainPlan.Finite, `Fermat.GermainPlan.Complete,
+  `Fermat.Eleven.Frontier]
 
 def defaultNames : Array Name := #[
   `Fermat.Three.fermatLastTheoremThree',
@@ -376,7 +377,13 @@ def defaultNames : Array Name := #[
   `Fermat.dvd_of_restrictive,
   `Fermat.finite_restrictive,
   `Fermat.restrictive_seven_iff,
-  `Fermat.fermatLastTheorem_of_gap_100000]
+  `Fermat.fermatLastTheorem_of_gap_100000,
+  `Fermat.Zeta11.Z11.div_rem,
+  `Fermat.Zeta11.R5.real_unit_eq,
+  `Fermat.Zeta11.Z11.unit_form,
+  `Fermat.Zeta11.Z11.kummer,
+  `Fermat.Zeta11.fermatLastTheoremEleven',
+  `Fermat.fermatLastTheoremFor_le_twelve]
 
 partial def parseArgs (o : Opts) : List String → Except String Opts
   | [] => pure o

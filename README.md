@@ -16,11 +16,15 @@ Case I is proved for every prime exponent below 1,000,000, and for every exponen
 No proof of the full theorem was found.
 
 **Exponent 11 is also proved and machine-checked, but not with Fermat's tools.** It goes
-through numbers with ten whole-number components (built from an 11th root of unity) and needs
-two facts about them that are 19th-century mathematics: unique factorisation, and a lemma on
-units. Both are taken through Mathlib's theory of number fields, so this proof is not
-"integers only" in the sense above. With it every exponent from 3 to 12 is done. The first
-open exponent is 13; with Fermat's tools alone it is still 11.
+through numbers with ten whole-number components (built from an 11th root of unity), a kind of
+number that first appears in the 19th century, and needs two facts about them: unique
+factorisation, and a lemma on units. There are two proofs here. The first takes both facts
+from Mathlib's theory of number fields (Minkowski's bound, Dirichlet's unit theorem). The
+second builds the ten-component numbers from nothing as ten integers with an explicit
+product, and proves both facts with whole numbers only: division with remainder, and an
+explicit list of all units. The audit finds no real numbers and no number fields under the
+second proof. With it every exponent from 3 to 12 is done. The first open exponent is 13;
+with Fermat's tools alone it is still 11.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
 The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md).
@@ -38,13 +42,16 @@ historical discussion should be read with ordinary care.
 | **Exponent 5**, complete, integers only (pairs of integers and the form `a² + ab − b²`) | `Fermat/Five/PlainDescent.lean` `fermatLastTheoremFive'` (first version, with a ring structure for the pairs: `Fermat/Five/Descent.lean`) |
 | **Exponent 7**, complete, integers only | `Fermat/Seven/Quartic.lean` `fermatLastTheoremSeven` |
 | Every exponent 3 ≤ n ≤ 10, integers only | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
-| **Exponent 11**, complete, by Kummer's route (not Fermat's tools, not integers only) | `Fermat/Eleven/Main.lean` `fermatLastTheoremEleven` |
+| **Exponent 11**, complete, by Kummer's route on ten-component numbers built from whole numbers (not Fermat's tools; no real numbers, no number fields) | `Fermat/Zeta11/Eleven.lean` `fermatLastTheoremEleven'` |
+| Exponent 11, first proof, through Mathlib's number fields | `Fermat/Eleven/Main.lean` `fermatLastTheoremEleven` |
 | Every exponent 3 ≤ n ≤ 12 | `Fermat/Eleven/Frontier.lean` `fermatLastTheoremFor_le_twelve` |
+| Numbers with ten whole-number components (11th roots of unity), built from scratch: **division with remainder**, hence unique factorisation | `Fermat/Zeta11/Euclid.lean` `Z11.div_rem` |
+| **All units** of the ten-component numbers: `±ζ^k·η₂^a·η₃^b·η₄^c·η₅^d` with four explicit units `η` | `Fermat/Zeta11/Units.lean` `Z11.unit_form` (real units: `Fermat/Zeta11/RealUnits.lean` `R5.real_unit_eq`) |
+| The unit lemma at 11 on those numbers: a unit congruent to a whole number modulo 11 is an 11th power | `Fermat/Zeta11/Units.lean` `Z11.kummer` |
 | Exact remaining gap: Case II for primes 13 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Gap.lean` `fermatLastTheorem_of_gap_13_1000000` (without exponent 11, from 11 on: `Fermat/CaseIMillion/Below1000000.lean` `fermatLastTheorem_of_gap_1000000`) |
 | The full-splitting descent for any odd prime `p`, in any number system with unique factorisation and the unit lemma | `Fermat/Kummer/Descent.lean` `Setting.no_solution` |
 | Case II for a prime `p`, given unique factorisation and the unit lemma for the numbers built from a `p`-th root of unity | `Fermat/Kummer/CaseII.lean` `caseII_of_cyclotomic` |
-| Unique factorisation for the numbers with ten components (11th roots of unity) | `Fermat/Eleven/PID.lean` `pid` |
-| The unit lemma at 11: a unit congruent to a whole number modulo 11 is an 11th power | `Fermat/Eleven/Units.lean` `kummer_lemma` |
+| First versions of the two facts, for Mathlib's ring of integers: unique factorisation from Minkowski's bound; the unit lemma from Dirichlet's unit theorem | `Fermat/Eleven/PID.lean` `pid`, `Fermat/Eleven/Units.lean` `kummer_lemma` |
 | Sophie Germain's theorem, general auxiliary-prime form | `Fermat/Germain.lean` `caseI` |
 | Case I for every prime exponent p < 1,000,000 (78,497 exponents, one auxiliary prime each) | `Fermat/CaseIMillion/Below1000000.lean` `caseI_nat_lt_1000000` (below 100,000: `Fermat/CaseI/Below100000.lean`) |
 | Case I for every odd prime `p` with `2kp + 1` prime, for each `k ≤ 22` not divisible by 3 (Legendre's theorem and beyond) | `Fermat/CaseI/Families.lean` `caseI_of_legendre`, `caseI_of_family` |
@@ -94,19 +101,37 @@ number, so `η` is one too, and the unit lemma makes `η` an 11th power. The exp
 has dropped by one, and it can never be 1.
 
 The descent is written for any odd prime and any number system satisfying a short list of
-hypotheses (`Fermat.Kummer.Setting`). Two of them are not elementary, and are proved for 11
-with tools Fermat did not have:
+hypotheses (`Fermat.Kummer.Setting`). Two of them are not routine. Each is proved twice.
 
-- **Unique factorisation.** Proved from Minkowski's bound (Mathlib): only primes up to 58
-  matter, and only 23 needs work; `1 + ζ + ζ³` has norm 23.
+- **Unique factorisation.**
+  - First proof (`Fermat/Eleven/PID.lean`): from Minkowski's bound in Mathlib. Only primes up
+    to 58 matter, and only 23 needs work; `1 + ζ + ζ³` has norm 23.
+  - Second proof (`Fermat/Zeta11/Euclid.lean`): division with remainder, with whole numbers
+    only. Take the multiple of the divisor nearest to the dividend in the trace form (a sum
+    of squares of differences of components). Then the remainder's trace form is at most 10
+    in the right units (`Covering.lean`: sort eleven integers, sum by parts twice), and the
+    norm is at most the fifth power of a tenth of the trace form (`Amgm.lean`: the
+    inequality between the geometric and arithmetic means of five numbers, as an identity).
+    The bound is reached, and exactly there a separate argument with `λ` is needed. The
+    margin could not be thinner.
 - **The unit lemma.** For `x = Σ aᵢζⁱ` the moments `Σ aᵢiᵏ (mod 11)` obey the Leibniz rule, so
   five combinations of them (cumulants) are additive on units. On five explicit units they
-  form a matrix of determinant 5 modulo 11. Dirichlet's unit theorem (Mathlib) says five
-  generators are all there is, so a unit on which the five vanish is an 11th power.
+  form a matrix of determinant 5 modulo 11. What remains is to know that those five generate
+  all units.
+  - First proof (`Fermat/Eleven/Units.lean`): Dirichlet's unit theorem in Mathlib.
+  - Second proof (`Fermat/Zeta11/RealUnits.lean`, `RootsOfUnity.lean`): every unit is a power
+    of `ζ` times a real unit (a count on a sum of squares), and every real unit is reached
+    from 1 by multiplying with the four known ones: one identity between integer polynomials
+    shows that a unit which twenty fixed multiplications cannot make smaller, or its inverse,
+    lies in a box of 3,125 quintuples, and those are checked one by one.
 
-In outline this is Kummer's proof (1847–1850). It is route H below, carried through.
-It is not the from-scratch construction that `Fermat/Zeta5/` gives for four components: the
-ten-component numbers here are Mathlib's ring of integers of a cyclotomic field.
+In outline all of this is Kummer's proof (1847–1850), and division with remainder for these
+numbers is classical too (1975, recalled). It is route H below, carried through. What the
+second proof adds is that nothing in it is borrowed: the dependency audit
+(`tools/Audit.lean`) reports no real numbers, no analysis and no number fields under
+`fermatLastTheoremEleven'`, against 75,369 definitions and lemmas including measure theory
+under the first proof. It still reports polynomials, ideals and remainders as bookkeeping in
+the general descent, which the proofs for 3 to 10 do not need.
 
 ## Routes tried and where each stops
 
@@ -122,7 +147,7 @@ ten-component numbers here are Mathlib's ring of integers of a cyclotomic field.
 | G | Look for any hidden low-dimensional piece at 11 | None. The symmetric quotient for 11 has zeta polynomial `3125T¹⁰ + 75T⁵ + 1` over F₅, irreducible: one 5-dimensional block. Among all primes only 7 has a 1-dimensional block; 13 has a 2-dimensional one (`experiments/path_g_quotient_zeta.gp`). |
 | I | Exponent 13's two-dimensional block (quotient of `w¹³ = a(1−a)³` by the order-3 symmetry; model `y² = x⁶ − 8x⁴ − 8x³ + 8x² + 12x − 8`, matched against direct point counts) | Dead for descent, two independent reasons. No rational half-step: Frobenius acts irreducibly on the 2-torsion, so no difference-of-squares factorisation exists. And the block is not finite: it has a rational point of infinite order (no torsion, `L(1) = 0`, `L'(1) ≈ 1.13`), and the curve has at least three rational points while Fermat's equation contributes one (`experiments/path_i_block13*.gp`). |
 | H | Use the remaining symmetry (p-th roots of unity): numbers with p−1 integer components | Carried out for p = 5 (four components, `Fermat/Zeta5/`), where it settles `x⁵ + y⁵ = 2z⁵`, which pairs of integers could not. For larger p it needs unique factorisation (true for p ≤ 19, class number 3 at p = 23) and a lemma on units, tested by linear algebra mod p: holds at 11…31, **fails at 37, 59, 67, 101, 103, 131, 149, 157** (`experiments/path_h_unit_lemma.py`). At 37, 59, 67 the failing unit is exhibited, multiplied out mod p, and shown not to be a p-th power of anything by witness primes (`experiments/path_h_certify.py`). Not uniform. Carried out in full for 11 (route Q). |
-| Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean.** Not Fermat's tools and not integers only: unique factorisation rests on Minkowski's bound and the unit lemma on Dirichlet's unit theorem, both taken from Mathlib (`experiments/path_q_eleven.gp`, `path_q_cumulants.py`). The same descent would give 13, 17, 19 once those two facts are proved there. A version built from scratch, like `Fermat/Zeta5/`, is still open (Q3). |
+| Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean, twice.** First with unique factorisation from Minkowski's bound and the unit lemma from Dirichlet's unit theorem, both taken from Mathlib (`Fermat/Eleven/`, `experiments/path_q_eleven.gp`, `path_q_cumulants.py`). Then with ten-component numbers built from scratch, like `Fermat/Zeta5/` for four: division with remainder and the full list of units, whole numbers only (`Fermat/Zeta11/`, `notes/UNITS11.md`, `experiments/path_p_*`, `path_r_moments.py`). Not Fermat's tools either way: the number system is the 19th century's, and the two key identities were found by linear programming. The same descent would give 13, 17, 19 once the two facts are proved there; division with remainder by this method does not reach 13 (the bound that is exactly enough at 11 is too large there). |
 
 A plain-language account of the exponent 7 proof is in [`EXPONENT7.md`](EXPONENT7.md).
 
@@ -140,7 +165,8 @@ python tools/dk.py lean Fermat/Seven/Quartic.lean
 Without Docker: install [elan](https://github.com/leanprover/elan), then `lake exe cache get`
 and `lake build` in the project root.
 
-The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
+`Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean` are generated by
+`tools/gen_zeta11_basic.py`. The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
 `Fermat/GermainPlan/` (`Lists.lean`, `Complete.lean`) and everything under `Fermat/CaseIMillion/`
 are generated (`tools/gen_case1.py --all 100000`, `tools/gen_case1_v2.py 100000 1000000`, `tools/gen_families.py`, `tools/gen_germain_plan.py`,
 `tools/gen_restrictive_complete.py`); the generators only search,

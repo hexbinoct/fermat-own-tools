@@ -5,9 +5,7 @@ import Fermat.Eleven.Frontier
 # The remaining gap
 
 Everything proved in this project, combined into one statement about what is still missing.
-Exponent 11 enters here, so these statements are not inside the whole numbers; the versions
-that are (starting from 11) are `fermatLastTheorem_of_gap_100000` and
-`fermatLastTheorem_of_gap_1000000`.
+Exponent 11 enters through `Fermat/Zeta11/` (ten-component numbers built from whole numbers).
 -/
 
 namespace Fermat

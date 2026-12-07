@@ -132,21 +132,27 @@ factors, using the p-th roots of unity (numbers with `p − 1` whole-number comp
   (`Fermat.Kummer.Setting.no_solution`, for any odd prime and any number system with unique
   factorisation and the lemma on units).
 - Unique factorisation holds for `p ≤ 19` and fails at 23 **[computed]**; at 11 it is
-  **[Lean]** (`Fermat.Eleven.pid`).
+  **[Lean]** (`Fermat.Eleven.pid`, and by division with remainder `Fermat.Zeta11.Z11.div_rem`).
 - The lemma on units fails at 37, 59, 67, 101, 103, 131, 149, 157 **[computed]**, with the
   failing unit exhibited and certified at 37, 59, 67 (`experiments/path_h_certify.py`). That
   list equals the classical list of irregular primes below 160, obtained by a completely
   different criterion (`reconstruction_forms.gp`, part c) **[computed]**. At 11 the lemma is
-  **[Lean]** (`Fermat.Eleven.Units.kummer_lemma`).
+  **[Lean]** (`Fermat.Eleven.Units.kummer_lemma`, `Fermat.Zeta11.Z11.kummer`).
 
-For 11 the whole version has been carried through: **[Lean]** `fermatLastTheoremEleven`.
-Doing so shows what it costs beyond the new kind of number. The descent itself is short and
-uses nothing but divisibility. The two lemmas are where the weight is. Unique factorisation
-was proved here from a bound on the size of the smallest number in each class of ideals, and
-the lemma on units needed to know that five units generate all the others. Both are theorems
-of the 19th century (Minkowski, Dirichlet) with no counterpart in Fermat's methods, and
-neither is visible in the statement of the descent: to someone running the template they look
-like routine facts about whole numbers.
+For 11 the whole version has been carried through, twice: **[Lean]**
+`fermatLastTheoremEleven` and `fermatLastTheoremEleven'`. Doing so shows what it costs beyond
+the new kind of number. The descent itself is short and uses nothing but divisibility. The two
+lemmas are where the weight is, and neither is visible in the statement of the descent: to
+someone running the template they look like routine facts about whole numbers.
+
+The first proof took both lemmas from 19th-century theorems (Minkowski's bound, Dirichlet's
+unit theorem). The second proves both with whole numbers only, on ten-component numbers
+written as ten integers (`Fermat/Zeta11/`): division with remainder for unique factorisation,
+and an explicit list of all units for the lemma on units. So nothing beyond whole numbers is
+needed in principle. But the second proof is about 3,700 lines; its division step works with
+no margin at all at 11 and by the same argument fails at 13; and it rests on two polynomial
+identities with coefficients such as 3,605 and 64,000 that were found by linear programming.
+None of that is a computation a 17th-century worker could have carried out or guessed.
 
 Here the failure gives no warning at all: the argument reads the same at 37 as at 31. This is
 the trap Lamé fell into in 1847 **[history]**. But it needs a kind of number that appears
@@ -219,7 +225,7 @@ unusual assumption and that B needs one. It does not show what was in his mind.
 | Forms up to 31; class numbers below 100,000; irregular primes | `experiments/reconstruction_forms.gp` |
 | Search for failures of the lemma | `experiments/reconstruction_naive_lemma.py` |
 | Full-splitting version: tests of the lemmas | `experiments/path_h_unit_lemma.py`, `path_h_certify.py` |
-| Full-splitting version: the descent, and exponent 11 complete | `Fermat/Kummer/`, `Fermat/Eleven/` |
+| Full-splitting version: the descent, and exponent 11 complete | `Fermat/Kummer/`, `Fermat/Eleven/` (first proof), `Fermat/Zeta11/` (whole numbers only) |
 
 Historical sources consulted:
 

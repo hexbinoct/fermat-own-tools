@@ -11,6 +11,8 @@ equality. It is the inequality between the geometric and the arithmetic mean of 
 numbers, carried out without real numbers.
 -/
 
+set_option linter.unusedSimpArgs false
+
 namespace Fermat.Zeta11
 
 namespace Z11
@@ -85,7 +87,7 @@ def amgmQ (a b c d e : Z11) : Z11 :=
 
 /-- **The inequality between the arithmetic and the geometric mean of five numbers, as an
 identity**: the difference is a sum of squares of differences times polynomials with coefficients
-`≥ 0`. (Found by solving a small linear programme, `experiments/path_o_amgm.py`.) -/
+`≥ 0`. (Found by solving a small linear programme; the generator re-checks it.) -/
 theorem amgm_identity (a b c d e : Z11) :
     24 * ((a + b + c + d + e) ^ 5 - 3125 * (a * b * c * d * e)) =
       (a - b) ^ 2 * (c * d * e) +

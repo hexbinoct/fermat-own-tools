@@ -10,6 +10,8 @@ The nine maps `σ_k : ζ ↦ ζ^k` (`k = 2, …, 10`), each a ring homomorphism 
 formula, and the table of their compositions.
 -/
 
+set_option linter.unusedSimpArgs false
+
 namespace Fermat.Zeta11
 
 namespace Z11
