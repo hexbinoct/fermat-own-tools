@@ -19,6 +19,8 @@ this file.
 HEADER_TODO
 -/
 
+set_option linter.unusedSimpArgs false
+
 namespace Fermat.Zeta11
 
 @@ARITH@@
@@ -136,7 +138,7 @@ theorem tr_intCast (n : ℤ) : tr (n : Z11) = 10 * n := by
   simp only [tr, @@INTCAST_NAMES@@]; ring
 
 theorem tr_ofNat_mul (n : ℕ) [n.AtLeastTwo] (x : Z11) :
-    tr (OfNat.ofNat n * x) = OfNat.ofNat n * tr x := by
+    tr (ofNat(n) * x) = ofNat(n) * tr x := by
   simp only [tr, @@MUL_NAMES@@, @@OFNAT_NAMES@@]; ring
 
 /-- The trace is the sum of the ten conjugates. -/
@@ -274,7 +276,9 @@ def cross (x : Z11) : Z11 :=
 theorem sq_eq (x : Z11) :
     x ^ 2 = sig2 @@SQUARES_LIT@@ +
       2 * cross x := by
-  simp only [cross]; z11
+  simp only [cross]
+  ext <;> simp only [@@BASE_NAMES_OFNAT@@,
+      @@SIG2_NAMES@@] <;> ring
 
 /-- **Modulo 2, squaring is the conjugation `σ₂`.** -/
 theorem two_dvd_sig2_sub_sq (x : Z11) : (2 : Z11) ∣ sig2 x - x ^ 2 := by
@@ -425,7 +429,7 @@ theorem Pos.natCast (n : ℕ) : Pos (n : Z11) := by
   | zero => simpa using Pos.zero
   | succ n ih => rw [Nat.cast_succ]; exact Pos.add ih Pos.one
 
-theorem Pos.ofNat (n : ℕ) [n.AtLeastTwo] : Pos (OfNat.ofNat n : Z11) := by
+theorem Pos.ofNat (n : ℕ) [n.AtLeastTwo] : Pos (ofNat(n) : Z11) := by
   rw [← Nat.cast_ofNat (R := Z11)]; exact Pos.natCast n
 
 theorem Pos.pow {a : Z11} (ha : Pos a) (n : ℕ) : Pos (a ^ n) := by
@@ -445,8 +449,8 @@ theorem Pos.tr_nonneg {a : Z11} (ha : Pos a) : 0 ≤ tr a := by
 
 /-- Prove that a polynomial expression with coefficients `≥ 0` in positive numbers is positive. -/
 macro "z11_pos" : tactic =>
-  `(tactic| repeat' first
-    | assumption | exact Pos.ofNat _ | apply Pos.add | apply Pos.mul | apply Pos.pow)
+  `(tactic| repeat' with_reducible (first
+    | assumption | exact Pos.ofNat _ | apply Pos.add | apply Pos.mul | apply Pos.pow))
 
 /-- The cubic of the certificate, without one term `c·d·e`. -/
 def amgmQ (a b c d e : Z11) : Z11 :=
@@ -454,7 +458,7 @@ def amgmQ (a b c d e : Z11) : Z11 :=
 
 /-- **The inequality between the arithmetic and the geometric mean of five numbers, as an
 identity**: the difference is a sum of squares of differences times polynomials with coefficients
-`≥ 0`. (Found by solving a small linear programme, `experiments/path_o_amgm.py`.) -/
+`≥ 0`. (Found by solving a small linear programme; the generator re-checks it.) -/
 theorem amgm_identity (a b c d e : Z11) :
     24 * ((a + b + c + d + e) ^ 5 - 3125 * (a * b * c * d * e)) =
       (a - b) ^ 2 * (c * d * e) +
@@ -598,7 +602,7 @@ theorem ev_ζ : ev ζ = 1 := by decide +kernel
 theorem eleven_dvd_ev_mul_sub (x y : Z11) : (11 : ℤ) ∣ ev (x * y) - ev x * ev y :=
   ⟨-(@@EV_MUL_C@@), by rw [ev_mul]; ring⟩
 
-theorem prime_eleven : Prime (11 : ℤ) := Int.prime_iff_natAbs_prime.mpr (by norm_num)
+theorem prime_eleven : Prime (11 : ℤ) := Nat.prime_iff_prime_int.mp (by decide)
 
 /-- **`λ ∣ x` exactly when 11 divides the sum of the components of `x`.** -/
 theorem lam_dvd_iff {x : Z11} : lam ∣ x ↔ (11 : ℤ) ∣ ev x := by

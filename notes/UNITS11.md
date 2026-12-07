@@ -38,7 +38,7 @@ The three statements in question:
    looked out of reach ("the descent stops only at known units, for a unit not assumed known")
    is one identity between integer polynomials plus a list of 94 quintuples. No real numbers,
    no logarithms, no class number formula. The identity is checked by Lean; the whole theorem
-   `Fermat.Zeta11.R5.real_unit_eq` is in `Fermat/Zeta11/UnitsPlan.lean` (status in section 6).
+   `Fermat.Zeta11.R5.real_unit_eq` is in `Fermat/Zeta11/RealUnits.lean` (status in section 6).
 3. No arrangement of the descent avoids U3. Half of a two-step arrangement needs only U1; the
    other half needs U3 in full.
 4. With the unit theorem, every link from "division with remainder" to "Case II at 11" is
@@ -324,6 +324,12 @@ Pure Python 3 with `numpy` (linear programme and brute-force boxes only); no `sy
 
 ## 6. Lean
 
-See the header of `Fermat/Zeta11/UnitsPlan.lean` for what is proved there and what is stated
-as a proposition. The file is not imported by `Fermat.lean` and was checked alone with
-`lake env lean`.
+Added 2026-12-07. Everything in section 2.3 is now machine-checked:
+`Fermat.Zeta11.R5.real_unit_eq` in `Fermat/Zeta11/RealUnits.lean`, with nothing left as a
+hypothesis. The first Lean file for this (`UnitsPlan.lean`, mentioned in earlier versions of
+this note) was lost before it was committed and has been rewritten. Two details differ from
+the text above: the finite list is checked over a box of `5⁵` quintuples, not `9⁵` (every
+component of a quintuple with `T ≤ 22` is at most 2 in absolute value), and the 20 quintuples
+with `T = 22` have component sum exactly 0. The data blocks come from
+`experiments/path_p_lean_units.py`, which replaces `path_p_lean_data.py`. The rest of the
+chain of section 4 is in `Fermat/Zeta11/` as well; see `JOURNAL.md`.
