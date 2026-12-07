@@ -15,6 +15,7 @@ import Fermat.Eleven.Main
 import Fermat.Frontier
 import Fermat.Reconstruction
 import Fermat.CaseI.Below100000
+import Fermat.CaseI.Hardest
 import Fermat.GermainPlan.Lists
 import Fermat.GermainPlan.Complete
 import Fermat.Other.FourMinus

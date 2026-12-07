@@ -53,7 +53,7 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
 | Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
 | Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
-| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Lean to 1,000,000: done (entry 25). Open: regenerate the range below 100,000 in the new certificate format (build 20 minutes → 2, compiled size 1.2 GB → 3 MB; replaces 100 generated files and the per-exponent theorem names, so it waits for the owner's word); and how far the new format goes (10⁷ looks cheap) | open |
+| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Lean to 1,000,000: done (entry 25). The range below 100,000 regenerated in the new certificate format: done (entry 31). Open: how far the new format goes (10⁷ looks cheap) | open |
 | Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
 | Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
 | Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | done (entry 26) |
@@ -891,3 +891,31 @@ wrong.
   unifier unfolded the explicit product; generalising the factors to letters first fixes it.
 
 New queue items: Q21, Q22.
+
+### 31. 2026-12-07: the range below 100,000 in the new certificate format (Q11, in part)
+
+Entry 25 left a decision open: regenerate the old Case I range in the format that proves the
+auxiliary prime prime by one witness (Pocklington) and settles a thousand consecutive numbers
+by one kernel evaluation. The owner said yes.
+
+- `tools/gen_case1_v2.py 0 100000 --dir Fermat/CaseI --prefix Fermat.CaseI` replaces the 100
+  files `Fermat/CaseI/Range_*.lean` by 10, and `Below100000.lean` by a generated one with the
+  same theorems under the same names: `exists_auxPrime_of_lt_100000`, `caseI_lt_100000`,
+  `caseI_nat_lt_100000`, `fermatLastTheorem_of_gap_100000`. Nothing downstream changed.
+- Gone: the 9,591 theorems `Fermat.CaseI.aux_<p>`, one per exponent. Nothing in the
+  repository referred to any of them (checked by search). Two are kept by name in
+  `Fermat/CaseI/Hardest.lean`, in the new format: `aux_88807` (`k = 113`, the hardest below
+  100,000) and `aux_437077` (`k = 158`, the hardest below 1,000,000).
+- Measured here: the compiled files of `Fermat/CaseI/` went from 1.2 GB to 39 MB, the sources
+  from 2.9 MB to 320 KB. One file of ten thousand numbers checks in 13 seconds alone. Full
+  build passes (18,576 jobs); the audit rows for `caseI_nat_lt_100000` and
+  `fermatLastTheorem_of_gap_100000` are as before.
+- `tools/gen_case1.py` (first format) is kept for the record of entry 12, with a note that
+  its output is no longer in the repository.
+
+Also in this round: `tools/setup_native.sh`, one command that installs Lean without Docker,
+fetches Mathlib's compiled files and builds. The question behind it was whether the built
+tools could be kept in the repository. They cannot sensibly: the Lean toolchain and Mathlib's
+compiled files are several gigabytes and are already distributed prebuilt (that is what the
+script downloads). What was slow was this project's own build, and the old range was most of
+it.
