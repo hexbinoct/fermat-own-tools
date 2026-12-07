@@ -32,10 +32,21 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   polynomials, ideals and remainders as bookkeeping in the general descent.
 - The descent both proofs run on is proved for every odd prime at once
   (`Fermat.Kummer.Setting.no_solution`).
-- Exact remaining gap, as a Lean theorem: Case II for primes from 13 to 1,000,000, and
-  everything from 1,000,000 up (`fermatLastTheorem_of_gap_13_1000000`).
-- First open exponent: **13**. With Fermat's tools alone it is still **11**: the numbers with
-  ten components are not his, and the proof about them is far from a hand computation.
+- Proved and machine-checked through Mathlib's number fields (entry 32; real numbers and
+  number fields are under these proofs): exponents 13, 17 and 19, hence every exponent from 3
+  to 22. Unique factorisation comes from Minkowski's bound with an explicit generator for one
+  prime factor of each small prime (5 primes at 13, 103 at 17, 558 at 19); the unit lemma from
+  Dirichlet's unit theorem and a matrix of cumulants. Both are generated per exponent and
+  rest on general theorems proved once (`Fermat/Kummer/PrincipalPrime.lean`,
+  `ClassNumber.lean`, `UnitLemma.lean`, `CumulantsAll.lean`).
+- This route ends at 19: from 23 on unique factorisation fails (classical, recalled).
+- Exact remaining gap, as a Lean theorem: Case II for primes from 23 to 1,000,000, and
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_23_1000000`). Resting only on
+  proofs built from whole numbers, the gap starts at 13
+  (`fermatLastTheorem_of_gap_13_1000000`).
+- First open exponent: **23**. With numbers built from whole numbers it is **13**. With
+  Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
+  the proof about them is far from a hand computation.
 
 ## Queue of open directions
 
@@ -61,9 +72,12 @@ Status: `open`, `active`, `parked` (with reason), `done`.
 | Q18 | Remove the last reported dependency (ideals of ℤ, through two Mathlib lemmas) from the proofs for 3, 5 and 7, by the replacements found in entry 27 | open |
 | Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
 | Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
-| Q19 | Exponents 13, 17, 19. The descent is already general (entry 28). Needed for each: unique factorisation and the unit lemma. Borrowed route: Minkowski's bound is about 306 for 13, about 13,000 for 17, about 106,000 for 19, so generated certificates of principal primes; unit lemma by cumulants up to order `p − 3` and Dirichlet's theorem. From-scratch route (entry 30): the division argument does not carry over as it stands, since the trace-form bound `(p² − 1)/12` equals `p − 1` exactly at 11 and exceeds it from 13 on; it would need a weighted form or another idea. The unit reduction and the unit lemma look as if they generalise | open |
-| Q20 | At 23 unique factorisation fails but the theorem is still classical (23 is regular). Extend the descent of entry 28 from numbers to ideals, so that the hypothesis becomes "an ideal whose 23rd power is principal is principal" in place of unique factorisation | open |
+| Q19 | Exponents 13, 17, 19 by the borrowed route: Minkowski's bound with generated certificates of principal primes, unit lemma by cumulants and Dirichlet's theorem | done (entry 32) |
+| Q20 | Exponent 23, now the first open one. Unique factorisation fails there (class number 3) but the theorem is classical (23 is regular). Needed: (a) the descent of entry 28 with ideals in place of numbers, so that the hypothesis becomes "an ideal whose 23rd power is principal is principal"; (b) that hypothesis for 23. The unit lemma for 23 is already checked (`Fermat/TwentyThree/Units.lean`, entry 32). For (b) by the method of entry 32: Minkowski's bound is 9,324,406, with 28,283 primes to treat (28,262 of them congruent to 1 modulo 23), each needing a generator for the cube of a prime factor; at the present cost per prime that is hours of checking and tens of gigabytes of compiled files, so it needs the cheaper check of Q25 first | open |
 | Q21 | Bring the second proof of exponent 11 to the reporting standard of exponents 3 to 10. The audit reports polynomials, roots-of-unity lemmas, ideals and remainders modulo 11 under it; all of that comes from the general descent (`Fermat/Kummer/Descent.lean`) and from `ZMod 11` in the unit lemma. Either run the descent directly on `Z11` with greatest common divisors from `div_rem`, or restate the general one without finite sets of roots and without ideals | open |
+| Q23 | Exponent 13 on numbers built from whole numbers, as entry 30 did for 11. The division argument does not carry over as it stands: the trace-form bound `(p² − 1)/12` equals `p − 1` exactly at 11 and exceeds it from 13 on; it would need a weighted form or another idea (recalled, not checked against a source: McKenna showed in the 1980s that division with remainder for the norm does work at 13). Alternative: skip division and prove unique factorisation as in entry 32, with a bound proved from scratch in place of Minkowski's; the pigeonhole bound is about 4.8 million times the norm, against 306. The unit reduction and the unit lemma look as if they generalise | open |
+| Q24 | The unit lemma for every regular prime at once. Entry 32 checks one matrix per exponent. Classically its determinant is a product of Bernoulli numbers times a Vandermonde-like factor; the generator finds it singular exactly at 37, 59, 67, 101, 103, 131, 149, 157 among the odd primes below 200, as it should be. Prove the determinant formula, so that the lemma follows from "`p` divides no `B₂, …, B_{p−3}`" | open |
+| Q25 | Cheaper certificates for principal primes. Entry 32 checks four polynomial identities per prime with the `ring` tactic: about 1.2 seconds and 2.5 MB of compiled proof per prime at 19. Replace by arithmetic on coefficient lists evaluated by the kernel, as entry 25 did for Case I | open |
 | Q22 | What the two identities of entry 30 are. The inequality of the means with multiplier 24 and the unit identity with 64000 were both found by linear programming. Is there a structural derivation, and does the unit identity have a counterpart at 13? | open |
 
 ## Log
@@ -919,3 +933,104 @@ tools could be kept in the repository. They cannot sensibly: the Lean toolchain 
 compiled files are several gigabytes and are already distributed prebuilt (that is what the
 script downloads). What was slow was this project's own build, and the old range was most of
 it.
+
+### 32. 2026-12-07: exponents 13, 17 and 19, by the borrowed route; this route ends there (Q19, done)
+
+**Result.** `Fermat.Thirteen.fermatLastTheorem`, `Fermat.Seventeen.fermatLastTheorem`,
+`Fermat.Nineteen.fermatLastTheorem`, and with them `fermatLastTheoremFor_le_twentyTwo` (every
+exponent from 3 to 22) and `fermatLastTheorem_of_gap_23_1000000`
+(`Fermat/Nineteen/Frontier.lean`). Full `lake build` passes (18,676 jobs), standard axioms
+only. **None of this is with Fermat's tools, and none of it is built from whole numbers**: it
+is Kummer's proof for the three exponents after 11 whose numbers have unique factorisation,
+on Mathlib's rings of integers, with Minkowski's bound and Dirichlet's unit theorem taken
+from Mathlib. The audit says so in numbers: about 76,000 to 79,000 constants under each
+proof, among them real numbers (2,219), analysis (5,252), measure theory (5,091), topology
+(6,508), number fields (1,876), the same as under the first proof of 11 (entry 28).
+Classical throughout.
+
+The descent was already general (entry 28). This round made the two inputs general as well,
+so that each exponent is a certificate produced by a script and checked by Lean.
+
+**1. The unit lemma for any prime, reduced to one matrix** (`Fermat/Kummer/CumulantsAll.lean`,
+`UnitLemma.lean`).
+
+- Entry 28 wrote the cumulants `κ₁, κ₂, κ₄, κ₆, κ₈` as explicit polynomials and proved
+  additivity by expansion. 13 needs `κ₁₀`, 19 needs `κ₁₆`, and the formulas grow fast. Now
+  additivity is proved once for all orders, without formulas: sequences are multiplied by the
+  rule of Leibniz, `(a ⋆ b) n = Σ C(n, j)·a j·b (n − j)`; the product is commutative and
+  associative; shifting by one place is a derivative for it; the cumulants `k` of `μ` are
+  defined by `μ (n + 1) = (k ⋆ μ) n`; then `k(a) + k(b)` satisfies the defining relation of
+  `a ⋆ b`, and the relation has one solution (`cum_conv`). No generating functions, no
+  division. The audit finds nothing foreign and nothing reported under `cum_conv`.
+- `UnitLemma.kummer_lemma`: for `p = 2r + 1`, if the `r × r` matrix of the cumulants of orders
+  `1, 2, 4, …, p − 3` on the units `ζ, 1 + ζ, …, 1 + ζ + … + ζ^(r−1)` is invertible modulo
+  `p`, then a unit congruent to a whole number modulo `p` is a `p`-th power. The theorem takes
+  a table of cumulants and the inverse matrix, and checks both: the table against the defining
+  relation (so no cumulant is ever computed inside Lean), the inverse by multiplication.
+- `tools/gen_unit_cert.py` writes the certificate. Checked: 13 (5 s), 17 (6 s), 19 (7 s), 23
+  (10 s). A trial at 97 ran out of memory, so this way of checking stops somewhere between.
+- The script finds the matrix singular at 37, 59, 67, 101, 103, 131, 149, 157 and at no other
+  odd prime below 200. Those are the irregular primes, as the classical theory says (the
+  determinant is, up to a nonzero factor, a product of Bernoulli numbers). Computed, not
+  proved: Q24.
+
+**2. Unique factorisation from certificates** (`Fermat/Kummer/PrincipalPrime.lean`,
+`ClassNumber.lean`).
+
+- `exists_isPrincipal_mem_primesOver`: for a prime `q`, a monic `g` that divides the `p`-th
+  cyclotomic polynomial modulo `q` and is irreducible modulo `q`, and a polynomial `A` with
+  `A·B ≡ q`, `A·G ≡ g` modulo the cyclotomic polynomial and `A = q·s + g·t`, the kernel of
+  "reduce modulo `q` and `g`" is a prime above `q` generated by `A(ζ)`. All hypotheses are
+  identities between polynomials with whole-number coefficients. (Written by a separate
+  worker from a brief; nothing in the brief turned out wrong.)
+- Irreducibility needs no search: every irreducible factor of the cyclotomic polynomial
+  modulo `q` has degree equal to the order of `q` modulo `p` (Mathlib), so a factor of that
+  degree is irreducible (`irreducible_map_of_orderOf`). This is what made the prime 2 at
+  exponent 17 possible, where `g` has degree 8.
+- `pid_of_certificates`: Minkowski's bound below `M + 1`, a principal prime factor for each
+  prime on a list, and every other prime up to `M` with prime factors of norm above `M`,
+  together give that every ideal is principal. `other_primes` reduces the third to two finite
+  checks.
+- `experiments/path_s_principal.gp` finds the generators with PARI/GP;
+  `tools/gen_pid.py` re-checks the identities exactly, then writes the Lean files.
+
+| Exponent | Minkowski's bound | Primes needing a generator | Of residue degree above 1 | Largest coefficient in a generator | Build |
+|---|---|---|---|---|---|
+| 13 | 306.4 | 5 | 3 (degree 3) | 2 | seconds |
+| 17 | 13,254.0 | 103 | 2 (degree 8); 67, 101 (degree 2) | 8 | 1.5 min |
+| 19 | 105,933.3 | 558 | 7, 11 (degree 3); 37, 113, 151, 227 (degree 2) | 15 | 5 min |
+
+**This route ends at 19.** The numbers built from a `p`-th root of unity have unique
+factorisation only for `p ≤ 19` (recalled: Uchida 1971; Masley and Montgomery 1976). At 23
+the class number is 3. So the next exponent needs the descent with ideals (Q20), and its
+input "an ideal whose 23rd power is principal is principal" would by this method take 28,283
+primes below 9,324,406 (computed), against 558 here.
+
+**What it changes for the question.** Nothing about Fermat: these are 19th-century proofs
+with 20th-century bookkeeping. What the round adds is a measurement. After 11 the cost of
+Kummer's route, even with every theorem borrowed, is set by the size of Minkowski's bound:
+5 generators at 13, 103 at 17, 558 at 19, and about 28,000 at 23 if nothing better is found.
+And the split noted in entry 30 is now sharper: the first open exponent is 23 with borrowed
+theorems, 13 with numbers built from whole numbers (Q23), 11 with Fermat's tools.
+
+**Not done.** Nothing was attempted on 13 from scratch; that is Q23. The unit lemma for 23
+(`Fermat/TwentyThree/Units.lean`) is checked and waits for Q20.
+
+**Snags.**
+
+- The compiled files for 19 take 1.4 GB (17: 190 MB), because each of the four identities per
+  prime is proved by the `ring` tactic and its proof term is stored. Entry 31 had just
+  removed 1.2 GB of this kind. The sources are small (1.2 MB). Q25.
+- Polynomials written out with `X ^ n` cost seconds each to elaborate (the types of the
+  numerals, quadratic in the number of terms); as coefficient lists (`ofCoeffs`) they do not.
+- `decide` could not find a decision procedure for a long statement with nested bounded
+  quantifiers until the inner part was given a name and its own instance (`SmallGood`).
+  It has none for `Nat.Prime` at all here, so the checks ask for a divisor instead.
+- The table of divisors for 19 has 5,576 entries. Checked as "for all `j` below 5,577" the
+  kernel ran out of memory; as a recursion along the list (`checkFrom`) it takes 20 seconds.
+- A `calc` step restating the Minkowski inequality timed out inside the main proof; as a
+  separate lemma applied by name it is instant.
+- Two processes running Lean at once were killed for lack of memory during tests; the build
+  itself, four at a time, was not.
+
+New queue items: Q23, Q24, Q25. Q20 is restated with the count for 23.

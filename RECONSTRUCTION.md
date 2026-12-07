@@ -137,7 +137,9 @@ factors, using the p-th roots of unity (numbers with `p − 1` whole-number comp
   failing unit exhibited and certified at 37, 59, 67 (`experiments/path_h_certify.py`). That
   list equals the classical list of irregular primes below 160, obtained by a completely
   different criterion (`reconstruction_forms.gp`, part c) **[computed]**. At 11 the lemma is
-  **[Lean]** (`Fermat.Eleven.Units.kummer_lemma`, `Fermat.Zeta11.Z11.kummer`).
+  **[Lean]** (`Fermat.Eleven.Units.kummer_lemma`, `Fermat.Zeta11.Z11.kummer`); at 13, 17, 19
+  and 23 it is **[Lean]** through Mathlib's number fields (`Fermat/Thirteen/Units.lean` and
+  its siblings, instances of `Fermat.Kummer.UnitLemma.kummer_lemma`).
 
 For 11 the whole version has been carried through, twice: **[Lean]**
 `fermatLastTheoremEleven` and `fermatLastTheoremEleven'`. Doing so shows what it costs beyond
@@ -153,6 +155,15 @@ needed in principle. But the second proof is about 3,700 lines; its division ste
 no margin at all at 11 and by the same argument fails at 13; and it rests on two polynomial
 identities with coefficients such as 3,605 and 64,000 that were found by linear programming.
 None of that is a computation a 17th-century worker could have carried out or guessed.
+
+For 13, 17 and 19 the whole version has been carried through with both lemmas borrowed:
+**[Lean]** `Fermat.Thirteen.fermatLastTheorem`, `Fermat.Seventeen.fermatLastTheorem`,
+`Fermat.Nineteen.fermatLastTheorem`, on Mathlib's number fields. Unique factorisation there
+is not one argument but a list: Minkowski's bound (306, 13,254 and 105,933) and an explicit
+generator for a prime factor of each of 5, 103 and 558 primes, found by machine. And 19 is
+the last exponent where this version applies at all: from 23 on the numbers do not factor
+uniquely **[recalled]**, and Kummer's own way around that (ideal numbers, regular primes) is a
+further theory, not a longer computation.
 
 Here the failure gives no warning at all: the argument reads the same at 37 as at 31. This is
 the trap Lamé fell into in 1847 **[history]**. But it needs a kind of number that appears

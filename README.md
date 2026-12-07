@@ -23,8 +23,18 @@ from Mathlib's theory of number fields (Minkowski's bound, Dirichlet's unit theo
 second builds the ten-component numbers from nothing as ten integers with an explicit
 product, and proves both facts with whole numbers only: division with remainder, and an
 explicit list of all units. The audit finds no real numbers and no number fields under the
-second proof. With it every exponent from 3 to 12 is done. The first open exponent is 13;
-with Fermat's tools alone it is still 11.
+second proof. With it every exponent from 3 to 12 is done.
+
+**Exponents 13, 17 and 19 are proved and machine-checked as well, with borrowed theorems
+only.** They go the same way as the first proof of 11, on Mathlib's number fields: unique
+factorisation from Minkowski's bound and an explicit generator for one prime factor of each
+small prime (5 primes at 13, 103 at 17, 558 at 19), the lemma on units from Dirichlet's unit
+theorem and one matrix per exponent. Real numbers and number fields are under these proofs.
+With them every exponent from 3 to 22 is done. This route ends at 19, because from 23 on the
+numbers built from a root of unity no longer factor uniquely.
+
+**The first open exponent is 23.** With numbers built from whole numbers it is 13; with
+Fermat's tools alone it is still 11.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
 The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md).
@@ -48,7 +58,14 @@ historical discussion should be read with ordinary care.
 | Numbers with ten whole-number components (11th roots of unity), built from scratch: **division with remainder**, hence unique factorisation | `Fermat/Zeta11/Euclid.lean` `Z11.div_rem` |
 | **All units** of the ten-component numbers: `±ζ^k·η₂^a·η₃^b·η₄^c·η₅^d` with four explicit units `η` | `Fermat/Zeta11/Units.lean` `Z11.unit_form` (real units: `Fermat/Zeta11/RealUnits.lean` `R5.real_unit_eq`) |
 | The unit lemma at 11 on those numbers: a unit congruent to a whole number modulo 11 is an 11th power | `Fermat/Zeta11/Units.lean` `Z11.kummer` |
-| Exact remaining gap: Case II for primes 13 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Gap.lean` `fermatLastTheorem_of_gap_13_1000000` (without exponent 11, from 11 on: `Fermat/CaseIMillion/Below1000000.lean` `fermatLastTheorem_of_gap_1000000`) |
+| **Exponents 13, 17, 19**, complete, by Kummer's route through Mathlib's number fields (not Fermat's tools; real numbers and number fields underneath) | `Fermat/Thirteen/Main.lean`, `Fermat/Seventeen/Main.lean`, `Fermat/Nineteen/Main.lean`: `fermatLastTheorem` in each |
+| Every exponent 3 ≤ n ≤ 22 | `Fermat/Nineteen/Frontier.lean` `fermatLastTheoremFor_le_twentyTwo` |
+| Exact remaining gap: Case II for primes 23 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Nineteen/Frontier.lean` `fermatLastTheorem_of_gap_23_1000000` (resting only on proofs built from whole numbers, from 13 on: `Fermat/Gap.lean` `fermatLastTheorem_of_gap_13_1000000`; without exponent 11, from 11 on: `Fermat/CaseIMillion/Below1000000.lean` `fermatLastTheorem_of_gap_1000000`) |
+| Unique factorisation for the numbers built from a 13th, 17th, 19th root of unity (Mathlib's rings of integers) | `Fermat/Thirteen/PID.lean`, `Fermat/Seventeen/PID.lean`, `Fermat/Nineteen/PID.lean`: `pid` in each |
+| A principal prime above `q` from four polynomial identities; irreducibility modulo `q` from the order of `q` modulo `p` | `Fermat/Kummer/PrincipalPrime.lean` `exists_isPrincipal_mem_primesOver`, `irreducible_map_of_orderOf` |
+| Every ideal is principal, given Minkowski's bound, generators for the listed primes, and two finite checks on the others | `Fermat/Kummer/ClassNumber.lean` `pid_of_certificates`, `other_primes` |
+| The lemma on units for any prime `p`, given the inverse of one matrix of side `(p − 1)/2` modulo `p`; instances for 13, 17, 19, 23 | `Fermat/Kummer/UnitLemma.lean` `kummer_lemma`; `Fermat/Thirteen/Units.lean` … `Fermat/TwentyThree/Units.lean` |
+| Cumulants of every order are additive (rule of Leibniz for moments), without generating functions; whole numbers only | `Fermat/Kummer/CumulantsAll.lean` `cum_conv` |
 | The full-splitting descent for any odd prime `p`, in any number system with unique factorisation and the unit lemma | `Fermat/Kummer/Descent.lean` `Setting.no_solution` |
 | Case II for a prime `p`, given unique factorisation and the unit lemma for the numbers built from a `p`-th root of unity | `Fermat/Kummer/CaseII.lean` `caseII_of_cyclotomic` |
 | First versions of the two facts, for Mathlib's ring of integers: unique factorisation from Minkowski's bound; the unit lemma from Dirichlet's unit theorem | `Fermat/Eleven/PID.lean` `pid`, `Fermat/Eleven/Units.lean` `kummer_lemma` |
@@ -147,7 +164,8 @@ the general descent, which the proofs for 3 to 10 do not need.
 | G | Look for any hidden low-dimensional piece at 11 | None. The symmetric quotient for 11 has zeta polynomial `3125T¹⁰ + 75T⁵ + 1` over F₅, irreducible: one 5-dimensional block. Among all primes only 7 has a 1-dimensional block; 13 has a 2-dimensional one (`experiments/path_g_quotient_zeta.gp`). |
 | I | Exponent 13's two-dimensional block (quotient of `w¹³ = a(1−a)³` by the order-3 symmetry; model `y² = x⁶ − 8x⁴ − 8x³ + 8x² + 12x − 8`, matched against direct point counts) | Dead for descent, two independent reasons. No rational half-step: Frobenius acts irreducibly on the 2-torsion, so no difference-of-squares factorisation exists. And the block is not finite: it has a rational point of infinite order (no torsion, `L(1) = 0`, `L'(1) ≈ 1.13`), and the curve has at least three rational points while Fermat's equation contributes one (`experiments/path_i_block13*.gp`). |
 | H | Use the remaining symmetry (p-th roots of unity): numbers with p−1 integer components | Carried out for p = 5 (four components, `Fermat/Zeta5/`), where it settles `x⁵ + y⁵ = 2z⁵`, which pairs of integers could not. For larger p it needs unique factorisation (true for p ≤ 19, class number 3 at p = 23) and a lemma on units, tested by linear algebra mod p: holds at 11…31, **fails at 37, 59, 67, 101, 103, 131, 149, 157** (`experiments/path_h_unit_lemma.py`). At 37, 59, 67 the failing unit is exhibited, multiplied out mod p, and shown not to be a p-th power of anything by witness primes (`experiments/path_h_certify.py`). Not uniform. Carried out in full for 11 (route Q). |
-| Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean, twice.** First with unique factorisation from Minkowski's bound and the unit lemma from Dirichlet's unit theorem, both taken from Mathlib (`Fermat/Eleven/`, `experiments/path_q_eleven.gp`, `path_q_cumulants.py`). Then with ten-component numbers built from scratch, like `Fermat/Zeta5/` for four: division with remainder and the full list of units, whole numbers only (`Fermat/Zeta11/`, `notes/UNITS11.md`, `experiments/path_p_*`, `path_r_moments.py`). Not Fermat's tools either way: the number system is the 19th century's, and the two key identities were found by linear programming. The same descent would give 13, 17, 19 once the two facts are proved there; division with remainder by this method does not reach 13 (the bound that is exactly enough at 11 is too large there). |
+| Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean, twice.** First with unique factorisation from Minkowski's bound and the unit lemma from Dirichlet's unit theorem, both taken from Mathlib (`Fermat/Eleven/`, `experiments/path_q_eleven.gp`, `path_q_cumulants.py`). Then with ten-component numbers built from scratch, like `Fermat/Zeta5/` for four: division with remainder and the full list of units, whole numbers only (`Fermat/Zeta11/`, `notes/UNITS11.md`, `experiments/path_p_*`, `path_r_moments.py`). Not Fermat's tools either way: the number system is the 19th century's, and the two key identities were found by linear programming. Division with remainder by this method does not reach 13 (the bound that is exactly enough at 11 is too large there). |
+| S | Route Q for 13, 17, 19 with both facts taken from Mathlib's theory and made into certificates: generators of prime ideals found by PARI/GP, one matrix of cumulants per exponent | **Exponents 13, 17, 19 proved in Lean** (`Fermat/Thirteen/`, `Fermat/Seventeen/`, `Fermat/Nineteen/`, `experiments/path_s_principal.gp`). The cost is set by Minkowski's bound: 306, 13,254 and 105,933, hence 5, 103 and 558 primes needing a generator. The route stops here: at 23 unique factorisation fails (class number 3; classical), and the same method applied to ideals would need about 28,000 primes below 9.3 million. The matrix of cumulants is singular exactly at the irregular primes 37, 59, 67, 101, … (computed). |
 
 A plain-language account of the exponent 7 proof is in [`EXPONENT7.md`](EXPONENT7.md).
 
@@ -167,7 +185,11 @@ Without Docker, on Linux: `bash tools/setup_native.sh` installs
 runs the full build.
 
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean` are generated by
-`tools/gen_zeta11_basic.py`. The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
+`tools/gen_zeta11_basic.py`. Everything under `Fermat/Thirteen/`, `Fermat/Seventeen/` and
+`Fermat/Nineteen/` except `Nineteen/Frontier.lean`, and `Fermat/TwentyThree/Units.lean`, is
+generated by `tools/gen_unit_cert.py <p> <Name>` and `tools/gen_pid.py <p> <Name>` (the second
+needs PARI/GP). The 28 files of principal primes for 19 take about five minutes to check and
+1.4 GB compiled. The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
 `Fermat/GermainPlan/` (`Lists.lean`, `Complete.lean`) and everything under `Fermat/CaseIMillion/`
 are generated (`tools/gen_case1_v2.py 0 100000 --dir Fermat/CaseI --prefix Fermat.CaseI`, `tools/gen_case1_v2.py 100000 1000000`, `tools/gen_families.py`, `tools/gen_germain_plan.py`,
 `tools/gen_restrictive_complete.py`); the generators only search,
