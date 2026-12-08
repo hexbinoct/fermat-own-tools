@@ -55,3 +55,5 @@ import Fermat.Nineteen.RealMain
 import Fermat.Kummer.Conjugations
 import Fermat.Seven.NoRelation
 import Fermat.Seven.Triple.Main
+import Fermat.Kummer.AmGm
+import Fermat.Thirteen.Six.Euclid

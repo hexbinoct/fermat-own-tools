@@ -1503,3 +1503,74 @@ What this changes: Q23 no longer has an open mathematical question in it that I 
 has about as much Lean in front of it as exponent 11 took, with division the heaviest part.
 If it goes through, the first open exponent with numbers built from whole numbers moves
 from 13 to 17.
+
+### 37. 2026-12-08: the six-component numbers at 13 divide with remainder (Q23, first half)
+
+**Result.** `Fermat.Thirteen.Six.div_rem`, and with it `EuclideanDomain R6` and
+`IsPrincipalIdealRing R6` (`Fermat/Thirteen/Six/Euclid.lean`): the numbers with six
+whole-number components built on `ζ^k + ζ^(−k)`, `ζ` a 13th root of unity, have division
+with remainder for the norm, hence unique factorisation. Standard axioms; full `lake build`
+passes. No real numbers, no number fields, no polynomials in these files. The statement is,
+I believe, classical (recalled, not checked against a source); the proof is by a certificate
+found by computation and checked by the kernel.
+
+This is the input of Q23 that was not available by the method of 7 and 11: "subtract the
+nearest lattice point in the trace form" fails at 13 (entry 33: a point at distance
+455/72 > 6).
+
+**1. The number system** (`Core.lean`, `Basic.lean`, 756 lines; a worker from a brief; built
+here). Sextuples with the product `t_i·t_j = t_(i+j) + t_(i−j)`, basis ordered
+`t₁, t₂, t₄, t₅, t₃, t₆` so that the conjugation `ζ ↦ ζ²` is the cyclic shift. The table is
+checked inside Lean against the rule (`tk_mul`, 169 products).
+
+- The norm is defined without writing out a sextic form: the product of the six conjugates
+  is fixed by the shift, so its six components are equal (`prodConj_eq_Nm`).
+- No zero divisors by parity, as at 7: 2 stays prime (63 residues checked), and descent.
+- The inequality of the means `6⁶·Nm² ≤ T⁶` from sums of squares (`Fermat/Kummer/AmGm.lean`:
+  the cases 2 and 3 give 6; then "a whole number that is a sum of squares in the ring is
+  nonnegative", entry 34).
+- A trap, recorded in the file: Lean must never be asked to see by unfolding that two
+  differently written products of six such numbers are equal; it does not finish.
+
+**2. The certificate** (`experiments/path_w_cells.c`, `tools/gen_six_division.py`,
+`CellCheck.lean`, `CellUnits.lean`, `Cells1.lean … Cells16.lean`, `CellsAll.lean`).
+
+- A point `t` of the cube of remainders is settled by a unit `u` and a whole point `q` with
+  `T(u·t − q) < 6`: the norm of `u·t − q` is then below 1, and `u` has norm ±1.
+- Cells of side 1/8. A cell with centre `c` is accepted by one inequality:
+  `T(W) + 2·Σ_k |B(W, u·e_k)| + K_u < 6·16²`, `W = 16·(u·c − q)`, `B` the bilinear form of `T`,
+  `K_u` the largest value of `T` on `±u·e_0 ± … ± u·e_5`. A cell that fails is cut into its 64
+  halves, and each half is accepted in the same way (side 1/16).
+- 64 units are used (words of length at most 3 in the five classical units).
+- Symmetry: the conjugation and `t ↦ −t` carry every cell to one with largest index first
+  and sum of indices at most 24. That leaves 40,935 cells accepted directly, 467 cut in
+  halves, 70,823 inequalities in all (without the symmetry: 259,482 + 2,662 cut,
+  429,850 inequalities).
+- With the 64 corner values instead of the one inequality fewer cells need cutting (300
+  instead of 2,662) but each costs 64 evaluations.
+
+**3. Soundness** (`Euclid.lean`, 734 lines; second worker; compiled on the first check).
+Convexity of `T` along a segment (`T_convex`) carried through six coordinates
+(`T_lin_box`); the expansion `T(mW + Σρ_k u·e_k)` with `|ρ_k| ≤ m`; reading the nested table
+(`chk_spec`, one lemma for the four levels); the normal position (`small_of_normal`), the
+rotation and the flip; then division as at 7.
+
+**Cost.** The kernel evaluates integer arithmetic at about 30 µs per operation here, 9 ms per
+cell. All certificate files: about 3 minutes on four cores.
+
+**Snags.**
+
+- Memory. A first build of the certificate files died: each process held 4 to 8 GB, because
+  the files imported all of Mathlib through `Basic.lean`, and because one block of several
+  thousand cells was one kernel computation. Now the type and its product live in
+  `Core.lean`, which imports nothing, the checker imports only that, each block is cut into
+  pieces of a few hundred cells with one theorem each (joined by `simp only` with those
+  theorems, no second evaluation), and `Elab.async` is off in those files. 1.3 GB per file.
+- A bug in the first dump packed the unit number into 7 bits before renumbering; the Lean
+  check rejected 14 of the first 4,096 cells, which is how it was found.
+- `/usr/bin/time` is not installed here; peak memory was read from `ps` in a loop.
+
+**Not done yet for 13:** all units (the exact certificate is computed:
+`experiments/path_w_units_cert.py`, bound 35, 234 small units), the unit lemma (planned by a
+truncated logarithm, `experiments/path_w_log.py`: the matrix is invertible modulo 13), and
+the assembly.
