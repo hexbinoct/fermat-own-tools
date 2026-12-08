@@ -58,7 +58,9 @@ Evidence:
   number **[classical]**; no prime below 100,000 divides it **[computed]**.
 - Step 5: **[Lean]** for 5 (`Fermat/Five/Descent.lean`); Mathlib has exponent 3 by a
   closely related route (the same form, handled as numbers `a + bω`). For 7 and beyond: no way to close was found (section 4). That is an
-  absence of a method, not a proof that none exists.
+  absence of a method, not a proof that none exists. What was found instead (entry 33) is
+  that the descent does close when the cofactor is split into `(p − 1)/2` real factors rather
+  than two; from 7 on that needs numbers with three or more components.
 
 So the first four steps survive for every exponent tested. The fifth works twice and then stops.
 
@@ -116,6 +118,14 @@ would have assumed the lemma, and he would have been right to.
   solving a cubic, and no equation of the original shape reappears. Exponent 7 was proved here
   by a different idea (the symmetry among `x, y, z`), which does not extend (`README.md`,
   routes F, G, I).
+  The reason is now visible (`JOURNAL.md`, entry 33; `Fermat/Seven/Conjugates.lean`). The
+  quantities that worked at 5 were `(x + y)²` and `xy`, and in them the cofactor of `x + y`
+  is a form of degree `(p − 1)/2`: quadratic at 5, **cubic at 7**
+  (`A³ − 7A²B + 14AB² − 7B³`). A form of degree 2 splits into two factors and pairs of
+  integers carry them. A form of degree 3 splits into three, and they need numbers with three
+  components. The pair form `a² + 7b²` exists at 7 as well, but it comes from a different
+  symmetry and holds a third of the splitting; the coordinates of a seventh power of a pair
+  still factor into cubic forms, which is the other two thirds showing through.
 - **Exponent 11 and beyond.** Degree 5 and up. Same obstruction, and none of the other routes
   tried in this project gets through either.
 
@@ -174,7 +184,13 @@ nowhere in Fermat's writing, and first appears in this role in the 19th century.
 | | Lemmas hold for every exponent? | Descent closes? | Within Fermat's toolkit? |
 |---|---|---|---|
 | Two-factor version (pairs) | Yes, as far as tested | Only for 3 and 5 | Yes |
-| Full-splitting version (`p − 1` components) | No: breaks at 37 | Yes, where the lemmas hold | No |
+| Real-half version (`(p − 1)/2` components; entry 33) | No: breaks at 37 | Yes, where the lemmas hold; checked for 23, 29, 31 | Only at 5, where it is the two-factor version |
+| Full-splitting version (`p − 1` components) | No: breaks at 37, and unique factorisation already at 23 | Yes, where the lemmas hold | No |
+
+The real-half version is what the two-factor version becomes when the cofactor is split as
+far as it splits over real quantities. It shows that the proof of 5 was the first case of a
+general descent and not a coincidence, and that the step from 5 to 7 is the step from pairs
+to triples, which is the step out of Fermat's toolkit.
 
 No version found has all three. That is the precise sense in which the method "almost" works,
 and why a general proof by it would have to contain something not found here.
@@ -237,6 +253,8 @@ unusual assumption and that B needs one. It does not show what was in his mind.
 | Search for failures of the lemma | `experiments/reconstruction_naive_lemma.py` |
 | Full-splitting version: tests of the lemmas | `experiments/path_h_unit_lemma.py`, `path_h_certify.py` |
 | Full-splitting version: the descent, and exponent 11 complete | `Fermat/Kummer/`, `Fermat/Eleven/` (first proof), `Fermat/Zeta11/` (whole numbers only) |
+| The cofactor as a form of degree `(p − 1)/2`; what the pair form at 7 hides | `Fermat/Seven/Conjugates.lean` |
+| Real-half version: the descent, and exponents 23, 29, 31 | `Fermat/Kummer/RealDescent.lean`, `RealCyclotomic.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/` |
 
 Historical sources consulted:
 

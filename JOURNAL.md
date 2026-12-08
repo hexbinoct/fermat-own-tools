@@ -39,46 +39,48 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   Dirichlet's unit theorem and a matrix of cumulants. Both are generated per exponent and
   rest on general theorems proved once (`Fermat/Kummer/PrincipalPrime.lean`,
   `ClassNumber.lean`, `UnitLemma.lean`, `CumulantsAll.lean`).
-- This route ends at 19: from 23 on unique factorisation fails (classical, recalled).
-- Exact remaining gap, as a Lean theorem: Case II for primes from 23 to 1,000,000, and
-  everything from 1,000,000 up (`fermatLastTheorem_of_gap_23_1000000`). Resting only on
+- That route ends at 19: from 23 on unique factorisation fails for the full system
+  (classical, recalled).
+- Proved and machine-checked through Mathlib's number fields (entry 33): exponents 23, 29
+  and 31, hence every exponent from 3 to 36. The descent runs on the real half of the numbers
+  (those built from `ζ + 1/ζ`), which has unique factorisation for these three exponents
+  although the full system does not at 23 and beyond (`Fermat/Kummer/RealDescent.lean`,
+  `RealCyclotomic.lean`, `RealClassNumber.lean`, `RealPrincipalPrime.lean`). 12 primes need a
+  generator at 23, 208 at 29, 543 at 31. Classical in substance.
+- This route ends at 31: 37 is irregular and the lemma on units fails there.
+- Exact remaining gap, as a Lean theorem: Case II for primes from 37 to 1,000,000, and
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`). Resting only on
   proofs built from whole numbers, the gap starts at 13
   (`fermatLastTheorem_of_gap_13_1000000`).
-- First open exponent: **23**. With numbers built from whole numbers it is **13**. With
+- First open exponent: **37**. With numbers built from whole numbers it is **13**. With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
 
 ## Queue of open directions
 
-Status: `open`, `active`, `parked` (with reason), `done`.
+The open directions, and under each the concrete things still to be tried, are kept in
+[`QUEUE.md`](QUEUE.md) since entry 33. New ideas go there first; what has been tried is
+removed from there and recorded here, in the entry of its round.
 
-| # | Direction | Status |
+### Closed directions
+
+| # | Direction | Closed in |
 |---|---|---|
-| Q1 | Push the Lean-verified Case I range past 100, using a certificate that checks only the `2k` relevant residues instead of all of them | done (entry 12): now 100,000 |
-| Q2 | Sophie Germain's larger plan: every auxiliary prime with the first property divides `xyz`, in both cases. For each exponent, find all such primes and turn them into a Lean-checked lower bound on any counterexample | done (entry 13) |
-| Q3 | Exponent 11 through numbers with ten whole-number components, derived from scratch and formalised step by step: (a) number system and norm; (b) division with remainder; (c) all units; (d) the lemma that a unit congruent to a whole number modulo 11 is an 11th power; (e) the descent for Case II | done (entries 28, 30): every stage in `Fermat/Zeta11/`, with the general descent of `Fermat/Kummer/` |
-| Q4 | The two-factor descent at exponent 7: either find a way to close it or prove a precise statement of why it cannot | open |
-| Q5 | Does an auxiliary prime exist for every exponent? Families of exponents: done (entry 19). Statistics to 10⁹: done (entry 22). A proof for all exponents: open, and it is a question about the least prime in a progression, beyond anything elementary known | open |
-| Q6 | Other equations within reach of the same tools, to map the true range of the method. Done: `x⁴ − y⁴ = z²`, `x⁴ + 4y⁴ = z²` (entry 16), `x³ + y³ = 2z³` (entry 18); `x⁴ + y⁴ = z²` is Mathlib's. `x⁵ + y⁵ = 4z⁵`, `= 16z⁵` (entry 23), `x⁵ + y⁵ = 2z⁵` (entries 23 and 26) | done for these; open for further equations |
-| Q7 | Confirm from primary texts: the content of Fermat's 1659 summary to Carcavi (done, entry 14), and Weil's wording (open) | open |
-| Q8 | Plain-language write-up of the exponent 7 proof | done (entry 15): `EXPONENT7.md` |
-| Q9 | Check whether an integers-only Lean proof of exponent 7 already exists elsewhere | open |
-| Q10 | Prove from scratch that each exponent has only finitely many restrictive primes (so Germain's larger plan cannot finish), or find what an elementary proof would need | done (entry 17) |
-| Q11 | Case I beyond 100,000. Computed to 10⁹ (entry 22). Lean to 1,000,000: done (entry 25). The range below 100,000 regenerated in the new certificate format: done (entry 31). Open: how far the new format goes (10⁷ looks cheap) | open |
-| Q12 | A sharper bound on restrictive primes proved from scratch, so that the lists for 17, 19, 23 can be made complete | done (entry 21) |
-| Q13 | Audit "whole numbers only" at the level of what the kernel checked: which headline theorems formally depend on real numbers or other foreign objects, and remove what is only an artefact | done (entry 20) |
-| Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | done (entry 26) |
-| Q17 | Port the `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` to the plain pairs of `Fermat/Five/PlainForm.lean`, so that the whole statement is free of ring structures | done (entry 27) |
-| Q18 | Remove the last reported dependency (ideals of ℤ, through two Mathlib lemmas) from the proofs for 3, 5 and 7, by the replacements found in entry 27 | open |
-| Q14 | Exponent 5 with plain pairs of integers: remove the quadratic-ring structures that `Fermat/Five/` uses as bookkeeping | done (entry 24) |
-| Q15 | Classify right triangles (`m² − n²`, `2mn`, `m² + n²`) inside the integers, so that the exponent 4 proof no longer passes through Mathlib's parametrisation of the circle over the rationals | done (entry 24) |
-| Q19 | Exponents 13, 17, 19 by the borrowed route: Minkowski's bound with generated certificates of principal primes, unit lemma by cumulants and Dirichlet's theorem | done (entry 32) |
-| Q20 | Exponent 23, now the first open one. Unique factorisation fails there (class number 3) but the theorem is classical (23 is regular). Needed: (a) the descent of entry 28 with ideals in place of numbers, so that the hypothesis becomes "an ideal whose 23rd power is principal is principal"; (b) that hypothesis for 23. The unit lemma for 23 is already checked (`Fermat/TwentyThree/Units.lean`, entry 32). For (b) by the method of entry 32: Minkowski's bound is 9,324,406, with 28,283 primes to treat (28,262 of them congruent to 1 modulo 23), each needing a generator for the cube of a prime factor; at the present cost per prime that is hours of checking and tens of gigabytes of compiled files, so it needs the cheaper check of Q25 first | open |
-| Q21 | Bring the second proof of exponent 11 to the reporting standard of exponents 3 to 10. The audit reports polynomials, roots-of-unity lemmas, ideals and remainders modulo 11 under it; all of that comes from the general descent (`Fermat/Kummer/Descent.lean`) and from `ZMod 11` in the unit lemma. Either run the descent directly on `Z11` with greatest common divisors from `div_rem`, or restate the general one without finite sets of roots and without ideals | open |
-| Q23 | Exponent 13 on numbers built from whole numbers, as entry 30 did for 11. The division argument does not carry over as it stands: the trace-form bound `(p² − 1)/12` equals `p − 1` exactly at 11 and exceeds it from 13 on; it would need a weighted form or another idea (recalled, not checked against a source: McKenna showed in the 1980s that division with remainder for the norm does work at 13). Alternative: skip division and prove unique factorisation as in entry 32, with a bound proved from scratch in place of Minkowski's; the pigeonhole bound is about 4.8 million times the norm, against 306. The unit reduction and the unit lemma look as if they generalise | open |
-| Q24 | The unit lemma for every regular prime at once. Entry 32 checks one matrix per exponent. Classically its determinant is a product of Bernoulli numbers times a Vandermonde-like factor; the generator finds it singular exactly at 37, 59, 67, 101, 103, 131, 149, 157 among the odd primes below 200, as it should be. Prove the determinant formula, so that the lemma follows from "`p` divides no `B₂, …, B_{p−3}`" | open |
-| Q25 | Cheaper certificates for principal primes. Entry 32 checks four polynomial identities per prime with the `ring` tactic: about 1.2 seconds and 2.5 MB of compiled proof per prime at 19. Replace by arithmetic on coefficient lists evaluated by the kernel, as entry 25 did for Case I | open |
-| Q22 | What the two identities of entry 30 are. The inequality of the means with multiplier 24 and the unit identity with 64000 were both found by linear programming. Is there a structural derivation, and does the unit identity have a counterpart at 13? | open |
+| Q1 | Case I in Lean past 100 with a certificate that checks only the relevant residues | entry 12 (100,000) |
+| Q2 | Sophie Germain's larger plan, as Lean-checked divisibility of `xyz` | entry 13 |
+| Q3 | Exponent 11 through numbers with ten whole-number components | entries 28, 30 |
+| Q8 | Plain-language write-up of the exponent 7 proof | entry 15 (`EXPONENT7.md`) |
+| Q10 | Each exponent has only finitely many restrictive primes | entry 17 |
+| Q12 | A sharper bound on restrictive primes; complete lists to 23 | entry 21 |
+| Q13 | Audit of "whole numbers only" at the level of what the kernel checked | entry 20 |
+| Q14 | Exponent 5 with plain pairs of integers | entry 24 |
+| Q15 | Right triangles classified inside the integers | entry 24 |
+| Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | entry 26 |
+| Q17 | The `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` on plain pairs | entry 27 |
+| Q19 | Exponents 13, 17, 19 by the borrowed route | entry 32 |
+
+Open at the time of the last entry: Q4, Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q23, Q24,
+Q25 (see `QUEUE.md`).
 
 ## Log
 
@@ -1034,3 +1036,241 @@ theorems, 13 with numbers built from whole numbers (Q23), 11 with Fermat's tools
   itself, four at a time, was not.
 
 New queue items: Q23, Q24, Q25. Q20 is restated with the count for 23.
+
+### 33. 2026-12-08: the two-factor template at 7 is a three-factor one; a descent on the real half; exponents 23, 29, 31 (Q4, Q20; Q23 re-planned)
+
+**Result.** `Fermat.TwentyThree.fermatLastTheorem`, `Fermat.TwentyNine.fermatLastTheorem`,
+`Fermat.ThirtyOne.fermatLastTheorem`, and with them `fermatLastTheoremFor_le_thirtySix` (every
+exponent from 3 to 36) and `fermatLastTheorem_of_gap_37_1000000`
+(`Fermat/ThirtyOne/Frontier.lean`). Full `lake build` passes (18,802 jobs), standard axioms
+only. **None of this is with Fermat's
+tools, and none of it is built from whole numbers**: real numbers and number fields are under
+these proofs exactly as under 13, 17 and 19. Classical in substance (see part 3).
+
+Entry 32 said the borrowed route ends at 19 and that 23 would need a descent with ideals and
+about 28,000 certified primes. Both statements were about the full system with `p − 1`
+components. This round started from Q4, the question why the two-factor descent closes at 5
+and not at 7, and the answer to that question gave a descent that never uses the full system.
+It needs 12 certified primes at 23.
+
+The work was asked for as "Q23 and Q4, and think outside the box". Q4 led here. Q23 itself
+(13 from whole numbers) got a new plan of half the size and no Lean yet; see the end.
+
+**1. What the two-factor template is at 7 (Q4)** (`Fermat/Seven/Conjugates.lean`).
+
+The template of `RECONSTRUCTION.md` writes the cofactor of `x + y` in `x^p + y^p` as a value of
+a form in two variables and applies "a `p`-th power value comes from a `p`-th power pair".
+At 5 the form is `A² − 5AB + 5B²` at `A = (x + y)²`, `B = xy` (`cofactor_five`): quadratic
+expressions in `x, y`, and a form of degree 2. At 7 the template used `Y² + 7Z²` at cubic
+`Y, Z`. The same cofactor is also
+
+    A³ − 7A²B + 14AB² − 7B³,    A = (x + y)², B = xy       (`cofactor_seven`)
+
+a form of degree **3** at the same quadratic expressions. In general the cofactor is a form of
+degree `(p − 1)/2` in `((x + y)², xy)`: the product of `A − c·B` over the `(p − 1)/2` numbers
+`c = 2 − ζ^j − ζ^(−j)`. At 5 that is two factors and they live in the pairs `a + b·φ`; that
+is why the descent of `Fermat/Five/` closes. At 7 it is three factors and they live in
+numbers with three components (built from `ζ + 1/ζ`). The pair form `a² + 7b²` belongs to a
+different, smaller symmetry (`√−7`) and sees a third of the splitting:
+
+- with `u = (x + y)/2`, `v = (x − y)/2` the pair is `Y = 2u(u² + 7v²)`, `Z = 2v(u² − v²)`: the
+  form reappears inside its own first coordinate (`cofactor_seven_pair`);
+- the coordinates of a seventh power of a pair split further over the whole numbers, into
+  cubic forms: `Re (c + d√−7)⁷ = c·(c³ − 7c²d − 49cd² − 49d³)(c³ + 7c²d − 49cd² + 49d³)`
+  (`pair_seventh_re`, `pair_seventh_im`). Those cubic forms are norms from the
+  three-component numbers. The template stopped at step 5 because it was holding the wrong
+  half of the structure.
+
+So the honest completion of the template at 7 is: split the cofactor into three conjugate
+factors `A − c_j·B`; each is a unit times a seventh power; any three numbers `A − c_j B`
+satisfy one linear relation (`three_factor_relation`), which is Fermat's equation again, now
+for three-component numbers. That is a descent, and part 3 carries it out for every prime.
+
+Not proved: that no rearrangement of the pair form closes at 7. What is shown is where the
+missing two thirds are. Q4 stays open for that and for the two items below.
+
+**2. Exponent 7 for conjugate numbers** (same file). The proof of entry 4 only ever used
+`s = x + y + z`, `p = xy + yz + zx`, `q = xyz`. Restated in those (`powerSum7`,
+`key_identity_sym`, `eq_zero_of_powerSum7`): if the seventh powers of the three roots of
+`t³ − st² + pt − q` (whole `s, p, q`) add up to zero then `s = 0` and `p = 0` or `q = 0`.
+Hence `sum_eq_zero_of_roots` (three numbers of any kind with whole symmetric functions) and
+`conj_pair`: `(a + b√d)⁷ + (a − b√d)⁷ + c⁷ = 0` only if `c = −2a` and `a = 0`, or one of the
+pair is zero, or `3a² + db² = 0` (the three numbers are `c, cω, cω²`). Classical in greater
+generality (recalled, not checked against the papers: Gross and Rohrlich 1978 for points of
+low degree on the Fermat curves of degree up to 11; Tzermias 1998 for degree 7). What is new
+here is only that the whole-number proof of this project covers it unchanged. It is the
+kind of statement the descent of part 3 lands on at 7 if one follows norms down to the whole
+numbers; that connection is not worked out (kept in `QUEUE.md`, Q4).
+
+**3. The descent on the real half** (`Fermat/Kummer/RealDescent.lean`, 430 lines, written
+this round; standard axioms; no number fields in the file).
+
+Setting (`RealSetting`): a domain `R` with unique factorisation, a prime `μ` with `μ^n ~ p`
+(`p = 2n + 1`, `n ≥ 2`), numbers `c_1, …, c_n` with `c_j ~ μ` and `c_i − c_j ~ μ`, the
+factorisation `x^p + y^p = (x + y)·Π((x + y)² − c_j·xy)`, residues modulo `μ` are whole
+numbers, the lemma on units, and a size `N` that is multiplicative with
+`N(x + y)^p ≤ N(2)^(p−1)·N(x^p + y^p)`. Then (`no_solution`) there are no coprime `x, y`,
+unit `ε`, `m ≥ 1` and `z` prime to `μ` with `x^p + y^p = ε·(μ^m·z)^p`.
+
+Step: `s = x + y`, `N_j = s² − c_j·xy`. Each `N_j` is divisible by `μ` exactly once and they
+are pairwise coprime after that, so `s = μ^(mp−n)·e₀·σ^p` and `N_j = μ·e_j·ρ_j^p`. The relation
+`c₂N₁ − c₁N₂ = (c₂ − c₁)s²` becomes `ρ₁^p + η·ρ₂^p = ε'·(μ^(2m−1)·σ²)^p`; modulo `p` the unit
+`η` is a whole number, so it is a `p`-th power, and `(ρ₁, κρ₂, σ²)` is a new solution.
+The exponent of `μ` goes **up** (`m ↦ 2m − 1`), unlike in entry 28; what goes down is the
+size of `z`: `N(σ)² < N(z)`, from the one inequality above. The inequality holds because
+all the conjugates are real: for real `a, b` and odd `p`, `|a + b|^p ≤ 2^(p−1)·|a^p + b^p|`.
+For the full system it is false, and that is why entry 28 had to count powers of `λ`
+instead.
+
+Classical: this is Kummer's second case run in the real subfield, as in the textbooks
+(recalled, not checked against the text: Washington, *Introduction to Cyclotomic Fields*,
+chapter 9, where the hypothesis is that `p` does not divide the class number of the real
+subfield, plus a condition on units; here the stronger hypothesis "unique factorisation" is
+used and no ideal appears). It was derived here from the Q4 analysis, not looked up; the
+shape of the measure (`N(z)` instead of the exponent) is what the derivation gave.
+
+`caseII` of the same file: Case II for `p` follows (put the variable divisible by `p` on the
+right; `p ~ μ^n`).
+
+**4. The real numbers of Mathlib satisfy the list** (`Fermat/Kummer/RealCyclotomic.lean`,
+548 lines; written by a separate worker from a brief, checked here: builds, standard axioms).
+`R = 𝓞 K⁺`, the integers of `NumberField.maximalRealSubfield K`; `μ = (1 − ζ)(1 − 1/ζ)`,
+`c_j = 2 − ζ^j − ζ^(−j)`, `N` = absolute norm. Points where the worker's proof differs from the
+brief, all for the better: `μ` is prime by an elementary argument (a real number divisible
+by `1 − ζ` is divisible by its square), not by counting a quotient; divisibility between real
+numbers is the same in `𝓞 K` and `𝓞 K⁺` without a nonzero hypothesis; a unit of `𝓞 K` that
+is a `p`-th power up to conjugation gives a real `p`-th root explicitly (`ζ^(i(n+1))·v`).
+Result: `caseII_of_real`: for `p ≥ 5`, Case II holds if `𝓞 K⁺` is a principal ideal ring and
+the lemma on units holds for `𝓞 K`. Nothing is asked of the ideals of `𝓞 K`.
+
+**5. Unique factorisation of the real numbers, from certificates.**
+
+- `Fermat/Kummer/RealClassNumber.lean` (305 lines; second worker, checked here):
+  `pid_real_of_certificates`, the analogue of entry 32's theorem. Minkowski's bound for the
+  real subfield is `n!/n^n·√|d|` with no factor `(4/π)`; `|d| ≤ p^(n−1)` from the tower
+  formula for discriminants and `|d_K| = p^(p−2)` (a square times `|d|²` divides it). The real
+  subfield is Galois because the cyclotomic field is abelian. A prime `q` of order `o`
+  modulo `p` has residue degree `o` in the real numbers if `o` is odd and `o/2` if it is even
+  (`realOrd`), from the tower of residue degrees; `other_primes_real` reduces "every other
+  prime has factors of norm above the bound" to two tables (for `q ≡ 1` and `q ≡ −1`) and a
+  check on the small primes.
+- `Fermat/Kummer/RealPrincipalPrime.lean` (written here). Mathlib has no power basis for
+  `𝓞 K⁺`, so the certificate goes through `𝓞 K = ℤ[ζ]`. A real number is given by its
+  coordinates on `ζ^k + ζ^(p−k)` (`symPoly`; real by construction). The prime `𝔓 = (q, g(ζ))`
+  of `𝓞 K` is known from a factor `g` of the cyclotomic polynomial modulo `q`
+  (`span_pair_mem_primesOver`), and the real numbers in it form a prime of `𝓞 K⁺` above `q`.
+  - Type 1, `q` of even order (`exists_isPrincipal_mem_primesOver_real`): `𝔓` is its own
+    conjugate and the real `A(ζ)` generates `𝔓` itself, by the four identities of entry 32.
+  - Type 2, `q ≡ 1` (`…_real_split`): `𝔓 = (q, ζ − r)` and its conjugate `(q, 1/ζ − r)` are
+    different and **need not be principal; at 23 they are not** (47 is the classical
+    example). But a real number in `𝔓` is in both, hence in the product, and the product is
+    `(A)` as soon as `A` divides `q` and `(ζ − r)(ζ^(p−1) − r)`. Five identities.
+  - Type 3, other odd orders (`Fermat/Kummer/RealPrincipalPrimeConj.lean`,
+    `…_real_conj`): the same with the reversed polynomial of `g` for the conjugate prime.
+    Needed at 31 for the primes 2 (order 5) and 5 (order 3).
+- `experiments/path_t_principal.gp` finds the generators (PARI/GP, shortened by units),
+  `tools/gen_pid_real.py` re-checks every identity exactly and writes the Lean files.
+  `experiments/path_t_real.gp` tabulates the cost.
+
+| Exponent | Minkowski, full system | primes (entry 32 method) | Minkowski, real half | primes needing a generator | largest coordinate |
+|---|---|---|---|---|---|
+| 13 | 306.4 | 5 | 9.40 | 0 | |
+| 17 | 13,254.0 | 103 | 48.68 | 1 (the prime 2, norm 16) | 1 |
+| 19 | 105,933.3 | 558 | 122.07 | 2 (37, 113) | 1 |
+| 23 | 9,324,406 | 28,283 (ideals) | 900.48 | 12 | 2 |
+| 29 | | | 25,130.6 | 208 (among them 2 itself, which stays prime: norm 2¹⁴) | 6 |
+| 31 | | | 82,160.4 | 543 | 12 |
+
+The class number of the real half is 1 for every prime up to 31 (computed by PARI/GP and
+certified by it; for 23, 29, 31 now also a Lean theorem, `Real.pid` in each directory).
+
+**6. The three exponents.** Each is: the unit certificate of entry 32
+(`tools/gen_unit_cert.py`; 23 was already there, 29 and 31 check in about 20 s each),
+`Real.pid`, and `caseII_of_real`; Case I was known. Generated:
+`Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/` (`RealPrimes*.lean`,
+`RealPID.lean`, `RealMain.lean`, `Units.lean`).
+
+| Exponent | primes | checking time (4 cores) | sources | compiled |
+|---|---|---|---|---|
+| 23 | 12 | 20 s | 32 kB | 37 MB |
+| 29 | 208 | 4.5 min | 0.8 MB | 1.2 GB |
+| 31 | 543 | 13 min | 2.4 MB | 3.5 GB |
+
+**7. 13, 17 and 19 a second time** (`Fermat/Thirteen/RealMain.lean` and the two neighbours,
+`fermatLastTheorem'` in each; generated with `--suffix "'"`). By the real route 13 needs no
+generator at all, 17 one (the prime 2), 19 two (37 and 113). All three check in 25 seconds
+together, against 5 minutes and 1.4 GB for 19 alone in entry 32. The proofs of entry 32 are
+kept: they prove more (the full systems have unique factorisation).
+
+**Where this route stops: 37.** 37 is irregular; the matrix of entry 32 is singular there and
+the lemma on units is false (entry 8 exhibits the failing unit). The descent of part 3 uses
+that lemma once, to absorb `η`. The classical ways past it (Kummer's later criteria,
+Vandiver's) are not started; `QUEUE.md`, Q20. The next regular prime, 41, is a different
+kind of obstacle: Minkowski's bound for its real half is about 4.9·10⁷, and 146,377 primes
+would need a generator (computed; at 37 itself 13,806).
+
+**What it changes for the question.** About Fermat, one thing. The reconstruction said the
+two-factor version "closes only for 3 and 5" and the full-splitting version "breaks at 37".
+There is now a version in between: split the cofactor into `(p − 1)/2` real factors instead
+of two or `p − 1`. Its descent closes wherever its two lemmas hold, it needs unique
+factorisation in a system of half the size (true further: at 23, 29, 31 where the full
+system fails), and it breaks at 37 on the units, like the full one. For 5 it *is* the
+classical proof (two real factors, pairs `a + bφ`). So Dirichlet's and Legendre's proof of 5
+is the first case of this descent, not an isolated coincidence, and the reason the template
+"needed a new idea at 7" is that at 7 the real half has three components, which no form in
+two variables can carry. None of it is within Fermat's toolkit from 7 on.
+For the map of the project: first open exponent 37 with borrowed theorems; still 13 with
+numbers built from whole numbers; still 11 with Fermat's tools.
+
+**Q23, re-planned, nothing proved.** The real descent halves the task at 13: six components
+(`ℤ[θ]`, `θ = ζ + 1/ζ`) instead of twelve, and Minkowski's bound 9.4 says no prime needs a
+generator. From whole numbers one still needs unique factorisation, the unit lemma, and the
+inequality of part 3.
+
+- Negative, computed (`experiments/path_t_trace_euclid.gp`): division with remainder by the
+  trace form fails on six components too. The form is `p·Σa² − 2(Σa)²` on the basis
+  `ζ^k + ζ^(−k)`; the argument needs every point within squared distance `n` of the lattice;
+  the point `((2i − 1)/2n)` is at 5/8 for 5 (limit 2), 59/36 for 7 (limit 3), 89/20 = 4.45
+  for 11 (limit 5), and 455/72 = 6.32 for 13 (limit 6). So at 13 this argument fails, by one
+  explicit point. (It does not show that no division with remainder exists.) At 11 the
+  worst of 2,000 random points was 4.53: five components probably divide with remainder by
+  the trace form, which would give a shorter second proof of 11. Not proved.
+- Plan, in `QUEUE.md`: Hermite's inequality (1850, elementary, to be proved for all
+  dimensions) plus the Dedekind–Hasse criterion gives a constant 24.4 at 13 on six
+  components, and the only prime ideal of index below it is `(μ)`; twelve explicit
+  combinations would show that. The earlier idea of doing this on twelve components
+  (constant 5951, about 67 generators) is dropped.
+
+**Not done.** No Lean for 13 from whole numbers. The descent of part 3 is not yet run on a
+number system built from whole numbers (first test: three components at 7, where division
+with remainder is easy; that would be the template of part 1 closed at 7). The audit of
+entry 20 was not run on the new proofs; they use Mathlib's number fields and Minkowski's
+bound by construction.
+
+**Snags.**
+
+- Two workers were used, one after the other, each the only process running Lean. Both
+  briefs gave the mathematics and the target signatures; both files came back complete. One
+  brief had a wrong hypothesis (table lengths that could include a prime above the bound);
+  it was corrected by message while the worker ran.
+- The notation `(…).toInteger` cannot be used in a `local notation`; the function form
+  `IsPrimitiveRoot.toInteger (…)` can.
+- `simp only […, aeval_C, …]` turned `C ↑q` into a cast before `aeval_C` could fire; `rw` in
+  a fixed order does not.
+- In the generated files `X ^ (23 - (0 + 1))` has to be evaluated by the simprocs
+  `Nat.reduceAdd`, `Nat.reduceSub` before `ring` sees it; `ring` does not subtract natural
+  numbers in exponents.
+- `Ideal.inertiaDeg` is in transition in Mathlib (an older form is deprecated); the worker
+  avoided the deprecated bound on residue degrees by the identity "number of primes × `e` ×
+  `f` = degree" for the Galois extension `K / K⁺`.
+- The compiled certificates are large again: 1.2 GB for 29 and 3.5 GB for 31, because each
+  identity is proved by `ring` and its proof term stored (Q25). The polynomials at 31 have
+  degree 30 and each prime takes about 5 seconds.
+- At 29 the prime 2 stays prime in the real numbers (norm 2¹⁴ is below the bound). The
+  certificate treats it like any other: `g` is the whole cyclotomic polynomial and the
+  generator found is a unit multiple of 2.
+- Mathlib had everything else: `maximalRealSubfield`, complex conjugation on a CM field, the
+  discriminant in a tower, abelian extensions.
+
+Queue: moved to `QUEUE.md` (the user asked for a document dedicated to what is still to be
+tried). Q20 is restated: 23, 29, 31 done; open are 37 (units) and 41 (bound).

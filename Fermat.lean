@@ -39,3 +39,16 @@ import Fermat.Seventeen.Main
 import Fermat.Nineteen.Main
 import Fermat.TwentyThree.Units
 import Fermat.Nineteen.Frontier
+import Fermat.Seven.Conjugates
+import Fermat.Kummer.RealDescent
+import Fermat.Kummer.RealCyclotomic
+import Fermat.Kummer.RealClassNumber
+import Fermat.Kummer.RealPrincipalPrime
+import Fermat.Kummer.RealPrincipalPrimeConj
+import Fermat.TwentyThree.RealMain
+import Fermat.TwentyNine.RealMain
+import Fermat.ThirtyOne.RealMain
+import Fermat.ThirtyOne.Frontier
+import Fermat.Thirteen.RealMain
+import Fermat.Seventeen.RealMain
+import Fermat.Nineteen.RealMain

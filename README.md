@@ -33,11 +33,22 @@ theorem and one matrix per exponent. Real numbers and number fields are under th
 With them every exponent from 3 to 22 is done. This route ends at 19, because from 23 on the
 numbers built from a root of unity no longer factor uniquely.
 
-**The first open exponent is 23.** With numbers built from whole numbers it is 13; with
+**Exponents 23, 29 and 31 are proved and machine-checked too, again with borrowed theorems.**
+They use a descent that stays inside the real half of those numbers (the ones built from
+`ζ + 1/ζ`, with `(p − 1)/2` components). The real half does factor uniquely at 23, 29 and 31,
+and that is all the descent needs. The cost drops accordingly: 12 primes need a generator at
+23, 208 at 29, 543 at 31. The descent came out of asking why the two-factor proof of 5 does
+not extend to 7: the proof of 5 is this descent with two real factors, and at 7 there are
+three. It is classical in substance (Kummer's proof in the real subfield). With it every
+exponent from 3 to 36 is done. This route ends at 31: 37 is the first irregular prime and the
+lemma on units fails there.
+
+**The first open exponent is 37.** With numbers built from whole numbers it is 13; with
 Fermat's tools alone it is still 11.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
-The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md).
+The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md),
+and what is still to be tried is listed in [`QUEUE.md`](QUEUE.md).
 
 This project was carried out with an AI assistant (Claude). The Lean proofs are checked by the
 Lean kernel and do not depend on trusting how they were written; the experiments and the
@@ -61,10 +72,21 @@ historical discussion should be read with ordinary care.
 | **Exponents 13, 17, 19**, complete, by Kummer's route through Mathlib's number fields (not Fermat's tools; real numbers and number fields underneath) | `Fermat/Thirteen/Main.lean`, `Fermat/Seventeen/Main.lean`, `Fermat/Nineteen/Main.lean`: `fermatLastTheorem` in each |
 | Every exponent 3 ≤ n ≤ 22 | `Fermat/Nineteen/Frontier.lean` `fermatLastTheoremFor_le_twentyTwo` |
 | Exact remaining gap: Case II for primes 23 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Nineteen/Frontier.lean` `fermatLastTheorem_of_gap_23_1000000` (resting only on proofs built from whole numbers, from 13 on: `Fermat/Gap.lean` `fermatLastTheorem_of_gap_13_1000000`; without exponent 11, from 11 on: `Fermat/CaseIMillion/Below1000000.lean` `fermatLastTheorem_of_gap_1000000`) |
+| **Exponents 23, 29, 31**, complete, by the descent on the real numbers built from `ζ + 1/ζ` (not Fermat's tools; real numbers and number fields underneath) | `Fermat/TwentyThree/RealMain.lean`, `Fermat/TwentyNine/RealMain.lean`, `Fermat/ThirtyOne/RealMain.lean`: `fermatLastTheorem` in each |
+| Exponents 13, 17, 19 a second time, by the same descent (0, 1 and 2 primes need a generator instead of 5, 103 and 558) | `Fermat/Thirteen/RealMain.lean`, `Fermat/Seventeen/RealMain.lean`, `Fermat/Nineteen/RealMain.lean`: `fermatLastTheorem'` in each |
+| Every exponent 3 ≤ n ≤ 36 | `Fermat/ThirtyOne/Frontier.lean` `fermatLastTheoremFor_le_thirtySix` |
+| Exact remaining gap, with everything proved here: Case II for primes 37 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/ThirtyOne/Frontier.lean` `fermatLastTheorem_of_gap_37_1000000` |
+| The descent on the real half, for any prime `p ≥ 5`, in any number system satisfying a short list (unique factorisation, the unit lemma, one inequality between sizes) | `Fermat/Kummer/RealDescent.lean` `RealSetting.no_solution`, `RealSetting.caseII` |
+| Case II for a prime `p ≥ 5`, given unique factorisation for the real numbers built from `ζ + 1/ζ` and the unit lemma | `Fermat/Kummer/RealCyclotomic.lean` `caseII_of_real` |
+| Unique factorisation for the real numbers built from a 23rd, 29th, 31st root of unity (the full systems do not have it) | `Fermat/TwentyThree/RealPID.lean`, `Fermat/TwentyNine/RealPID.lean`, `Fermat/ThirtyOne/RealPID.lean`: `Real.pid` in each |
+| Every ideal of the real numbers is principal, given Minkowski's bound, generators for the listed primes, and finite checks on the others | `Fermat/Kummer/RealClassNumber.lean` `pid_real_of_certificates`, `other_primes_real` |
+| A principal prime of the real numbers above `q` from polynomial identities, also when the primes above `q` in the full system are not principal | `Fermat/Kummer/RealPrincipalPrime.lean` `exists_isPrincipal_mem_primesOver_real`, `…_real_split`; `RealPrincipalPrimeConj.lean` `…_real_conj` |
+| Exponent 7 for conjugate numbers: `(a + b√d)⁷ + (a − b√d)⁷ + c⁷ = 0` only trivially or for cube roots of unity; the same for three numbers with whole symmetric functions | `Fermat/Seven/Conjugates.lean` `conj_pair`, `sum_eq_zero_of_roots` |
+| The cofactor of `x + y` in `x⁷ + y⁷` is a cubic form at `((x + y)², xy)`; at 5 it is quadratic | `Fermat/Seven/Conjugates.lean` `cofactor_seven`, `cofactor_five` |
 | Unique factorisation for the numbers built from a 13th, 17th, 19th root of unity (Mathlib's rings of integers) | `Fermat/Thirteen/PID.lean`, `Fermat/Seventeen/PID.lean`, `Fermat/Nineteen/PID.lean`: `pid` in each |
 | A principal prime above `q` from four polynomial identities; irreducibility modulo `q` from the order of `q` modulo `p` | `Fermat/Kummer/PrincipalPrime.lean` `exists_isPrincipal_mem_primesOver`, `irreducible_map_of_orderOf` |
 | Every ideal is principal, given Minkowski's bound, generators for the listed primes, and two finite checks on the others | `Fermat/Kummer/ClassNumber.lean` `pid_of_certificates`, `other_primes` |
-| The lemma on units for any prime `p`, given the inverse of one matrix of side `(p − 1)/2` modulo `p`; instances for 13, 17, 19, 23 | `Fermat/Kummer/UnitLemma.lean` `kummer_lemma`; `Fermat/Thirteen/Units.lean` … `Fermat/TwentyThree/Units.lean` |
+| The lemma on units for any prime `p`, given the inverse of one matrix of side `(p − 1)/2` modulo `p`; instances for 13, 17, 19, 23, 29, 31 | `Fermat/Kummer/UnitLemma.lean` `kummer_lemma`; `Fermat/Thirteen/Units.lean` … `Fermat/ThirtyOne/Units.lean` |
 | Cumulants of every order are additive (rule of Leibniz for moments), without generating functions; whole numbers only | `Fermat/Kummer/CumulantsAll.lean` `cum_conv` |
 | The full-splitting descent for any odd prime `p`, in any number system with unique factorisation and the unit lemma | `Fermat/Kummer/Descent.lean` `Setting.no_solution` |
 | Case II for a prime `p`, given unique factorisation and the unit lemma for the numbers built from a `p`-th root of unity | `Fermat/Kummer/CaseII.lean` `caseII_of_cyclotomic` |
@@ -167,6 +189,8 @@ the general descent, which the proofs for 3 to 10 do not need.
 | Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean, twice.** First with unique factorisation from Minkowski's bound and the unit lemma from Dirichlet's unit theorem, both taken from Mathlib (`Fermat/Eleven/`, `experiments/path_q_eleven.gp`, `path_q_cumulants.py`). Then with ten-component numbers built from scratch, like `Fermat/Zeta5/` for four: division with remainder and the full list of units, whole numbers only (`Fermat/Zeta11/`, `notes/UNITS11.md`, `experiments/path_p_*`, `path_r_moments.py`). Not Fermat's tools either way: the number system is the 19th century's, and the two key identities were found by linear programming. Division with remainder by this method does not reach 13 (the bound that is exactly enough at 11 is too large there). |
 | S | Route Q for 13, 17, 19 with both facts taken from Mathlib's theory and made into certificates: generators of prime ideals found by PARI/GP, one matrix of cumulants per exponent | **Exponents 13, 17, 19 proved in Lean** (`Fermat/Thirteen/`, `Fermat/Seventeen/`, `Fermat/Nineteen/`, `experiments/path_s_principal.gp`). The cost is set by Minkowski's bound: 306, 13,254 and 105,933, hence 5, 103 and 558 primes needing a generator. The route stops here: at 23 unique factorisation fails (class number 3; classical), and the same method applied to ideals would need about 28,000 primes below 9.3 million. The matrix of cumulants is singular exactly at the irregular primes 37, 59, 67, 101, … (computed). |
 
+| T | The descent on the real half: split the cofactor of `x + y` into its `(p − 1)/2` real factors `(x + y)² − c·xy`, `c = 2 − ζ^j − ζ^(−j)`, instead of two (route C) or `p − 1` (route H). Found by asking why route C closes at 5 and not at 7 | **Exponents 23, 29, 31 proved in Lean** (`Fermat/Kummer/RealDescent.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/`, `experiments/path_t_*.gp`). Needs unique factorisation only for the real half, which holds at 23, 29, 31 (and at every prime up to 31), with 12, 208 and 543 primes needing a generator. Route C at 5 is its first case. Classical in substance. Stops at 37, where the unit lemma fails; 41 would need a bound better than Minkowski's (4.9·10⁷). Not yet run on numbers built from whole numbers. |
+
 A plain-language account of the exponent 7 proof is in [`EXPONENT7.md`](EXPONENT7.md).
 
 ## Running
@@ -186,10 +210,15 @@ runs the full build.
 
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean` are generated by
 `tools/gen_zeta11_basic.py`. Everything under `Fermat/Thirteen/`, `Fermat/Seventeen/` and
-`Fermat/Nineteen/` except `Nineteen/Frontier.lean`, and `Fermat/TwentyThree/Units.lean`, is
+`Fermat/Nineteen/` except `Nineteen/Frontier.lean` is
 generated by `tools/gen_unit_cert.py <p> <Name>` and `tools/gen_pid.py <p> <Name>` (the second
 needs PARI/GP). The 28 files of principal primes for 19 take about five minutes to check and
-1.4 GB compiled. The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
+1.4 GB compiled. Everything under `Fermat/TwentyThree/`, `Fermat/TwentyNine/` and
+`Fermat/ThirtyOne/` except `ThirtyOne/Frontier.lean` is generated by
+`tools/gen_unit_cert.py <p> <Name>` and `tools/gen_pid_real.py <p> <Name>` (needs PARI/GP);
+the files `Real*.lean` under Thirteen, Seventeen and Nineteen by the same script with
+`--suffix "'"`. The certificates for 29 and 31 take about 5 and 13 minutes to check and
+1.2 GB and 3.5 GB compiled. The certificate files under `Fermat/CaseI/` (`Range_*.lean`, `Families.lean`) and
 `Fermat/GermainPlan/` (`Lists.lean`, `Complete.lean`) and everything under `Fermat/CaseIMillion/`
 are generated (`tools/gen_case1_v2.py 0 100000 --dir Fermat/CaseI --prefix Fermat.CaseI`, `tools/gen_case1_v2.py 100000 1000000`, `tools/gen_families.py`, `tools/gen_germain_plan.py`,
 `tools/gen_restrictive_complete.py`); the generators only search,
