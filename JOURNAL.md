@@ -1445,3 +1445,61 @@ functions (entry 4; 7,919 constants in the audit) and by the descent on triples 
 The second is the one that generalises: the same four inputs (arithmetic, division or
 another route to unique factorisation, units, the trace form) are what Q23 needs at 13 on
 six components, where the first of them is known to fail in this form.
+
+### 36. 2026-12-08: exponent 13 on six components: every input now has a computed certificate (Q23; nothing in Lean yet)
+
+A checkpoint of computations. No theorem in this entry.
+
+After entry 35 the plan for 13 from whole numbers is the plan that worked at 7, on
+sextuples: the numbers built on `t_k = ζ^k + ζ^(−k)`, `k = 1..6`, with the conjugation
+`ζ ↦ ζ²` as a six-cycle on the components and `T = 13·Σa² − 2(Σa)²`. Four inputs; where each
+stands:
+
+**1. Division with remainder: units rescue it** (`experiments/path_w_six.py`,
+`path_w_cells.c`). Entry 33 found a point at trace distance 455/72 > 6 from the lattice, so
+"subtract the nearest lattice point" fails. But the norm does not change under
+multiplication by a unit, and `T` does. Multiplied by the unit `t₃` the same point is at
+distance 71/144. In general a point `t` is settled by a unit `u` and a lattice point `q` with
+`T(u·t − q) < 6`.
+
+- Over random points and a hill climb the worst case of `min_u dist(u·t)` is about 3.15,
+  against the limit 6 (floating point; 61 units).
+- A complete certificate: cut the cube of remainders into cells, halving where needed; a
+  cell is settled by one `u` and one `q` that give `T < 6` at its 64 corners (`T` is convex).
+  With the identity alone 4.1 million cells of side 1/16 remain unsettled. With the 61 units
+  that are words of length at most 2 in the five classical units: **all settled**, 412,462
+  cells. With 231 units: 252,694 cells, nearly the uniform grid of side 1/8 (262,144).
+  Grids of side 1/3, 1/5, 1/6, 1/7 as a start are no better.
+- The conjugation and `t ↦ −t` act on the cells; a certificate for one cell in each orbit
+  would be about 25,000 cells. Each costs 64 evaluations of a form in six variables.
+
+Classical: that this field has division with remainder for the norm is, I believe, known
+(recalled, not checked). The device of weighting by units is classical in spirit (Lenstra,
+McKenna on cyclotomic fields; recalled). What is computed here is a certificate small enough
+to be checked.
+
+**2. The inequality of the means for six conjugates**, on paper: from the cases 2 and 3
+(`(S₁ + S₂)⁶ − 6⁶·Π = [(S₁+S₂)⁶ − 2⁶S₁³S₂³] + 2⁶[S₁³(S₂³ − 27Π_B) + 27Π_B(S₁³ − 27Π_A)]`), every
+bracket a product of sums of squares; then `Conjugations.intCast_nonneg_of_isSumSq`.
+
+**3. All units** (`experiments/path_w_units.py`, `path_w_units_lp.py`). The method of entry 30.
+
+- Failure first: with reducing units and multipliers taken among words of length at most 3
+  (multipliers with `T ≤ 400`), the linear programme is infeasible. No single pair works
+  either (at 7 one pair did).
+- With multipliers from a box of exponents (`|e| ≤ 2`, `T ≤ 3000`): feasible, bound
+  `T(u)·T(1/u) ≤ 1276.9`, so `T ≤ 35` for `u` or `1/u`; five reducing units and one
+  multiplier with `T = 2689`. A larger pool gives 1225.9, the same 35. Floating point: the
+  integer identity has still to be written down and checked exactly.
+- There are 342 nonzero sextuples with `T ≤ 35`.
+
+**4. The unit lemma**, design only: the even moments `Σ a_k·2k^j (mod 13)` of a sextuple obey
+the rule of Leibniz, so the cumulants of entry 32 (`CumulantsAll.lean`, whole numbers only)
+apply on components; one 5 × 5 matrix modulo 13.
+
+**5. The inequality of sizes**: done for every exponent (entry 34).
+
+What this changes: Q23 no longer has an open mathematical question in it that I can see; it
+has about as much Lean in front of it as exponent 11 took, with division the heaviest part.
+If it goes through, the first open exponent with numbers built from whole numbers moves
+from 13 to 17.

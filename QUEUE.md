@@ -53,56 +53,43 @@ follow.
 
 ## Q23. Exponent 13 on numbers built from whole numbers (active)
 
-State after entry 35: the real descent halves the size of the task. Everything can be done on
-the six-component numbers built on `t_k = ζ^k + ζ^(−k)`, `ζ` a 13th root of unity. The
-three-component case at 7 is done (`Fermat/Seven/Triple/`, 1,333 lines) and is the model:
-arithmetic with the cyclic shift as conjugation, the trace form, division, units by a
-reduction identity, the unit lemma by a table, the inequality from `Conjugations`. At 13
-nothing is proved yet. Four inputs:
+State after entry 36: the plan is the one that worked at 7 (`Fermat/Seven/Triple/`), on
+sextuples built on `t_k = ζ^k + ζ^(−k)`. Every input has a computed certificate or a paper
+proof; nothing is in Lean. To do, in this order:
 
-1. **Arithmetic of the six-component numbers** from whole numbers: generate as
-   `tools/gen_zeta11_basic.py` does for ten components (multiplication table, conjugations,
-   norm, trace form `p·Σa² − 2(Σa)²`).
-2. **Unique factorisation.** Division with remainder by the trace form fails at 13 here too
-   (the point with coordinates `(2i − 1)/12` is at squared distance 455/72 = 6.32 from the
-   lattice, above the limit 6; `experiments/path_t_trace_euclid.gp`). Plan: Hermite's
-   inequality plus the Dedekind–Hasse criterion. Other candidates: a weighted form in place
-   of the trace form (the test point is one orbit; does a small change of the form bring
-   it under the limit?), or division with remainder for the norm directly on a finite list
-   of cells.
-   - Hermite (1850, elementary): a positive definite form in `n` variables with whole
-     coefficients and determinant `D` takes a nonzero value `a` with
-     `a^n ≤ (4/3)^(n(n−1)/2)·D`. To be proved in Lean for all `n` by induction on `n`
-     (matrix form: scaled Schur complement `a·D − C·B`, a shear, a swap).
-   - Consequence: in an ideal `(α, β)` of index `N(β)/N'` there is `w ≠ 0` with
-     `N(w) ≤ C·N(β)/N'`, `C² = (4/3)^(n(n−1)/2)·p^(n−1)/n^n`; `C = 24.4` at 13.
-   - So if `β` has least norm in an ideal and `α` is not a multiple of `β`, then the ideal
-     `{r : rα ∈ (β)}` has index at most 24. Every maximal ideal of index at most 24 is `(μ)`
-     (index 13): no other exists, because `θ^m − θ` and `q` generate everything for
-     `m = q^k ≤ 24`, `q ≠ 13` (twelve explicit combinations to check). No generator of any
-     other prime is needed.
-   - Needs the inequality of the means in whole numbers, `6⁶·N(x)² ≤ (Tr x²)⁶`, as a sum of
-     squares (Hurwitz's proof gives the shape; at 11 the analogue was found by linear
-     programming).
-   - Same route at 11 has `C = 9.1` and at 7 `C = 2.07`; do 7 first as a test.
-3. **The lemma on units** for real units, from whole numbers: needs the unit group up to
-   13th powers. At 11 entry 30 used a box search and an identity found by linear
-   programming (see Q22). Open at 13.
-4. **The inequality** `N(x + y)^p ≤ N(2)^(p−1)·N(x^p + y^p)`: done for every exponent
-   (`Fermat/Kummer/Conjugations.lean`, entry 34); the six-component numbers only have to
-   supply the shift and the nonnegative trace form.
+1. **Arithmetic** (`Fermat/Thirteen/Six/Basic.lean` or similar): sextuples, the table
+   `t_i·t_j = t_(i+j) + t_(i−j)`, the conjugation `ζ ↦ ζ²` as a six-cycle (order the basis
+   `t₁, t₂, t₄, t₅, t₃, t₆` so that it is a cyclic shift), `T`, the norm as the product of the
+   six conjugates (shift-invariant, hence a whole number: no explicit sextic form needed),
+   no zero divisors by parity (2 stays prime: check the 63 residues).
+2. **The inequality of the means** `6⁶·Nm² ≤ T⁶` from sums of squares (entry 36, item 2), as a
+   general lemma next to `Fermat/Kummer/Conjugations.lean`.
+3. **Division with remainder** from the cell certificate of `experiments/path_w_cells.c`:
+   - a Lean checker for a tree of cells, each leaf `(unit, lattice point)` with `T < 6` at 64
+     corners; convexity carries it to the cell; `Nm(u·t − q) < 1` and `Nm u = ±1`;
+   - use the symmetries (conjugation, `t ↦ −t`) to cut 252,694 cells to about 25,000:
+     normal form "sum of the cell indices at most half, largest index first";
+   - measure the kernel cost first on a slice; arrange the arithmetic in natural numbers if
+     integers are too slow; split over files.
+   Also try: bisecting one coordinate at a time instead of all six (fewer leaves), and a
+   bound from the centre of the cell (value, gradient, a constant per unit) in place of 64
+   corners.
+4. **All units**: make the linear programme of `experiments/path_w_units_lp.py` exact
+   (integer weights, check the identity on a basis), list the 342 sextuples with `T ≤ 35`,
+   prove the list complete (bound the components and differences first).
+5. **The unit lemma** by even moments and the cumulants of entry 32 on components.
+6. Assemble as `Fermat/Seven/Triple/Main.lean` does: `RealSetting 13 6`, Case II, and the
+   gap theorem from 17 for proofs built from whole numbers.
 
-Lessons from 7 for 13: the unit lemma by a table of products costs `13⁵` cases at 13 (five
-independent units); use the cumulants of entry 32 on components instead. The reduction
-identity for units needs a linear programme in six variables (entry 30 did five).
+Other candidates:
 
-Also to try: five components at 11 instead of ten (a shorter second proof; the trace-form
-test point is at 4.45 and the worst of 2,000 random points at 4.53, against a limit of 5, so
-division with remainder probably works there: prove the covering bound), and whether
-Hermite's bound alone settles 17 (`C = 277`, 8 primes) and 19 (`C = 1174`, 21 primes).
-
-Dropped: Hermite and Dedekind–Hasse on the twelve-component numbers (`C = 5951`, about 67
-generators) is superseded by the six-component plan.
+- five components at 11 instead of ten (a shorter second proof): `R5` and its units exist
+  (`Fermat/Zeta11/Real.lean`, `RealUnits.lean`); needs division for `R5` (trace-form test
+  point at 4.45, worst of 2,000 random points 4.53, limit 5: probably no units needed) and
+  the assembly;
+- Hermite's inequality plus the Dedekind–Hasse criterion as a second route to unique
+  factorisation (constant 24.4 at 13): kept in reserve, since division now looks feasible;
+- whether the unit-weighted cells also settle 17 (eight components; 2 has norm 16 there).
 
 ## Q26. Relations of Fermat's shape on the curve itself
 
