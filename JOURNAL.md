@@ -13,6 +13,13 @@ from scratch, as if nobody had said it was impossible, and report honestly where
 
 ## Where things stand
 
+- Exponent 7 has a second proof from whole numbers (entry 35): the descent of entry 33 on
+  triples of integers with an explicit multiplication (`Fermat/Seven/Triple/`), audited free
+  of real numbers, number fields and polynomials. It is the two-factor template closed at
+  7 with triples in place of pairs. And the pair version cannot close in Fermat's shape:
+  its three seventh-power quantities satisfy no linear relation in any degree
+  (`Fermat.Seven.no_relation`); such a relation exists exactly at 3 and 5 among the primes
+  up to 43 (computed; proved on paper for `p ≡ 3 (mod 4)` and `p ≡ 1 (mod 8)`).
 - Proved and machine-checked: every exponent from 3 to 10, with the project's own proofs for
   3, 4, 5 and 7, and checked to stay inside the whole numbers (`tools/Audit.lean`: no real
   numbers, no rationals, no rings of algebraic numbers under `fermatLastTheoremFor_le_ten`);
@@ -69,6 +76,7 @@ removed from there and recorded here, in the entry of its round.
 | Q1 | Case I in Lean past 100 with a certificate that checks only the relevant residues | entry 12 (100,000) |
 | Q2 | Sophie Germain's larger plan, as Lean-checked divisibility of `xyz` | entry 13 |
 | Q3 | Exponent 11 through numbers with ten whole-number components | entries 28, 30 |
+| Q4 | The two-factor descent at 7: close it or prove why it cannot | entries 33, 35: closes with triples in place of pairs (`Fermat/Seven/Triple/`); the pair quantities admit no relation of Fermat's shape (`Fermat.Seven.no_relation`) |
 | Q8 | Plain-language write-up of the exponent 7 proof | entry 15 (`EXPONENT7.md`) |
 | Q10 | Each exponent has only finitely many restrictive primes | entry 17 |
 | Q12 | A sharper bound on restrictive primes; complete lists to 23 | entry 21 |
@@ -79,8 +87,8 @@ removed from there and recorded here, in the entry of its round.
 | Q17 | The `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` on plain pairs | entry 27 |
 | Q19 | Exponents 13, 17, 19 by the borrowed route | entry 32 |
 
-Open at the time of the last entry: Q4, Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q23, Q24,
-Q25 (see `QUEUE.md`).
+Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q23, Q24, Q25,
+Q26 (see `QUEUE.md`).
 
 ## Log
 
@@ -1305,3 +1313,135 @@ three-component numbers at 7 (triples on `ζ^k + ζ^(−k)`, conjugation = cycli
 - `t₁^r t₂^s` is a whole number modulo 7 only for `r = s = 0`; `t_i⁷ ≡ 2` modulo 7.
 
 Next: the Lean files for these (`QUEUE.md`, Q4, first item).
+
+### 35. 2026-12-08: exponent 7 by the descent on triples of whole numbers; the pair quantities admit no relation at 7 (Q4, done in a stated sense)
+
+**Result.** Two theorems, both with standard axioms; full `lake build` passes (18,814 jobs).
+
+- `Fermat.Seven.Triple.caseII_seven_triples` and `fermatLastTheoremSeven_triples`
+  (`Fermat/Seven/Triple/`): Case II and Fermat's Last Theorem for 7 by the real descent of
+  entry 33, run on triples of whole numbers with an explicit rule of multiplication. This is
+  the template of `RECONSTRUCTION.md` closed at 7, with triples where the template had pairs.
+  The audit finds nothing foreign under `caseII_seven_triples`: no real numbers, no number
+  fields, no polynomials (11,096 constants; reported: ideals and modules 427, as bookkeeping
+  in the general descent; `ZMod` 9; cardinals/Zorn 78). The full theorem adds what Case I
+  brings (rationals in the bridge lemma, as before).
+- `Fermat.Seven.no_relation` (`Fermat/Seven/NoRelation.lean`): the three quantities that the
+  two-factor template turns into seventh powers satisfy no relation of Fermat's shape.
+
+Together these answer Q4 as it was posed ("close it, or prove exactly why it cannot
+close"), in the sense stated below. Neither is with Fermat's tools in the first part; the
+second part is elementary.
+
+**1. The three-component numbers** (`Basic.lean`, 467 lines; a worker from a brief; built and
+audited here). A number is `(a, b, c) = a·t₁ + b·t₂ + c·t₃`, `t_k = ζ^k + ζ^(−k)` for a 7th
+root of unity that is never mentioned: only the table `t₁² = (−2, −1, −2)`, `t₁t₂ = (1, 0, 1)`
+and so on. One is `(−1, −1, −1)`. The conjugation is the cyclic shift `(a, b, c) ↦ (c, a, b)`.
+`T` = sum of the squares of the three conjugates `= a² + b² + c² + 2((a−b)² + (b−c)² + (c−a)²)`;
+`Nm` = product of the conjugates, an explicit cubic form.
+
+- No zero divisors, without irrationality: if `Nm x` is even then `a, b, c` are all even
+  (eight cases), and descent.
+- The inequality of the means `27·Nm² ≤ T³` is one identity:
+  `2(T(x)³ − 27 Nm(x)²) = T(x)·T(x² − x'²) + 6·T(x·(x'² − x''²))`, primes for conjugates.
+
+**2. Division with remainder** (`Euclid.lean`, 292 lines; same worker). To divide `g` by a
+whole number `m`: reduce the components modulo `m`, look up which of 64 cells of side 1/4 the
+remainders fall in, and subtract the lattice point listed for that cell. At the eight corners
+of each cell the form `T` is at most `45/16 < 3` (512 values, checked by `decide`), and `T` is
+convex, so the bound holds in the cell. With the inequality of the means the norm of the
+remainder is below `m³`. Cells of side 1/2 or 1/3 do not work (`experiments/path_u_three.py`).
+Classical: this ring is known to have division with remainder (recalled, no source checked).
+
+**3. All units, and the lemma on units** (`Units.lean`, 376 lines; second worker).
+
+- `T(u)T(y) + Σ_j [T(u·s_j) − T(u)]·T(s_j·y) = 21·T(uy)` for the three shifts `s_j` of
+  `(0, 1, 1)` (`reduction_identity`, by expansion). If none of the `s_j` makes a unit `u`
+  smaller, put `y = 1/u`: `T(u)·T(1/u) ≤ 63`, so `u` or `1/u` has `T ≤ 7`, and the 14 triples
+  with `T ≤ 7` are `±1, ±t_k, ±s_j`. Hence every unit is `±t₁^a t₂^b` (`unit_eq`). The
+  multiplier 21 was found by computation; the method is that of entry 30, where the
+  five-component analogue needed 64000 and twenty reducing units.
+- A unit congruent to a whole number modulo 7 is a seventh power (`kummer`): seventh powers
+  are whole numbers modulo 7 (`t_k⁷ ≡ 2`), and among the 49 products `t₁^r t₂^s`,
+  `0 ≤ r, s < 7`, only `r = s = 0` is a whole number modulo 7 (`pow_table`).
+
+**4. The descent** (`Main.lean`, 198 lines). `μ = 2 − t₁ = (−3, −2, −2)` has norm 7 and
+`μ³ = 7·(−5, −2, −3)`; `c_j = 2 − t_j`; the three factors of the cofactor are
+`(x + y)² − c_j·xy`. The inequality between sizes comes from entry 34 (`conj3`: the shift
+and the trace form are all it asks for). Everything else in `RealSetting` is an explicit
+computation with named units.
+
+What the proof of 7 is, then, in the terms of the template: write
+`x⁷ + y⁷ = (x + y)·N₁N₂N₃` with `N_j = (x + y)² − c_j·xy` in triples; each `N_j` is `μ` times
+a unit times a seventh power; `c₂N₁ − c₁N₂ = (c₂ − c₁)(x + y)²` is Fermat's equation again
+with `(x + y)²` in the place of `z`; the unit in it is a seventh power by part 3; the norm of
+the third term has gone down.
+
+**5. No relation among the pair quantities** (`NoRelation.lean`, written here).
+
+The two-factor template gives three seventh powers: `x + y` and the conjugate cubic
+factors `P`, `P̄` over the pairs `a + b√−7` (`4(x⁷ + y⁷) = (x + y)·2P·2P̄`, `four_mul_eq`).
+Every product of powers of these is again a seventh power, and nothing else is. A descent of
+Fermat's shape is a linear relation `c₁M₁ + c₂M₂ + c₃M₃ = 0` between three such products of
+equal degree. At 3 and at 5 one exists, and it is the descent (three forms in a
+two-dimensional space). `no_relation`: at 7 none exists, for any exponents and any nonzero
+constants, over any field of characteristic zero with a square root of −7.
+
+Proof, elementary. The three quantities have no common factors, so after cancelling, each
+occurs in at most one term; with equal degrees and three different terms, exactly one term
+contains `x + y`. At `(x, y) = (0, 1)` and `(1, 1)` the two cubic factors take the same value
+(there `Z = 0`), while `x + y` is 1 and 2. Subtracting the two evaluations leaves
+`c·2^m·(2^i − 1) = 0` for the term with `x + y`. A first plan used the abc theorem for
+polynomials (it is in Mathlib); the evaluation made it unnecessary.
+
+For other primes (`experiments/path_v_trinomial.gp`):
+
+- **[paper]** the same proof works whenever `P = P̄` at `(1, 0)` and at `(1, 1)`. At `(1, 0)`
+  both are 1. At `(1, 1)`: for `p ≡ 3 (mod 4)`, `p ≥ 7`, conjugation swaps them and the sum
+  of the quadratic residues is divisible by `p`, so they are equal with product 1, i.e. `±1`;
+  for `p ≡ 1 (mod 8)`, 2 is a residue and both are 1. So no relation for those primes.
+- **[computed]** values agree with that for every prime up to 43. For `p ≡ 5 (mod 8)` the
+  values at `(1, 1)` differ (a unit and its conjugate); a relation exists at 5, and for 13,
+  29, 37 the rank of `[(x + y)^n, P, P̄]` is 3, so none of the lowest degree; higher degrees
+  are excluded there by the abc theorem (not formalised).
+- So a relation exists exactly for 3 and 5 among the primes up to 43.
+- **[paper]** bringing in `z` adds nothing: `z⁷` is a product of the three, and a relation
+  whose terms carry different powers of `z` modulo 7 splits under `z ↦ ζz` into two-term
+  relations.
+
+**What this says about Fermat.** The scorecard of `RECONSTRUCTION.md` said: steps 1–4 hold for
+every exponent, step 5 works at 3 and 5 and then no way to close was found, "an absence of a
+method, not a proof that none exists". For the step as the template states it there is now
+a proof at 7: the quantities it produces are not linearly related in any degree. And the
+same analysis says what is missing: the relation exists among three *real* factors, and those
+need three components. So the method he could have had (forms in two variables) stops
+between 5 and 7 for a structural reason, and the continuation is not a longer computation of
+the same kind but a different kind of number.
+
+**What is not excluded.**
+
+- A descent that is not a three-term relation between seventh powers. The proof of entry 4 is
+  one (through the symmetry among `x, y, z` and a quartic), and it does not extend past 7.
+- Relations that use the other two factorisations at once (`y⁷ − z⁷`, `z⁷ − x⁷` and their pair
+  factors), which hold only on solutions, not identically. The classical relation of that
+  kind, `a⁷ − b⁷ − c⁷ = 2(x + y − z)` in Case I, is not of Fermat's shape. Whether any is, is
+  a question about the Fermat curve itself. New item Q26.
+
+**Q4 is closed** in this sense and moves to the closed list. Its leftover candidates go to
+Q26 (relations on the curve) and Q23.
+
+**Snags.**
+
+- `omega` timed out on a counting step when the context held many disjunctions; moved into
+  two small lemmas with only the needed hypotheses (`comb_zero`, `comb_one`), it is instant.
+- There is no Mathlib lemma "anything is coprime to a unit" under an obvious name; three
+  lines.
+- The workers again needed nothing corrected in the mathematics of the briefs. Lean-level
+  only: `ac_rfl` in a unit group timed out; `set` let `rw` see through an abbreviation;
+  `push_neg` is deprecated.
+
+**What it changes.** Exponent 7 now has two proofs from whole numbers: by symmetric
+functions (entry 4; 7,919 constants in the audit) and by the descent on triples (11,096).
+The second is the one that generalises: the same four inputs (arithmetic, division or
+another route to unique factorisation, units, the trace form) are what Q23 needs at 13 on
+six components, where the first of them is known to fail in this form.

@@ -53,9 +53,12 @@ follow.
 
 ## Q23. Exponent 13 on numbers built from whole numbers (active)
 
-State after entry 33: the real descent halves the size of the task. Everything can be done on
-the six-component numbers `ℤ[θ]`, `θ = ζ + 1/ζ` a 13th root's real part. Nothing is proved
-yet. Do the three-component case at 7 first (Q4, first item). Four inputs:
+State after entry 35: the real descent halves the size of the task. Everything can be done on
+the six-component numbers built on `t_k = ζ^k + ζ^(−k)`, `ζ` a 13th root of unity. The
+three-component case at 7 is done (`Fermat/Seven/Triple/`, 1,333 lines) and is the model:
+arithmetic with the cyclic shift as conjugation, the trace form, division, units by a
+reduction identity, the unit lemma by a table, the inequality from `Conjugations`. At 13
+nothing is proved yet. Four inputs:
 
 1. **Arithmetic of the six-component numbers** from whole numbers: generate as
    `tools/gen_zeta11_basic.py` does for ten components (multiplication table, conjugations,
@@ -85,11 +88,13 @@ yet. Do the three-component case at 7 first (Q4, first item). Four inputs:
 3. **The lemma on units** for real units, from whole numbers: needs the unit group up to
    13th powers. At 11 entry 30 used a box search and an identity found by linear
    programming (see Q22). Open at 13.
-4. **The inequality** `N(x + y)^p ≤ N(2)^(p−1)·N(x^p + y^p)` from whole numbers.
-   `2^(p−1)(x^p + y^p) = s·(s^(p−1) + Σ C(p, 2k) s^(p−1−2k) δ^(2k))` with `s = x + y`,
-   `δ = x − y`; so it is enough that `N(a² + b²·t) ≥ N(a)²` for sums of squares, which needs
-   a whole-number notion of "totally positive". Try: `N(u + v) ≥ N(u)` when `u, v` are sums
-   of squares, via the trace form of products.
+4. **The inequality** `N(x + y)^p ≤ N(2)^(p−1)·N(x^p + y^p)`: done for every exponent
+   (`Fermat/Kummer/Conjugations.lean`, entry 34); the six-component numbers only have to
+   supply the shift and the nonnegative trace form.
+
+Lessons from 7 for 13: the unit lemma by a table of products costs `13⁵` cases at 13 (five
+independent units); use the cumulants of entry 32 on components instead. The reduction
+identity for units needs a linear programme in six variables (entry 30 did five).
 
 Also to try: five components at 11 instead of ten (a shorter second proof; the trace-form
 test point is at 4.45 and the worst of 2,000 random points at 4.53, against a limit of 5, so
@@ -99,38 +104,28 @@ Hermite's bound alone settles 17 (`C = 277`, 8 primes) and 19 (`C = 1174`, 21 pr
 Dropped: Hermite and Dedekind–Hasse on the twelve-component numbers (`C = 5951`, about 67
 generators) is superseded by the six-component plan.
 
-## Q4. The two-factor descent at exponent 7 (active)
+## Q26. Relations of Fermat's shape on the curve itself
 
-State after entry 33: at 7 the cofactor of `x + y` is a cubic form in `((x + y)², xy)`, with
-three real factors; the pair form `a² + 7b²` holds a third of that. The descent that closes
-is the one on the real factors (`Fermat/Kummer/RealDescent.lean`). Not proved: that no
-rearrangement of pairs closes. Remaining candidates:
+State after entry 35: the three seventh-power quantities of one factorisation (`x + y` and
+the two cubic pair factors of `x⁷ + y⁷`) satisfy no three-term linear relation
+(`Fermat.Seven.no_relation`). A solution gives three factorisations at once (`x⁷ + y⁷`,
+`z⁷ − x⁷`, `z⁷ − y⁷`), hence nine such quantities in Case I, and relations among their
+products need only hold on solutions. Candidates:
 
-- Carry the real descent through at 7 on three-component numbers built from whole numbers
-  (triples on `t_k = ζ^k + ζ^(−k)`; conjugation is the cyclic shift). That is the template of
-  `RECONSTRUCTION.md` closed at 7 with triples instead of pairs, and the test bed for Q23.
-  In progress. Computed (`experiments/path_u_three.py`), each to be proved in Lean:
-  - division with remainder: 64 cells of side 1/4, one lattice point per cell, trace form at
-    most 45/16 < 3 at every corner;
-  - all units are `±t₁^a t₂^b`: the identity
-    `T(u)T(y) + Σ_j [T(u s_j) − T(u)]·T(s_j y) = 21·T(uy)` (`s_j` the three shifts of
-    `(0, 1, 1)`) gives `T(u)·T(1/u) ≤ 63` for a unit the `s_j` cannot make smaller, and the 14
-    triples with `T ≤ 7` are known units;
-  - the unit lemma: `t₁^r t₂^s` is a whole number modulo 7 only for `r = s = 0` (49 cases);
-  - the inequality of sizes from sums of squares (general, `Fermat/Kummer/Conjugations.lean`).
-- The same at 5 on the pairs of `Fermat/Five/` (`a + bφ`): check that the real descent there
-  is the proof already in the repository, step for step, or a shorter one.
-- A precise negative statement for pairs at 7: the two coordinates `Y, Z` of the pair are
-  cubic in `x, y`; show that no equation of Fermat's shape in two-variable forms follows
-  from "`(Y, Z)` is a seventh power pair" (formulate first what "follows" should mean).
-- The descent on conjugate triples: following norms from the three-component numbers down
+- formulate it: three-term relations between products of the nine quantities, as functions
+  on the Fermat curve of degree 7. Finitely many up to scaling (classical: the unit equation
+  in a function field). List them by computation (PARI/GP, linear algebra on the curve) and
+  see whether any has seventh powers in all three places;
+- the same for the real factors, where relations do exist: which of them are the descent of
+  entry 33 and which are new;
+- the descent on conjugate triples: following norms from the three-component numbers down
   to whole numbers, the next equation is Fermat's equation for three conjugate numbers, which
   `sum_eq_zero_of_roots` already excludes at 7. Is there a proof of 7 that goes
-  whole-number solution → conjugate triple → symmetric functions, and does it explain why the
-  quartic `U² = m⁴ + 294m²k² − 343k⁴` appears?
-- At 11 the same step gives five conjugate numbers with three linear relations among their
-  11th powers. Is any quotient of that system a curve small enough to study
-  (compare entry 6: nothing of dimension below 5 in the symmetric quotient)?
+  whole-number solution → conjugate triple → symmetric functions, and does it explain why
+  the quartic `U² = m⁴ + 294m²k² − 343k⁴` of entry 4 appears?
+- prove the "no relation" statement for every `p ≡ 3 (mod 4)` and `p ≡ 1 (mod 8)` in Lean
+  (two evaluations; needs the two factors defined for general `p`), and settle
+  `p ≡ 5 (mod 8)`, `p ≥ 13` (computed for 13, 29, 37: no relation of lowest degree).
 
 ## Q25. Cheaper certificates for principal primes
 

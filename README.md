@@ -15,6 +15,16 @@ Case I is proved for every prime exponent below 1,000,000, and for every exponen
 `2kp + 1` is prime for some `k ≤ 22` not divisible by 3.
 No proof of the full theorem was found.
 
+**Why the two-factor proof of 5 does not extend to 7, and what does.** The classical proofs
+of 3 and 5 split `x^p + y^p` into `x + y` and two conjugate factors, and descend through a
+linear relation between the three. At 7 the three quantities that this produces satisfy no
+linear relation, in any degree: that is a theorem here (`Fermat.Seven.no_relation`). A
+relation does exist between the three *real* factors `(x + y)² − c·xy`, which need numbers
+with three components. With those, built from whole numbers as triples with an explicit
+multiplication, the descent closes: exponent 7 has a second proof (`Fermat/Seven/Triple/`),
+audited free of real numbers, number fields and polynomials. Triples are not among Fermat's
+tools; pairs were.
+
 **Exponent 11 is also proved and machine-checked, but not with Fermat's tools.** It goes
 through numbers with ten whole-number components (built from an 11th root of unity), a kind of
 number that first appears in the 19th century, and needs two facts about them: unique
@@ -62,6 +72,10 @@ historical discussion should be read with ordinary care.
 | **Exponent 4**, by Fermat's own theorem: `x⁴ − y⁴ = z²` has no solutions, the area of a right triangle is never a square | `Fermat/Other/FourMinus.lean` `not_fourMinus`, `fermat_right_triangle`, `fermatLastTheoremFor_four` |
 | **Exponent 5**, complete, integers only (pairs of integers and the form `a² + ab − b²`) | `Fermat/Five/PlainDescent.lean` `fermatLastTheoremFive'` (first version, with a ring structure for the pairs: `Fermat/Five/Descent.lean`) |
 | **Exponent 7**, complete, integers only | `Fermat/Seven/Quartic.lean` `fermatLastTheoremSeven` |
+| **Exponent 7 a second time**, by the descent on triples of whole numbers (three-component numbers built from scratch; no real numbers, no number fields, no polynomials) | `Fermat/Seven/Triple/Main.lean` `caseII_seven_triples`, `fermatLastTheoremSeven_triples` |
+| Triples of integers with the multiplication of `ζ^k + ζ^(−k)` (7th roots of unity): division with remainder; all units `±t₁^a t₂^b`; a unit congruent to a whole number modulo 7 is a seventh power | `Fermat/Seven/Triple/Euclid.lean` `div_rem`, `Fermat/Seven/Triple/Units.lean` `unit_eq`, `kummer` |
+| **At 7 the two-factor quantities** `x + y`, `P`, `P̄` **satisfy no relation** `c₁M₁ + c₂M₂ + c₃M₃ = 0` between three different products of their powers of equal degree | `Fermat/Seven/NoRelation.lean` `no_relation` |
+| The inequality `N(x + y)^p ≤ N(2)^(p−1)·N(x^p + y^p)` for odd `p` in any commutative ring with conjugations and a nonnegative trace form (sums of squares; no real numbers) | `Fermat/Kummer/Conjugations.lean` `Conjugations.natAbs_N_add_pow_le` |
 | Every exponent 3 ≤ n ≤ 10, integers only | `Fermat/Frontier.lean` `fermatLastTheoremFor_le_ten` |
 | **Exponent 11**, complete, by Kummer's route on ten-component numbers built from whole numbers (not Fermat's tools; no real numbers, no number fields) | `Fermat/Zeta11/Eleven.lean` `fermatLastTheoremEleven'` |
 | Exponent 11, first proof, through Mathlib's number fields | `Fermat/Eleven/Main.lean` `fermatLastTheoremEleven` |
@@ -179,7 +193,7 @@ the general descent, which the proofs for 3 to 10 do not need.
 | A | Congruences alone | Dead: `1 + (−1) + 0 = 0` is a real solution, and unit solutions exist mod every `q ≡ 1 (3)`. |
 | B | Factor `x^p + y^p`, coprime factors are p-th powers, one auxiliary prime | Case I: Lean for every p < 1,000,000 (the hardest is 437,077, which needs `q = 2·158·p + 1`). Computed: an auxiliary prime exists for every odd prime below 10⁹ (`experiments/path_l_aux_million.py`). Whether one always exists is open; it comes down to how soon the progression `2kp + 1` contains a prime. Cannot touch Case II. |
 | J | Sophie Germain's larger plan: primes `q` such that the equation mod `q` forces `q ∣ xyz`; each divides `xyz` in both cases, and infinitely many would finish the proof | Dead, and now as a theorem: none exists above about `p⁴` (Lean, by counting points on lines; a first proof by Schur's pigeonhole argument gave `3·p!`). For 11 they are exactly 2, 23, 89, 947, 1409, as a Lean theorem. What survives is a Lean-checked divisibility: any solution for 11 has `xyz` divisible by 2,731,359,181 (and by 2). |
-| C | Descent by composition of binary forms | Works for 3 (here, with `a² + 3b²`) and, with a second layer, for 5 (here). For p ≥ 7 the two forms have degree (p−1)/2 in `x, y` and the lemma no longer returns `x, y`. |
+| C | Descent by composition of binary forms | Works for 3 (here, with `a² + 3b²`) and, with a second layer, for 5 (here). For p ≥ 7 the two forms have degree (p−1)/2 in `x, y` and the lemma no longer returns `x, y`. Now precise at 7: the three quantities the route turns into seventh powers satisfy no linear relation in any degree (Lean, `Fermat.Seven.no_relation`); such a relation exists exactly at 3 and 5 among the primes up to 43 (computed, `experiments/path_v_trinomial.gp`; on paper for `p ≡ 3 (mod 4)` and `p ≡ 1 (mod 8)`). |
 | D | Descent on the Frey curve `Y² = X(X − a^p)(X + b^p)` | Descent speaks about points on the curve, not whether the curve can exist. No elementary counterpart found. |
 | E | Integer analogue of the derivative proof for polynomials | Dead: ℤ has no nonzero derivation. |
 | F | Symmetric functions, discriminant must be a square | Complete proof for 7. Degree in `q` grows as n/3, so no collapse from 11 on. |
@@ -189,7 +203,7 @@ the general descent, which the proofs for 3 to 10 do not need.
 | Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean, twice.** First with unique factorisation from Minkowski's bound and the unit lemma from Dirichlet's unit theorem, both taken from Mathlib (`Fermat/Eleven/`, `experiments/path_q_eleven.gp`, `path_q_cumulants.py`). Then with ten-component numbers built from scratch, like `Fermat/Zeta5/` for four: division with remainder and the full list of units, whole numbers only (`Fermat/Zeta11/`, `notes/UNITS11.md`, `experiments/path_p_*`, `path_r_moments.py`). Not Fermat's tools either way: the number system is the 19th century's, and the two key identities were found by linear programming. Division with remainder by this method does not reach 13 (the bound that is exactly enough at 11 is too large there). |
 | S | Route Q for 13, 17, 19 with both facts taken from Mathlib's theory and made into certificates: generators of prime ideals found by PARI/GP, one matrix of cumulants per exponent | **Exponents 13, 17, 19 proved in Lean** (`Fermat/Thirteen/`, `Fermat/Seventeen/`, `Fermat/Nineteen/`, `experiments/path_s_principal.gp`). The cost is set by Minkowski's bound: 306, 13,254 and 105,933, hence 5, 103 and 558 primes needing a generator. The route stops here: at 23 unique factorisation fails (class number 3; classical), and the same method applied to ideals would need about 28,000 primes below 9.3 million. The matrix of cumulants is singular exactly at the irregular primes 37, 59, 67, 101, … (computed). |
 
-| T | The descent on the real half: split the cofactor of `x + y` into its `(p − 1)/2` real factors `(x + y)² − c·xy`, `c = 2 − ζ^j − ζ^(−j)`, instead of two (route C) or `p − 1` (route H). Found by asking why route C closes at 5 and not at 7 | **Exponents 23, 29, 31 proved in Lean** (`Fermat/Kummer/RealDescent.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/`, `experiments/path_t_*.gp`). Needs unique factorisation only for the real half, which holds at 23, 29, 31 (and at every prime up to 31), with 12, 208 and 543 primes needing a generator. Route C at 5 is its first case. Classical in substance. Stops at 37, where the unit lemma fails; 41 would need a bound better than Minkowski's (4.9·10⁷). Not yet run on numbers built from whole numbers. |
+| T | The descent on the real half: split the cofactor of `x + y` into its `(p − 1)/2` real factors `(x + y)² − c·xy`, `c = 2 − ζ^j − ζ^(−j)`, instead of two (route C) or `p − 1` (route H). Found by asking why route C closes at 5 and not at 7 | **Exponents 23, 29, 31 proved in Lean** (`Fermat/Kummer/RealDescent.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/`, `experiments/path_t_*.gp`). Needs unique factorisation only for the real half, which holds at 23, 29, 31 (and at every prime up to 31), with 12, 208 and 543 primes needing a generator. Route C at 5 is its first case. Classical in substance. Stops at 37, where the unit lemma fails; 41 would need a bound better than Minkowski's (4.9·10⁷). Run on numbers built from whole numbers at 7 (triples, `Fermat/Seven/Triple/`, `experiments/path_u_three.py`): a second proof of exponent 7. At 13 on six components: open. |
 
 A plain-language account of the exponent 7 proof is in [`EXPONENT7.md`](EXPONENT7.md).
 

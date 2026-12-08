@@ -58,9 +58,14 @@ Evidence:
   number **[classical]**; no prime below 100,000 divides it **[computed]**.
 - Step 5: **[Lean]** for 5 (`Fermat/Five/Descent.lean`); Mathlib has exponent 3 by a
   closely related route (the same form, handled as numbers `a + bω`). For 7 and beyond: no way to close was found (section 4). That is an
-  absence of a method, not a proof that none exists. What was found instead (entry 33) is
-  that the descent does close when the cofactor is split into `(p − 1)/2` real factors rather
-  than two; from 7 on that needs numbers with three or more components.
+  absence of a method, not a proof that none exists. Since entries 33 and 35 there is more.
+  **[Lean]** At 7 the three quantities that steps 1–4 turn into seventh powers (`x + y` and
+  the two conjugate factors) satisfy no linear relation, in any degree
+  (`Fermat.Seven.no_relation`); a descent of Fermat's shape is such a relation, and at 3 and
+  5 it exists. **[Lean]** The descent does close when the cofactor is split into its
+  `(p − 1)/2` real factors rather than two, and at 7 this is carried out on triples of whole
+  numbers (`Fermat/Seven/Triple/`). So for step 5 as stated, 7 is now a proof that it does
+  not close, together with the description of what closes instead.
 
 So the first four steps survive for every exponent tested. The fifth works twice and then stops.
 
@@ -183,8 +188,8 @@ nowhere in Fermat's writing, and first appears in this role in the 19th century.
 
 | | Lemmas hold for every exponent? | Descent closes? | Within Fermat's toolkit? |
 |---|---|---|---|
-| Two-factor version (pairs) | Yes, as far as tested | Only for 3 and 5 | Yes |
-| Real-half version (`(p − 1)/2` components; entry 33) | No: breaks at 37 | Yes, where the lemmas hold; checked for 23, 29, 31 | Only at 5, where it is the two-factor version |
+| Two-factor version (pairs) | Yes, as far as tested | Only for 3 and 5; at 7 provably not in Fermat's shape (entry 35) | Yes |
+| Real-half version (`(p − 1)/2` components; entry 33) | No: breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), through number fields for 13 to 31 | Only at 5, where it is the two-factor version |
 | Full-splitting version (`p − 1` components) | No: breaks at 37, and unique factorisation already at 23 | Yes, where the lemmas hold | No |
 
 The real-half version is what the two-factor version becomes when the cofactor is split as
@@ -254,6 +259,8 @@ unusual assumption and that B needs one. It does not show what was in his mind.
 | Full-splitting version: tests of the lemmas | `experiments/path_h_unit_lemma.py`, `path_h_certify.py` |
 | Full-splitting version: the descent, and exponent 11 complete | `Fermat/Kummer/`, `Fermat/Eleven/` (first proof), `Fermat/Zeta11/` (whole numbers only) |
 | The cofactor as a form of degree `(p − 1)/2`; what the pair form at 7 hides | `Fermat/Seven/Conjugates.lean` |
+| No relation of Fermat's shape among the two-factor quantities at 7; other primes | `Fermat/Seven/NoRelation.lean`, `experiments/path_v_trinomial.gp` |
+| Exponent 7 by the descent on triples of whole numbers | `Fermat/Seven/Triple/`, `experiments/path_u_three.py` |
 | Real-half version: the descent, and exponents 23, 29, 31 | `Fermat/Kummer/RealDescent.lean`, `RealCyclotomic.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/` |
 
 Historical sources consulted:
