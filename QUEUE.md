@@ -107,10 +107,17 @@ is the one on the real factors (`Fermat/Kummer/RealDescent.lean`). Not proved: t
 rearrangement of pairs closes. Remaining candidates:
 
 - Carry the real descent through at 7 on three-component numbers built from whole numbers
-  (`ℤ[θ]`, `θ³ + θ² − 2θ − 1 = 0`): multiplication table, norm, division with remainder (the
-  trace-form test point is at 59/36 against a limit of 3), all units, the unit lemma, the
-  inequality. That is the template of `RECONSTRUCTION.md` closed at 7 with triples instead of
-  pairs, and the test bed for Q23.
+  (triples on `t_k = ζ^k + ζ^(−k)`; conjugation is the cyclic shift). That is the template of
+  `RECONSTRUCTION.md` closed at 7 with triples instead of pairs, and the test bed for Q23.
+  In progress. Computed (`experiments/path_u_three.py`), each to be proved in Lean:
+  - division with remainder: 64 cells of side 1/4, one lattice point per cell, trace form at
+    most 45/16 < 3 at every corner;
+  - all units are `±t₁^a t₂^b`: the identity
+    `T(u)T(y) + Σ_j [T(u s_j) − T(u)]·T(s_j y) = 21·T(uy)` (`s_j` the three shifts of
+    `(0, 1, 1)`) gives `T(u)·T(1/u) ≤ 63` for a unit the `s_j` cannot make smaller, and the 14
+    triples with `T ≤ 7` are known units;
+  - the unit lemma: `t₁^r t₂^s` is a whole number modulo 7 only for `r = s = 0` (49 cases);
+  - the inequality of sizes from sums of squares (general, `Fermat/Kummer/Conjugations.lean`).
 - The same at 5 on the pairs of `Fermat/Five/` (`a + bφ`): check that the real descent there
   is the proof already in the repository, step for step, or a shorter one.
 - A precise negative statement for pairs at 7: the two coordinates `Y, Z` of the pair are

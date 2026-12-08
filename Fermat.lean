@@ -52,3 +52,4 @@ import Fermat.ThirtyOne.Frontier
 import Fermat.Thirteen.RealMain
 import Fermat.Seventeen.RealMain
 import Fermat.Nineteen.RealMain
+import Fermat.Kummer.Conjugations

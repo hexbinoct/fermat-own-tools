@@ -1274,3 +1274,34 @@ bound by construction.
 
 Queue: moved to `QUEUE.md` (the user asked for a document dedicated to what is still to be
 tried). Q20 is restated: 23, 29, 31 done; open are 37 (units) and 41 (bound).
+
+### 34. 2026-12-08: the inequality of sizes from sums of squares; exponent 7 on triples prepared (Q23, Q4; in progress)
+
+A checkpoint, not a finished round. Full `lake build` passes (18,804 jobs).
+
+**Proved** (`Fermat/Kummer/Conjugations.lean`, written by a worker from a brief, built here;
+standard axioms; no real numbers in the file). The real descent of entry 33 needs
+`N(x + y)^p ≤ N(2)^(p−1)·N(x^p + y^p)`, and entry 33 got it from the real embeddings of a
+number field. It now has an elementary proof valid in any commutative ring with
+"conjugations" (ring homomorphisms `σ_i`, a whole-number norm that is the product of the
+conjugates, and a trace form that is nonnegative on squares): `natAbs_N_add_pow_le`.
+The argument: `2^(p−1)(x^p + y^p) = (x + y)·((x + y)^(p−1) + r)` with `r` a sum of squares
+(`exists_isSumSq_two_pow_mul`, by induction, no binomial sums, no cancelling of 2); for sums
+of squares `a, b` the difference `N(a + b) − N(a)` is a whole number that is a sum of squares
+in the ring (`exists_isSumSq_prod_add`); and a whole number that is a sum of squares in the
+ring is nonnegative because its trace is (`intCast_nonneg_of_isSumSq`). This settles item 4
+of Q23 for every exponent at once, as far as the abstract statement goes; each number system
+still has to supply its conjugations and its trace form. The statement is classical.
+
+**Computed, not yet in Lean** (`experiments/path_u_three.py`, exact arithmetic): for the
+three-component numbers at 7 (triples on `ζ^k + ζ^(−k)`, conjugation = cyclic shift),
+
+- division with remainder works on 64 cells of side 1/4 (trace form at most 45/16 < 3 at
+  every corner; with side 1/2 or 1/3 it fails);
+- `T(u)T(y) + Σ_j [T(u s_j) − T(u)]·T(s_j y) = 21·T(uy)` for the three shifts `s_j` of
+  `(0, 1, 1)` (checked on 2,000 random pairs), so a unit that the `s_j` cannot make smaller
+  has `T(u)·T(1/u) ≤ 63`, and the 14 triples with `T ≤ 7` are `±1, ±t_i, ±(t_i + t_j)`, all
+  known units;
+- `t₁^r t₂^s` is a whole number modulo 7 only for `r = s = 0`; `t_i⁷ ≡ 2` modulo 7.
+
+Next: the Lean files for these (`QUEUE.md`, Q4, first item).
