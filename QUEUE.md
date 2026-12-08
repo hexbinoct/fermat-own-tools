@@ -51,45 +51,43 @@ follow.
   certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for every
   exponent from 5 to 31.
 
-## Q23. Exponent 13 on numbers built from whole numbers (active)
+## Q27. Exponent 17 on numbers built from whole numbers (next)
 
-State after entry 36: the plan is the one that worked at 7 (`Fermat/Seven/Triple/`), on
-sextuples built on `t_k = ζ^k + ζ^(−k)`. Every input has a computed certificate or a paper
-proof; nothing is in Lean. To do, in this order:
+State after entry 38: 13 is done on sextuples (`Fermat/Thirteen/Six/`). 17 would be the same
+on eight components (`t_k = ζ^k + ζ^(−k)`, `ζ` a 17th root of unity; 3 is a primitive root, so
+`ζ ↦ ζ³` is an eight-cycle on the `t_k`). What carries over unchanged: the inequality of sizes
+(entry 34), the descent (entry 33), the shape of the arithmetic file. What has to be found:
 
-1. **Arithmetic** (`Fermat/Thirteen/Six/Basic.lean` or similar): sextuples, the table
-   `t_i·t_j = t_(i+j) + t_(i−j)`, the conjugation `ζ ↦ ζ²` as a six-cycle (order the basis
-   `t₁, t₂, t₄, t₅, t₃, t₆` so that it is a cyclic shift), `T`, the norm as the product of the
-   six conjugates (shift-invariant, hence a whole number: no explicit sextic form needed),
-   no zero divisors by parity (2 stays prime: check the 63 residues).
-2. **The inequality of the means** `6⁶·Nm² ≤ T⁶` from sums of squares (entry 36, item 2), as a
-   general lemma next to `Fermat/Kummer/Conjugations.lean`.
-3. **Division with remainder** from the cell certificate of `experiments/path_w_cells.c`:
-   - a Lean checker for a tree of cells, each leaf `(unit, lattice point)` with `T < 6` at 64
-     corners; convexity carries it to the cell; `Nm(u·t − q) < 1` and `Nm u = ±1`;
-   - use the symmetries (conjugation, `t ↦ −t`) to cut 252,694 cells to about 25,000:
-     normal form "sum of the cell indices at most half, largest index first";
-   - measure the kernel cost first on a slice; arrange the arithmetic in natural numbers if
-     integers are too slow; split over files.
-   Also try: bisecting one coordinate at a time instead of all six (fewer leaves), and a
-   bound from the centre of the cell (value, gradient, a constant per unit) in place of 64
-   corners.
-4. **All units**: make the linear programme of `experiments/path_w_units_lp.py` exact
-   (integer weights, check the identity on a basis), list the 342 sextuples with `T ≤ 35`,
-   prove the list complete (bound the components and differences first).
-5. **The unit lemma** by even moments and the cumulants of entry 32 on components.
-6. Assemble as `Fermat/Seven/Triple/Main.lean` does: `RealSetting 13 6`, Case II, and the
-   gap theorem from 17 for proofs built from whole numbers.
+- **Unique factorisation.** Does the unit-weighted trace form still give division with
+  remainder? The limit is `T < 8`. Measure first, as `experiments/path_w_six.py` did: the
+  worst case of `min_u dist(u·t)` over the cube, with words in the seven classical units.
+  The cube has dimension 8: a grid of side 1/8 has 16.7 million cells, 1.4 million after the
+  symmetries (16 of them). At 9 ms per cell in the kernel that is 3.5 hours; it needs the
+  check in natural-number arithmetic (the kernel computes those natively) or coarser cells
+  with better bounds, before it is feasible.
+  If division fails or is too costly: Minkowski's bound for the real numbers at 17 is 48.7
+  and only the prime 2 (norm 16) needs a generator (entry 33), so "every ideal is principal"
+  is a small statement there; what is missing is a whole-number substitute for Minkowski's
+  bound (Hermite's inequality gives 277: eight primes).
+- **The inequality of the means for eight conjugates**: from the case 2 three times
+  (`8 = 2·2·2`), as sums of squares.
+- **All units**: a reduction identity by linear programme in eight variables (seven
+  fundamental units), then a finite list.
+- **The unit lemma** by the truncated logarithm: `Λ` cut at degree 7, coefficients with
+  denominator `lcm(1..7) = 420`, a 7 × 7 matrix modulo 17.
+- **No zero divisors**: 2 does not stay prime at 17 (norm 16), so the parity descent of 7 and
+  13 does not apply as it stands; use 3 instead (3 is a primitive root modulo 17, so it stays
+  prime: residues modulo 3, `3⁸ − 1` cases) or deduce it from division with remainder.
 
-Other candidates:
+Smaller items in the same line:
 
-- five components at 11 instead of ten (a shorter second proof): `R5` and its units exist
-  (`Fermat/Zeta11/Real.lean`, `RealUnits.lean`); needs division for `R5` (trace-form test
-  point at 4.45, worst of 2,000 random points 4.53, limit 5: probably no units needed) and
-  the assembly;
-- Hermite's inequality plus the Dedekind–Hasse criterion as a second route to unique
-  factorisation (constant 24.4 at 13): kept in reserve, since division now looks feasible;
-- whether the unit-weighted cells also settle 17 (eight components; 2 has norm 16 there).
+- 11 on five components (`R5` and its units exist in `Fermat/Zeta11/`): division by the
+  trace form alone probably works there (test point 4.45, limit 5); with it, a second proof
+  of 11 from whole numbers by the real descent, about a third the size of the first.
+- Make the cell check run in natural numbers and measure the gain (kernel integers cost
+  about 30 µs per operation).
+- State the truncated-logarithm lemma once for all `p` in an abstract setting (a ring with a
+  prime `μ`, `μ^n ~ p`, `n = (p − 1)/2`), so that each exponent supplies only its matrix.
 
 ## Q26. Relations of Fermat's shape on the curve itself
 
@@ -126,17 +124,22 @@ Prove that the determinant of the cumulant matrix of entry 32 is a product of Be
 numbers times a nonzero factor, so that the lemma follows from "`p` divides no
 `B₂, …, B_(p−3)`".
 
-## Q22. What the two identities of entry 30 are
+## Q22. What the reduction identities are
 
-The inequality of the means with multiplier 24 and the unit identity with 64000 were found by
-linear programming. Structural derivation? Counterpart at 13 (now: on six components, see
-Q23.3)?
+The unit identities (multiplier 21 at 7, 64000 at 11 on five components, 81859076 at 13)
+were found by search or linear programming. Entry 38 proves the general shape once
+(`red_generic`: any `s`, any `v`); is there a structural reason for the weights, or a choice
+of reducing units that works for every prime? The inequality of the means with multiplier
+24 at 11 (entry 30) now has a structural proof for 6 and 3 conjugates (sums of squares);
+redo 5 that way.
 
 ## Q21. The second proof of 11 at the reporting standard of 3 to 10
 
 Run the descent directly on the ten-component numbers, or restate the general one without
 finite sets of roots and without ideals. With the real descent there is a third option: redo
-11 on five components (Q23).
+11 on five components (Q27, smaller items). The same question now applies to 7 and 13 by the
+real descent: the audit reports ideals and modules (427 constants) under them, all from
+`Fermat/Kummer/RealDescent.lean`.
 
 ## Q18. Remove the last reported dependency from 3, 5 and 7
 

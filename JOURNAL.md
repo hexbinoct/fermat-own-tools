@@ -55,11 +55,16 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   `RealCyclotomic.lean`, `RealClassNumber.lean`, `RealPrincipalPrime.lean`). 12 primes need a
   generator at 23, 208 at 29, 543 at 31. Classical in substance.
 - This route ends at 31: 37 is irregular and the lemma on units fails there.
+- Exponent 13 is proved on numbers built from whole numbers (entries 37, 38): sextuples of
+  integers with an explicit multiplication, division with remainder from a kernel-checked
+  certificate in which units weight the trace form, all units by a reduction identity, the
+  unit lemma by a truncated logarithm, then the descent of entry 33
+  (`Fermat/Thirteen/Six/`). The audit finds nothing foreign under it.
 - Exact remaining gap, as a Lean theorem: Case II for primes from 37 to 1,000,000, and
   everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`). Resting only on
-  proofs built from whole numbers, the gap starts at 13
-  (`fermatLastTheorem_of_gap_13_1000000`).
-- First open exponent: **37**. With numbers built from whole numbers it is **13**. With
+  proofs built from whole numbers, the gap starts at 17
+  (`fermatLastTheorem_of_gap_17_1000000`).
+- First open exponent: **37**. With numbers built from whole numbers it is **17**. With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
 
@@ -86,9 +91,10 @@ removed from there and recorded here, in the entry of its round.
 | Q16 | `x⁵ + y⁵ = 2z⁵` with `5 ∤ z`, through numbers with four components | entry 26 |
 | Q17 | The `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` on plain pairs | entry 27 |
 | Q19 | Exponents 13, 17, 19 by the borrowed route | entry 32 |
+| Q23 | Exponent 13 on numbers built from whole numbers | entries 34, 36, 37, 38 (`Fermat/Thirteen/Six/`) |
 
-Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q23, Q24, Q25,
-Q26 (see `QUEUE.md`).
+Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q24, Q25, Q26,
+Q27 (see `QUEUE.md`).
 
 ## Log
 
@@ -1574,3 +1580,99 @@ cell. All certificate files: about 3 minutes on four cores.
 `experiments/path_w_units_cert.py`, bound 35, 234 small units), the unit lemma (planned by a
 truncated logarithm, `experiments/path_w_log.py`: the matrix is invertible modulo 13), and
 the assembly.
+
+### 38. 2026-12-08: exponent 13 from numbers built from whole numbers (Q23, done)
+
+**Result.** `Fermat.Thirteen.Six.caseII_thirteen_six` and `fermatLastTheoremThirteen_six`
+(`Fermat/Thirteen/Six/Main.lean`), and with them `fermatLastTheoremFor_le_sixteen` and
+`fermatLastTheorem_of_gap_17_1000000` (`Fermat/Thirteen/Six/Frontier.lean`): with proofs
+built from whole numbers, every exponent from 3 to 16 is done and the gap starts at 17.
+Standard axioms; full `lake build` passes (18,868 jobs).
+
+The audit finds **nothing foreign** under `caseII_thirteen_six` (12,818 constants): no real
+numbers, no analysis, no number fields, no polynomials. Reported: ideals and modules 427 (the
+bookkeeping of the general descent), `ZMod` 14, cardinals/Zorn 78. Under the full theorem
+for exponents 3 to 16 the reported items are those of the earlier whole-number proofs.
+
+**Not Fermat's tools.** The numbers are sextuples of integers with a multiplication table;
+the proof is Kummer's for the regular prime 13, run in the real subfield (entry 33), with
+every borrowed theorem replaced by a computation on sextuples. Classical in substance
+throughout.
+
+The four inputs of the descent (`RealSetting 13 6`), as they ended up:
+
+**1. Unique factorisation**: division with remainder, entry 37.
+
+**2. All units** (`Units.lean`, 831 lines; a worker from a brief; built and audited here).
+Every unit is `±η₂^a η₃^b η₄^c η₅^d η₆^e`, `η_a = (ζ^a − ζ^(−a))/(ζ − ζ^(−1))` (`unit_eq`).
+
+- The reduction identity (`reduction_identity`), with the exact weights of
+  `experiments/path_w_units_cert.py`:
+  `383958·T(u)T(y) + Σ_i k_i Σ_j [T(u·s_ij) − T(u)]·T(v_j·y) + Σ_d A_d·T(u·y^(d)) = 81859076·T(uy)`,
+  `k = (326, 367, 27, 36, 367)`, thirty reducing units `s_ij` (five units and their
+  conjugates) and the six conjugates `v_j` of one multiplier with `T = 2689`. So a unit that
+  the thirty cannot make smaller has `T(u)·T(1/u) ≤ 1279 < 36²`.
+- Proved not by expanding in twelve variables (that works but takes five minutes and
+  6.6 GB) but from the trace identity once, for arbitrary `s` and `v` (`red_generic`), and
+  three numerical checks per reducing unit.
+- `T(x) ≤ 35` forces `|x_i| ≤ 2` (`13·x_i² ≤ 3·T(x)`); in that box of 15,625 sextuples 342
+  have `T ≤ 35`: 234 units, each `±` a word of length at most 6 in the `η` (a table,
+  checked by multiplying out), and 108 with norm 13, 25, 27, 53, 64 or 79 in absolute value.
+- At 7 one reducing unit and multiplier 21 were enough; at 11 (entry 30) twenty reducing
+  units and 64000.
+
+**3. The lemma on units** (`Kummer.lean`, 380 lines; same worker): a unit congruent to a
+whole number modulo 13 is a 13th power (`kummer`). By a truncated logarithm instead of the
+cumulants of entry 32 or a table of `13⁵` products:
+
+- `Λ(x) = 60x − 30x² + 20x³ − 15x⁴ + 12x⁵` (60 times the series of `log(1 + x)` up to degree
+  5). `Λ(x + y + xy) − Λ(x) − Λ(y)` has 15 terms, all of total degree at least 6 (`Λ_add`).
+  For `x, y` divisible by `μ = 2 − t₁` each term is divisible by `μ⁶ = 13·unit`. So
+  `w ↦ Λ(w − 1)` turns products of numbers `≡ 1 (mod μ)` into sums modulo 13.
+- The values at `η_a^12`, `a = 2..6`, are five sextuples modulo 13 whose first five columns
+  form an invertible matrix modulo 13 (inverse given, `rem_eq_zero`). That is "13 is a
+  regular prime" in the form this proof needs.
+- For a unit `u ≡ k`: `u^12 ≡ 1 (mod 13)`, so its logarithm vanishes modulo 13; writing
+  `u = ±z^13·Π η_a^(r_a)` with `0 ≤ r_a < 13`, the logarithm is `Σ r_a V_a`; hence all
+  `r_a = 0`.
+- Classical argument (the 13-adic logarithm), cut at degree 5 so that only whole numbers
+  appear. It should work for any regular prime with the series cut at `(p − 3)/2`.
+
+**4. The inequality of sizes**: entry 34, from the six conjugations and the trace form.
+
+**5. The assembly** (`Main.lean`, written here). `μ = 2 − t₁` of norm 13, `c_j = 2 − t_j`,
+the units `c_j/μ` and `(c_i − c_j)/μ` in two tables checked by the kernel, and
+`x¹³ + y¹³ = (x + y)(A⁶ − 13A⁵B + 65A⁴B² − 156A³B³ + 182A²B⁴ − 91AB⁵ + 13B⁶)`, `A = (x + y)²`,
+`B = xy`, from the six symmetric functions of the `c_j` (`factor_generic`).
+
+**Size.** Hand-written or worker-written Lean for 13: 3,172 lines in eight files, plus the
+generated certificate (1.1 MB of source in 18 files); 129 MB compiled in all. About 3 minutes for
+the certificate and 2 minutes for the rest on four cores.
+
+**What it changes.**
+
+- The first open exponent with numbers built from whole numbers moves from 13 to **17**.
+  With borrowed theorems it is 37; with Fermat's tools 11.
+- Entry 30 ended with "division with remainder by this method does not reach 13". It does,
+  once units are allowed to weight the trace form. Whether the same device reaches 17
+  (eight components) is the next question: there the prime 2 has norm 16, so the limit
+  on the norm is no longer "below 1 means zero" alone; and at 23 the real numbers still have
+  unique factorisation, but whether they divide with remainder is not known to me.
+- Three tools came out of it that do not depend on 13: the inequality of sizes from sums of
+  squares (any exponent), the unit lemma by a truncated logarithm (any regular prime, by
+  the look of it), and division by unit-weighted cells with a kernel-checked certificate.
+
+**Snags.**
+
+- The audit caught real numbers under the first version: `NoZeroDivisors ℤ` had been found
+  through the norm on `ℤ` again (entry 20), in one line of `div_rem_sq`. The files on
+  sextuples now remove that instance at the top. Without the audit this would have gone
+  unnoticed: the statement and the proof text mention nothing real.
+- Unification traps with products of sextuples, several kinds (listed in the files): Lean
+  unfolds the multiplication rule when two products are written differently, and does not
+  come back. `exact` of a general lemma at sextuple arguments fell into it in `factor`; the
+  way out was `linear_combination` with the general lemma as a hypothesis.
+- `omega` uses every hypothesis in the context; leftover equations made a trivial goal time
+  out.
+- Kernel memory is released only when a declaration ends; about 0.5 MB per multiplication
+  of sextuples.

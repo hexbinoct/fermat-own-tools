@@ -57,3 +57,4 @@ import Fermat.Seven.NoRelation
 import Fermat.Seven.Triple.Main
 import Fermat.Kummer.AmGm
 import Fermat.Thirteen.Six.Euclid
+import Fermat.Thirteen.Six.Frontier

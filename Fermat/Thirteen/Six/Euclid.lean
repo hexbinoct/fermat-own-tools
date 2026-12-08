@@ -66,6 +66,9 @@ of signs.
    `IsPrincipalIdealRing R6` follows.
 -/
 
+-- keep `NoZeroDivisors ℤ` from being found through the norm on `ℤ` with values in `ℝ`
+attribute [-instance] NormMulClass.toNoZeroDivisors
+
 namespace Fermat.Thirteen.Six
 
 /-! ### Being close to a multiple of `m`, and what does not change it -/

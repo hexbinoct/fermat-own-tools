@@ -35,6 +35,15 @@ product, and proves both facts with whole numbers only: division with remainder,
 explicit list of all units. The audit finds no real numbers and no number fields under the
 second proof. With it every exponent from 3 to 12 is done.
 
+**Exponent 13 is proved from numbers built from whole numbers as well** (`Fermat/Thirteen/Six/`):
+sextuples of integers with an explicit multiplication, on which the descent on the real
+half is run. Division with remainder, which the method of 11 could not reach at 13, comes
+from a certificate of 70,823 inequalities that the Lean kernel evaluates: the trace form is
+weighted by units. All units are found by a reduction identity, and the lemma on units by a
+logarithm cut at degree 5. The audit finds no real numbers, no number fields and no
+polynomials under it. With it every exponent from 3 to 16 is done by proofs built from
+whole numbers.
+
 **Exponents 13, 17 and 19 are proved and machine-checked as well, with borrowed theorems
 only.** They go the same way as the first proof of 11, on Mathlib's number fields: unique
 factorisation from Minkowski's bound and an explicit generator for one prime factor of each
@@ -53,7 +62,7 @@ three. It is classical in substance (Kummer's proof in the real subfield). With 
 exponent from 3 to 36 is done. This route ends at 31: 37 is the first irregular prime and the
 lemma on units fails there.
 
-**The first open exponent is 37.** With numbers built from whole numbers it is 13; with
+**The first open exponent is 37.** With numbers built from whole numbers it is 17; with
 Fermat's tools alone it is still 11.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
@@ -83,6 +92,11 @@ historical discussion should be read with ordinary care.
 | Numbers with ten whole-number components (11th roots of unity), built from scratch: **division with remainder**, hence unique factorisation | `Fermat/Zeta11/Euclid.lean` `Z11.div_rem` |
 | **All units** of the ten-component numbers: `±ζ^k·η₂^a·η₃^b·η₄^c·η₅^d` with four explicit units `η` | `Fermat/Zeta11/Units.lean` `Z11.unit_form` (real units: `Fermat/Zeta11/RealUnits.lean` `R5.real_unit_eq`) |
 | The unit lemma at 11 on those numbers: a unit congruent to a whole number modulo 11 is an 11th power | `Fermat/Zeta11/Units.lean` `Z11.kummer` |
+| **Exponent 13**, complete, by the descent on sextuples of whole numbers (six-component numbers built from scratch; no real numbers, no number fields, no polynomials) | `Fermat/Thirteen/Six/Main.lean` `caseII_thirteen_six`, `fermatLastTheoremThirteen_six` |
+| Every exponent 3 ≤ n ≤ 16 by proofs built from whole numbers; the gap for such proofs: Case II for primes 17 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Thirteen/Six/Frontier.lean` `fermatLastTheoremFor_le_sixteen`, `fermatLastTheorem_of_gap_17_1000000` |
+| Sextuples of integers with the multiplication of `ζ^k + ζ^(−k)` (13th roots of unity): **division with remainder** (from a kernel-checked certificate in which units weight the trace form), hence unique factorisation | `Fermat/Thirteen/Six/Euclid.lean` `div_rem`; certificate `CellUnits.lean`, `Cells1.lean` … `Cells16.lean`; check `CellCheck.lean` |
+| **All units** of the sextuples: `±η₂^a η₃^b η₄^c η₅^d η₆^e`; a unit congruent to a whole number modulo 13 is a 13th power (truncated logarithm) | `Fermat/Thirteen/Six/Units.lean` `unit_eq`, `Fermat/Thirteen/Six/Kummer.lean` `kummer` |
+| The inequality of the means for three and for six sums of squares, in any commutative ring | `Fermat/Kummer/AmGm.lean` `isSumSq_amgm_three`, `isSumSq_amgm_six` |
 | **Exponents 13, 17, 19**, complete, by Kummer's route through Mathlib's number fields (not Fermat's tools; real numbers and number fields underneath) | `Fermat/Thirteen/Main.lean`, `Fermat/Seventeen/Main.lean`, `Fermat/Nineteen/Main.lean`: `fermatLastTheorem` in each |
 | Every exponent 3 ≤ n ≤ 22 | `Fermat/Nineteen/Frontier.lean` `fermatLastTheoremFor_le_twentyTwo` |
 | Exact remaining gap: Case II for primes 23 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Nineteen/Frontier.lean` `fermatLastTheorem_of_gap_23_1000000` (resting only on proofs built from whole numbers, from 13 on: `Fermat/Gap.lean` `fermatLastTheorem_of_gap_13_1000000`; without exponent 11, from 11 on: `Fermat/CaseIMillion/Below1000000.lean` `fermatLastTheorem_of_gap_1000000`) |
@@ -203,7 +217,7 @@ the general descent, which the proofs for 3 to 10 do not need.
 | Q | Route H completed for 11: the full-splitting descent, formalised for any odd prime; unique factorisation and the unit lemma proved for 11 | **Exponent 11 proved in Lean, twice.** First with unique factorisation from Minkowski's bound and the unit lemma from Dirichlet's unit theorem, both taken from Mathlib (`Fermat/Eleven/`, `experiments/path_q_eleven.gp`, `path_q_cumulants.py`). Then with ten-component numbers built from scratch, like `Fermat/Zeta5/` for four: division with remainder and the full list of units, whole numbers only (`Fermat/Zeta11/`, `notes/UNITS11.md`, `experiments/path_p_*`, `path_r_moments.py`). Not Fermat's tools either way: the number system is the 19th century's, and the two key identities were found by linear programming. Division with remainder by this method does not reach 13 (the bound that is exactly enough at 11 is too large there). |
 | S | Route Q for 13, 17, 19 with both facts taken from Mathlib's theory and made into certificates: generators of prime ideals found by PARI/GP, one matrix of cumulants per exponent | **Exponents 13, 17, 19 proved in Lean** (`Fermat/Thirteen/`, `Fermat/Seventeen/`, `Fermat/Nineteen/`, `experiments/path_s_principal.gp`). The cost is set by Minkowski's bound: 306, 13,254 and 105,933, hence 5, 103 and 558 primes needing a generator. The route stops here: at 23 unique factorisation fails (class number 3; classical), and the same method applied to ideals would need about 28,000 primes below 9.3 million. The matrix of cumulants is singular exactly at the irregular primes 37, 59, 67, 101, … (computed). |
 
-| T | The descent on the real half: split the cofactor of `x + y` into its `(p − 1)/2` real factors `(x + y)² − c·xy`, `c = 2 − ζ^j − ζ^(−j)`, instead of two (route C) or `p − 1` (route H). Found by asking why route C closes at 5 and not at 7 | **Exponents 23, 29, 31 proved in Lean** (`Fermat/Kummer/RealDescent.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/`, `experiments/path_t_*.gp`). Needs unique factorisation only for the real half, which holds at 23, 29, 31 (and at every prime up to 31), with 12, 208 and 543 primes needing a generator. Route C at 5 is its first case. Classical in substance. Stops at 37, where the unit lemma fails; 41 would need a bound better than Minkowski's (4.9·10⁷). Run on numbers built from whole numbers at 7 (triples, `Fermat/Seven/Triple/`, `experiments/path_u_three.py`): a second proof of exponent 7. At 13 on six components: open. |
+| T | The descent on the real half: split the cofactor of `x + y` into its `(p − 1)/2` real factors `(x + y)² − c·xy`, `c = 2 − ζ^j − ζ^(−j)`, instead of two (route C) or `p − 1` (route H). Found by asking why route C closes at 5 and not at 7 | **Exponents 23, 29, 31 proved in Lean** (`Fermat/Kummer/RealDescent.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/`, `experiments/path_t_*.gp`). Needs unique factorisation only for the real half, which holds at 23, 29, 31 (and at every prime up to 31), with 12, 208 and 543 primes needing a generator. Route C at 5 is its first case. Classical in substance. Stops at 37, where the unit lemma fails; 41 would need a bound better than Minkowski's (4.9·10⁷). Run on numbers built from whole numbers at 7 (triples, `Fermat/Seven/Triple/`, `experiments/path_u_three.py`): a second proof of exponent 7. And at 13 (sextuples, `Fermat/Thirteen/Six/`, `experiments/path_w_*`): **exponent 13 from whole numbers**. There the nearest lattice point in the trace form is not near enough (a point at distance 455/72 > 6); multiplying by a unit first brings every point within the limit, and a certificate of 70,823 cell inequalities, evaluated by the kernel, proves it. At 17 on eight components: open. |
 
 A plain-language account of the exponent 7 proof is in [`EXPONENT7.md`](EXPONENT7.md).
 
@@ -223,7 +237,9 @@ Without Docker, on Linux: `bash tools/setup_native.sh` installs
 runs the full build.
 
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean` are generated by
-`tools/gen_zeta11_basic.py`. Everything under `Fermat/Thirteen/`, `Fermat/Seventeen/` and
+`tools/gen_zeta11_basic.py`. `Fermat/Thirteen/Six/{CellUnits,Cells1 … Cells16,CellsAll}.lean`
+are generated by `tools/gen_six_division.py`, which compiles and runs
+`experiments/path_w_cells.c` (needs a C compiler); they take about three minutes to check. Everything under `Fermat/Thirteen/`, `Fermat/Seventeen/` and
 `Fermat/Nineteen/` except `Nineteen/Frontier.lean` is
 generated by `tools/gen_unit_cert.py <p> <Name>` and `tools/gen_pid.py <p> <Name>` (the second
 needs PARI/GP). The 28 files of principal primes for 19 take about five minutes to check and

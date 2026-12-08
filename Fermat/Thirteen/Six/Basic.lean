@@ -89,6 +89,9 @@ multiplication, and for a product of six factors (such as `prodConj`) it does no
 Rewrite to the same written form with `rw` or `simp only` (as in `conj6` below), or use `ring`.
 -/
 
+-- keep `NoZeroDivisors ℤ` from being found through the norm on `ℤ` with values in `ℝ`
+attribute [-instance] NormMulClass.toNoZeroDivisors
+
 namespace Fermat.Thirteen.Six
 
 @[simp] theorem zero_x0 : (0 : R6).x0 = 0 := rfl
