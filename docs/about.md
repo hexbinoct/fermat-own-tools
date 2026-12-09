@@ -39,6 +39,10 @@ entry says so and says that it was not checked against the literature.
 **The project does not end.** There is no claim that Fermat's Last Theorem will be proved
 this way. The interest is in where each elementary method stops, and why.
 
+**Where this is published.** <https://hexbinoct.github.io/fermat-own-tools/>, built by GitHub
+Pages from the folder `docs/` of the repository
+<https://github.com/hexbinoct/fermat-own-tools>.
+
 **Where the rest is.**
 
 - [`README.md`]({{ site.repository }}/blob/main/README.md): what is proved, with file names.
