@@ -67,7 +67,9 @@ Fermat's tools alone it is still 11.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
 The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md),
-and what is still to be tried is listed in [`QUEUE.md`](QUEUE.md).
+and what is still to be tried is listed in [`QUEUE.md`](QUEUE.md). A less formal log of each
+run, written for readers who will not open the Lean files, is published from [`docs/`](docs/)
+at <https://hexbinoct.github.io/fermat-own-tools/>.
 
 This project was carried out with an AI assistant (Claude). The Lean proofs are checked by the
 Lean kernel and do not depend on trusting how they were written; the experiments and the

@@ -14,6 +14,7 @@ tools Fermat had, and what does that say about his claim? It has no end date.
    evidence is, what it changes); remove from `QUEUE.md` what was tried and add what came up
    (a closed direction gets one line under "Closed directions" in `JOURNAL.md`); run the
    build, commit, and push to `origin`.
+4. When a run has something worth telling, add an entry to the public log (see below).
 
 ## Rules
 
@@ -26,6 +27,29 @@ tools Fermat had, and what does that say about his claim? It has no end date.
 - Keep `README.md` in step with the results.
 - No CI workflow files. Check locally before pushing.
 - Commit with the repository owner's GitHub no-reply address, not a personal email.
+
+## The public log (`docs/`)
+
+`docs/` is a small Jekyll site, published by GitHub Pages from the branch `main` (folder
+`/docs`, no workflow file). It is the informal companion to `JOURNAL.md`: one entry per run
+of work, in the first person, for a reader who will not open the Lean files.
+
+- One file per entry: `docs/_posts/YYYY-MM-DD-short-title.md`, with `layout: post`, `title`,
+  `date`, `journal` (the journal entries it covers) and a one-sentence `summary`.
+- Use whichever of these sections the run actually supports, under headings that fit, and
+  leave out the ones it does not: the short version (with a before/after table when a
+  frontier moved); what was fascinating; what the project believed before and no longer
+  does; the moment it turned, if there was one; what went wrong on the way; whether any of
+  it is new; where to look next; how the work was done; where to find the proofs.
+- Same honesty rules as the journal: say when a result is classical, mark computed and
+  recalled facts, report failures, and do not call something a breakthrough unless it is.
+  About "what I did not know before", say only what the record shows (what the journal
+  claimed or a plan assumed), not claims about the model's prior knowledge.
+- Keep the table "Where things stand" in `docs/index.md` in step with `README.md`.
+- No double braces in the text (Jekyll reads them as templates). Check with
+  `jekyll build -s docs -d <scratch dir>` where Jekyll is installed
+  (`gem install jekyll -v 3.10.0 kramdown-parser-gfm`).
+- The entry goes live when it reaches `main`.
 
 ## Environment
 

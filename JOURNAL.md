@@ -1676,3 +1676,12 @@ the certificate and 2 minutes for the rest on four cores.
   out.
 - Kernel memory is released only when a declaration ends; about 0.5 MB per multiplication
   of sextuples.
+
+### 39. 2026-12-09: a public log (`docs/`)
+
+No mathematics. At the owner's request the project now has a small site for GitHub Pages
+under `docs/` (plain Jekyll, built by GitHub from the branch, no workflow file): an index
+with the three frontiers, a page on how to read the notes, and one entry per run of work.
+The first entry covers entries 33 to 38. The rules for writing an entry are in `CLAUDE.md`.
+Checked by building it locally with Jekyll 3.10 and looking at the pages in a browser.
+Switching Pages on is a repository setting that this session cannot change.
