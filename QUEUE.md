@@ -77,6 +77,14 @@ What has to be done:
   - a different finite argument for "reduced units are few" that does not enumerate all
     numbers with small `T` (for instance: enumerate by the logarithms, that is, by words
     in the `η`, and prove that every small unit is near a word).
+  - (ideas of 2026-12-10, second session) the norm through the tower of subfields: at 19
+    the product `x·σ³x·σ⁶x` lies in the cubic subfield (three distinct components), so the
+    last step is a cubic norm form instead of two more nine-component products;
+  - a non-unit usually has a prime factor of degree one: a certificate `(q, r)` per
+    number, `r` a root of the minimal polynomial modulo `q`, and one linear form modulo
+    `q` to evaluate (about 40 operations instead of 1000); the full norm only for the rest;
+  - measure first what an operation costs in the kernel with natural numbers modulo a
+    large prime instead of integers.
 - **The inequality of the means for nine**: from three threes (`isSumSq_amgm_three`, with
   its factor 2).
 - **The unit lemma**: `Λ` cut at degree 8, denominator `lcm(1..8) = 840`, an 8 × 8 matrix
