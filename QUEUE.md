@@ -51,48 +51,61 @@ follow.
   certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for every
   exponent from 5 to 31.
 
-## Q28. Exponent 19 on numbers built from whole numbers (next)
+## Q29. All units at 23 without enumerating small numbers (next)
 
-State after entry 40: 17 is done on eight components (`Fermat/Seventeen/Eight/`), with unique
-factorisation from Hermite's inequality (`Fermat/Lattice/`). 19 would be the same on nine
-components (`g = 2`, basis `t₁, t₂, t₄, t₈, t₃, t₆, t₇, t₅, t₉`). What carries over as it is: the
-general theorem on ideals, the descent, the generators (`tools/gen_real_core.py`,
-`gen_real_main.py` are written for any `p`, the second with 17 still spelled out in places).
-What has to be done:
+State after entry 41: 13, 17 and 19 are done on numbers built from whole numbers. At 23
+(eleven components) unique factorisation is cheap (Hermite's bound 32,869, 315 primes; the
+generators are not searched yet), the unit lemma and the descent carry over, and the list of
+all units is out of reach: the linear certificate gives `T(u)·T(1/u) ≤ 4.9·10⁶`, so
+`T ≤ 2,214`, about 3·10¹⁰ numbers (estimated), against 298,418 at 19.
 
-- **Unique factorisation**: cheap. Bound 1174; the residue fields with at most 1174
-  elements have 343, 512 or a prime `q ≡ ±1 (mod 19)` of them; 21 primes (2, 7, 37, 113, 151,
-  191, 227, 229, 379, 419, 457, 569, 571, 607, 647, 683, 761, 797, 911, 1063, 1103), each with
-  a number of that norm in the box `−1..1` (computed, `experiments/path_x_real.py 19`). The
-  file is `Seventeen/Eight/Principal.lean` with other numbers.
-- **All units**: the obstacle. The idealised linear programme gives `T(u)·T(1/u) ≤ 83,427`,
-  so `T ≤ 288` (computed, `experiments/path_x_units_lp.py` and its variants). By volume
-  that is about three million numbers, 160,000 to 300,000 up to sign and conjugation
-  (estimated). At 30 ms per number in the kernel: two hours of computation, half an hour on
-  four cores. Candidates, in this order:
-  - make the kernel search cheaper: natural-number arithmetic (the kernel computes those
-    natively; integers cost about 30 µs per operation), and a cheap test before the norm
-    (a number divisible by a prime of degree one is not a unit: one linear form modulo `q`);
-  - lower the bound: the programme uses one multiplier; try two, or weights on `T(u^k)`;
-  - a different finite argument for "reduced units are few" that does not enumerate all
-    numbers with small `T` (for instance: enumerate by the logarithms, that is, by words
-    in the `η`, and prove that every small unit is near a word).
-  - (ideas of 2026-12-10, second session) the norm through the tower of subfields: at 19
-    the product `x·σ³x·σ⁶x` lies in the cubic subfield (three distinct components), so the
-    last step is a cubic norm form instead of two more nine-component products;
-  - a non-unit usually has a prime factor of degree one: a certificate `(q, r)` per
-    number, `r` a root of the minimal polynomial modulo `q`, and one linear form modulo
-    `q` to evaluate (about 40 operations instead of 1000); the full norm only for the rest;
-  - measure first what an operation costs in the kernel with natural numbers modulo a
-    large prime instead of integers.
-- **The inequality of the means for nine**: from three threes (`isSumSq_amgm_three`, with
-  its factor 2).
-- **The unit lemma**: `Λ` cut at degree 8, denominator `lcm(1..8) = 840`, an 8 × 8 matrix
-  modulo 19.
-- **23** after that: bound 32,869 for unique factorisation (315 primes, fine), but the unit search by enumeration is out of reach (estimated: hundreds of
-  millions of numbers). 23 needs the "different finite argument" above.
+What is known about the loss (entry 41; numerical, not proofs):
 
-Smaller items in the same line:
+- a unit that no unit of a large pool makes smaller has `T ≤ 11.1, 17.9, 20.9` at 13, 17, 19;
+  the certificates prove 35, 136, 288;
+- the identity proves "every conjugate `a_j` of `u²` is at least `T(u)/K`", and that is
+  tight for the cone of unreduced profiles; the loss is in `Σ 1/a_j ≤ n·K/T` and in the
+  square root.
+
+Candidates:
+
+- **Use flatness with the norm directly, piece by piece.** `a_j ≥ T/K` for all `j` and
+  `Π a_j = 1`. Sharper: lower bounds for sums over subsets, `a_j + a_k ≥ T/K₂` with `K₂`
+  much smaller than `K/2` (only one conjugate can be very small), from the same kind of
+  identity with a multiplier concentrated on two conjugates; then
+  `Σ 1/a_j ≤ K/T + (n−1)·(something like K₂/T)`. Each `K_m` is a linear programme. Expected
+  gain: the factor `n` (so `√n` in `T`): from 288 to about 100 at 19. Not enough for 23
+  alone, but cheap to try.
+- **A potential that sees the product.** The certificate has to use `Π a_j = 1` beyond
+  `T(u)·T(1/u)`. Tried and failed: products of "`Ψ = Σ a_j/a_k` does not decrease" with one
+  ratio, with and without squares of differences as slack (structural reason in entry 41).
+  Not tried: general positive semidefinite slack (a semidefinite programme instead of a
+  linear one); multipliers that are products of two ratios (degree three in the ratios);
+  the norm inequality `Nm(α + β) ≥ Nm(α) + Nm(β)` for sums of squares (already in
+  `Fermat/Kummer/Conjugations.lean` in a weaker form) applied to a decomposition of `u²`.
+- **Extreme rays.** The profiles that the pool does not reduce form a polyhedral cone;
+  `T/geometric mean` is largest on an extreme ray. Enumerate the rays (eleven dimensions,
+  some hundreds of inequalities) and look at what the worst rays are; a certificate may be
+  readable from them.
+- **Saturation instead of enumeration.** The circular units `C` have finite index in all
+  units `E`. `C` is `ℓ`-saturated (no `ℓ`-th root outside `C`) as soon as `n − 1` characters
+  modulo primes separate `C/C^ℓ`: a finite check per `ℓ`. Missing: a whole-number bound for
+  the primes `ℓ` that can divide the index. From the first stage every class of `E/C` has a
+  representative with `T(u)·T(1/u) ≤ B`; turning that into "the index is at most `I`" needs
+  a count of such units that does not enumerate numbers.
+- **Cheaper search** (if the bound comes down to something like `T ≤ 500` at 23): the
+  design of entry 41 scales linearly; its cost is about 3 ms per number.
+
+Smaller items:
+
+- `Nineteen/Nine/Main.lean` and `Seventeen/Eight/Main.lean` take five and three minutes,
+  most of it norms of the units `(c_i − c_j)/μ` through the slow norm; use `nmf`.
+- The search at 19 takes four minutes; the certificates of kind 1 recompute the `τ_k` for
+  every number (61,334 numbers share the nine homomorphisms modulo 37). A table for the
+  small primes would cut it by half (estimated).
+- 17 with the new kind of search (no norms, no table of words): 74 seconds now; not needed.
+
+Smaller items from entry 40, still open:
 
 - 13 no longer needs the division certificate (entry 40). Decide whether the 129 MB of
   cells stay in the default build (they prove more: division with remainder).

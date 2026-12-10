@@ -73,7 +73,8 @@ and `lake env lean <file>` for one file. PARI/GP comes from the system packages 
 
 There are two build targets. `lake build` checks `Fermat.lean`: everything except the three
 large sets of certificates (19 on the full system, 29 and 31) and the two frontier files that
-rest on them. It takes about ten minutes on a new machine after the downloads.
+rest on them. It takes about twenty minutes on a new machine after the downloads (the unit
+search for 19 and the two main files for 17 and 19 are half of it).
 `lake build Fermat FermatHeavy` checks everything (about half an hour, 8 GB compiled); the
 list of what is left out of the default is in `FermatHeavy.lean`. A claim counts as proved
 when the target that contains it passes. Run the second target before pushing any change to
@@ -81,10 +82,11 @@ when the target that contains it passes. Run the second target before pushing an
 `Fermat/Kummer/` they import; otherwise the default target is enough.
 Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/GermainPlan/Lists.lean`,
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean`, `Fermat/{Thirteen,Seventeen,Nineteen}/`
-(except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/` and
-`Seventeen/Eight/`),
+(except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/`,
+`Seventeen/Eight/` and `Nineteen/Nine/`),
 `Fermat/Thirteen/Six/{CellUnits,Cells*,CellsAll}.lean`,
-`Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean` and
+`Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean`,
+`Fermat/Nineteen/Nine/{Core,UnitCheck,UnitReds,UnitTab*,Main}.lean` and
 `Fermat/{TwentyThree,TwentyNine,ThirtyOne}/` (except `ThirtyOne/Frontier.lean`) are generated
 by the scripts in `tools/`; change the generator, not the output. Do not run two `lake env lean`
 checks at once in a cloud session: each loads all of Mathlib and one gets killed for memory. Write `.gp` files with an
@@ -96,3 +98,7 @@ at the top of such files when they import all of Mathlib (twice the real numbers
 through that instance without any trace in the source). Large kernel computations
 (`decide +kernel`) hold their memory until the declaration ends: cut them into several
 theorems, keep those files free of Mathlib imports, and set `Elab.async false` in them.
+The kernel is slow per operation (about 25 µs on integers, 5 to 10 µs on natural numbers) and
+a recursion with a large natural number as fuel is quadratic: design kernel checks around
+few operations and natural numbers, and give each case a certificate instead of letting the
+kernel search.
