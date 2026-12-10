@@ -58,7 +58,23 @@ on eight components (`t_k = ζ^k + ζ^(−k)`, `ζ` a 17th root of unity; 3 is a
 `ζ ↦ ζ³` is an eight-cycle on the `t_k`). What carries over unchanged: the inequality of sizes
 (entry 34), the descent (entry 33), the shape of the arithmetic file. What has to be found:
 
-- **Unique factorisation.** Does the unit-weighted trace form still give division with
+- **Unique factorisation, by short vectors instead of division** (idea of 2026-12-10, to be
+  tried first). Hermite's inequality: a positive form of determinant `D` on a lattice of
+  rank `n` takes a nonzero value `m` with `m^n ≤ (4/3)^(n(n−1)/2)·D`. Its proof is a descent
+  on whole numbers (project away from a shortest vector, induct on the rank). For an ideal of
+  index `N` in the eight-component numbers the trace form has `D = N²·17⁷`, and
+  `|norm|² ≤ (T/8)⁸`, so every ideal contains a number of norm at most `277·N`. From there,
+  without the theory of ideals: an ideal that contains a principal ideal with index at most
+  277 is principal as soon as every maximal ideal with at most 277 residues is principal.
+  The sizes of residue fields are `±1` modulo 17 (or 17): 16, 169, 67, 101, 103, 137, 239,
+  271, 256. So eight primes need a generator (2, 13, 67, 101, 103, 137, 239, 271; all found
+  in the box of components `−1..1`, `experiments/path_x_real.py`). No division with
+  remainder, no cells.
+  To do: Hermite's inequality in Lean for integer matrices; the two general lemmas on
+  ideals; the classification of the maximal ideals with at most 277 residues.
+  The same at 13 gives the bound 24 and no prime at all; at 19 the bound 1174; at 23 about
+  33,000.
+- **Unique factorisation, by division** (fallback). Does the unit-weighted trace form still give division with
   remainder? The limit is `T < 8`. Measure first, as `experiments/path_w_six.py` did: the
   worst case of `min_u dist(u·t)` over the cube, with words in the seven classical units.
   The cube has dimension 8: a grid of side 1/8 has 16.7 million cells, 1.4 million after the
