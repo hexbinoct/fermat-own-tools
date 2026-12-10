@@ -1,11 +1,11 @@
-"""Generate `Fermat/Seventeen/Eight/Main.lean`: exponent 17 by the descent on eight components.
+"""Generate `Main.lean` for the descent on the real numbers at 17 (eight components) or 19 (nine).
 
-    python3 tools/gen_real_main.py
+    python3 tools/gen_real_main.py [17 | 19]
 
 The file proves what `Fermat/Kummer/RealDescent.lean` asks of a number system
-(`RealSetting 17 8 μ c |Nm|`) from the files next to it, and states the theorem. The explicit
+(`RealSetting p n μ c |Nm|`) from the files next to it, and states the theorem. The explicit
 quotients `c_j / μ`, `(c_i − c_j) / μ` and the symmetric functions of the `c_j` are computed
-here (the same numbers as `experiments/path_x_log.py 17` prints) and checked in Lean by the
+here (the same numbers as `experiments/path_x_log.py p` prints) and checked in Lean by the
 kernel. Change this generator, not its output.
 """
 import os
@@ -16,11 +16,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "experiments"))
 from path_x_real import Real
 
-P = 17
+P = int(sys.argv[1]) if len(sys.argv) > 1 else 17
 R = Real(P)
 N = R.n
-NS = "Fermat.Seventeen.Eight"
-OUT = os.path.join(HERE, "..", "Fermat", "Seventeen", "Eight", "Main.lean")
+CFG = {17: dict(dir=("Seventeen", "Eight"), ty="R8", tuples="octuples", num="eight", prime="seventeen",
+                prev="`Fermat/Thirteen/Six/Main.lean` does for sextuples at 13",
+                pid="(Hermite's inequality and eight primes; no division with remainder)",
+                sup="⁷⁶⁵⁴³²¹", pw17="¹⁷", prod="rw [Fin.prod_univ_eight]"),
+       19: dict(dir=("Nineteen", "Nine"), ty="R9", tuples="nonuples", num="nine", prime="nineteen",
+                prev="`Fermat/Seventeen/Eight/Main.lean` does for octuples at 17",
+                pid="(Hermite's inequality and 21 primes; no division with remainder)",
+                sup="⁸⁷⁶⁵⁴³²¹", pw17="¹⁹", prod="rw [Fin.prod_univ_castSucc, Fin.prod_univ_eight]\n  change x ^ 19 + y ^ 19 = (x + y) * (" + " *\n    ".join("((x + y) ^ 2 - c %d * (x * y))" % i for i in range(9)) + ")")}[P]
+D1, D2 = CFG["dir"]
+TY = CFG["ty"]
+NS = f"Fermat.{D1}.{D2}"
+OUT = os.path.join(HERE, "..", "Fermat", D1, D2, "Main.lean")
+SUPN = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 
 
 def r8(x):
@@ -64,8 +75,8 @@ def main():
                 pr = R.mul(pr, c[i])
             tot = R.add(tot, pr)
         es.append(R.as_int(tot))
-    poly = " ".join(("− " if k % 2 else "+ ") + f"{es[k - 1]}A{'⁷⁶⁵⁴³²¹'[k - 1] if k < N - 1 else ''}"
-                    + (f"B{'¹²³⁴⁵⁶⁷⁸'[k - 1]}" if k > 1 else "B") for k in range(1, N))
+    poly = " ".join(("− " if k % 2 else "+ ") + f"{es[k - 1]}A{SUPN[N - k] if N - k > 1 else ''}"
+                    + (f"B{SUPN[k]}" if k > 1 else "B") for k in range(1, N))
     L = []
     L.append(f"""import Fermat.Seventeen.Eight.Principal
 import Fermat.Seventeen.Eight.Kummer
@@ -94,7 +105,8 @@ of a number system, as `Fermat/Thirteen/Six/Main.lean` does for sextuples at 13:
 * the prime above 17: `μ = 2 − t₁`, of norm 17, with `μ⁸ = 17·unit` (`Basic.lean`);
 * the eight numbers `cⱼ = 2 − tⱼ`, each `μ` times a unit, and so is each difference, and the
   factorisation `x¹⁷ + y¹⁷ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`, with `A = (x + y)²`, `B = xy` and
-  the product equal to `A⁸ {poly} + {es[-1]}B⁸`;
+  the product equal to
+  `A{SUPN[N]} {poly} {'+' if N % 2 == 0 else '−'} {es[-1]}B{SUPN[N]}`;
 * every number is a whole number modulo `μ`, and `μ` divides a whole number only if 17 does;
 * the size `|Nm|` and the one inequality between sizes, from the eight conjugations and the
   trace form (`conj8`, through `Fermat/Kummer/Conjugations.lean`).
@@ -189,7 +201,7 @@ set_option maxRecDepth 8000 in
 /-- `x¹⁷ + y¹⁷ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/
 theorem factor (x y : R8) :
     x ^ {P} + y ^ {P} = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
-  rw [Fin.prod_univ_eight]
+  {CFG['prod']}
   have h := factor_generic x y {' '.join(f'(c {i})' for i in range(N))}
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
@@ -249,8 +261,30 @@ end {NS}
 
 #print axioms {NS}.caseII_seventeen_eight
 #print axioms {NS}.fermatLastTheoremSeventeen_eight""")
+    txt = "\n".join(L) + "\n"
+    if P == 19:
+        for a, b in [("`Fermat/Thirteen/Six/Main.lean` does for sextuples at 13",
+                      "`Fermat/S-eventeen/E-ight/Main.lean` does for o-ctuples at 1-7"),
+                     ("Fermat.Seventeen.Eight", "Fermat.Nineteen.Nine"),
+                     ("Fermat/Seventeen/Eight", "Fermat/Nineteen/Nine"),
+                     ("eight primes", "21 primes"), ("eight integers", "nine integers"),
+                     ("the eight numbers", "the nine numbers"), ("eight conjugations", "nine conjugations"),
+                     ("eight components", "nine components"), ("for eight numbers", "for nine numbers"),
+                     ("octuples", "nine-tuples"), ("The nine-tuples satisfy", "The nine-tuples satisfy"),
+                     ("R8", "R9"), ("17th", "19th"), ("exponent 17", "exponent 19"), ("# Exponent 17", "# Exponent 19"),
+                     ("prime above 17", "prime above 19"), ("of norm 17", "of norm 19"),
+                     ("μ⁸ = 17·unit", "μ⁹ = 19·unit"), ("μ⁸ = 17·κ", "μ⁹ = 19·κ"), ("x¹⁷ + y¹⁷", "x¹⁹ + y¹⁹"),
+                     ("only if 17 does", "only if 19 does"), ("`p = 17`", "`p = 19`"),
+                     ("regular prime 17", "regular prime 19"), ("Case I for 17", "Case I for 19"),
+                     ("is the prime 17", "is the prime 19"),
+                     ("mu_pow_eight", "mu_pow_nine"), ("μ_pow_eight", "μ_pow_nine"),
+                     ("conj8", "conj9"), ("caseII_seventeen_eight", "caseII_nineteen_nine"),
+                     ("fermatLastTheoremSeventeen_eight", "fermatLastTheoremNineteen_nine"),
+                     ("h17", "h19"),
+                     ("S-eventeen/E-ight", "Seventeen/Eight"), ("o-ctuples at 1-7", "octuples at 17")]:
+            txt = txt.replace(a, b)
     with open(OUT, "w") as f:
-        f.write("\n".join(L) + "\n")
+        f.write(txt)
     txt = open(OUT).read().splitlines()
     print(f"wrote {OUT}: {len(txt)} lines, longest {max(len(l) for l in txt)}; symmetric functions {es}")
 

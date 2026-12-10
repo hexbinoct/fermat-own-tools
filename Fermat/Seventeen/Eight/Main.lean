@@ -25,7 +25,8 @@ of a number system, as `Fermat/Thirteen/Six/Main.lean` does for sextuples at 13:
 * the prime above 17: `μ = 2 − t₁`, of norm 17, with `μ⁸ = 17·unit` (`Basic.lean`);
 * the eight numbers `cⱼ = 2 − tⱼ`, each `μ` times a unit, and so is each difference, and the
   factorisation `x¹⁷ + y¹⁷ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`, with `A = (x + y)²`, `B = xy` and
-  the product equal to `A⁸ − 17A⁷B + 119A⁶B² − 442A⁵B³ + 935A⁴B⁴ − 1122A³B⁵ + 714A²B⁶ − 204AB⁷ + 17B⁸`;
+  the product equal to
+  `A⁸ − 17A⁷B + 119A⁶B² − 442A⁵B³ + 935A⁴B⁴ − 1122A³B⁵ + 714A²B⁶ − 204AB⁷ + 17B⁸`;
 * every number is a whole number modulo `μ`, and `μ` divides a whole number only if 17 does;
 * the size `|Nm|` and the one inequality between sizes, from the eight conjugations and the
   trace form (`conj8`, through `Fermat/Kummer/Conjugations.lean`).
