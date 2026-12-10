@@ -153,7 +153,7 @@ structure {name} where""")
     L.append(f"taken in {len(fac)} steps ({' · '.join(str(r) for r in fac)} = {n}). `Basic.lean` proves that it is the norm `Nm`. -/")
     L.append(f"def nmf (x : {name}) : Int :=")
     for nm_, pr in lets[:-1]:
-        L.append(wrap(f"  let {nm_} := {pr}", 4))
+        L.append(wrap(f"  let {nm_} := {pr};", 4))
     L.append(wrap(f"  -({lets[-1][1]}).x0", 4))
     L.append("")
     L.append(f"end {ns}")

@@ -313,7 +313,7 @@ theorem factor (x y : R8) :
 /-! ### Whole numbers modulo `μ` -/
 
 /-- Every number is a whole number modulo `μ`: `t_k ≡ 2`, so `x ≡ 2·(x0 + … + x7)`. -/
-theorem int_mod (x : R8) : ∃ k : ℤ, μ ∣ x - k := ⟨2 * sumc x, INT_MOD_LEMMA x⟩
+theorem int_mod (x : R8) : ∃ k : ℤ, μ ∣ x - k := ⟨2 * sumc x, μ_dvd_sub x⟩
 
 /-- `μ` divides a whole number only if 17 does. -/
 theorem int_dvd (k : ℤ) (h : μ ∣ (k : R8)) : (17 : ℤ) ∣ k := (μ_dvd_intCast k).mp h

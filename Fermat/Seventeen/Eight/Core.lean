@@ -110,8 +110,8 @@ def T (x : R8) : Int := 17 * (x.x0 * x.x0 + x.x1 * x.x1 + x.x2 * x.x2 + x.x3 * x
 /-- The norm, as a plain function with few multiplications: the product of the 8 conjugates,
 taken in 3 steps (2 · 2 · 2 = 8). `Basic.lean` proves that it is the norm `Nm`. -/
 def nmf (x : R8) : Int :=
-  let y := x * (shf (shf (shf (shf x))))
-  let z := y * (shf (shf y))
+  let y := x * (shf (shf (shf (shf x))));
+  let z := y * (shf (shf y));
   -(z * (shf z)).x0
 
 end Fermat.Seventeen.Eight
