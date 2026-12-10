@@ -51,59 +51,59 @@ follow.
   certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for every
   exponent from 5 to 31.
 
-## Q27. Exponent 17 on numbers built from whole numbers (next)
+## Q28. Exponent 19 on numbers built from whole numbers (next)
 
-State after entry 38: 13 is done on sextuples (`Fermat/Thirteen/Six/`). 17 would be the same
-on eight components (`t_k = ζ^k + ζ^(−k)`, `ζ` a 17th root of unity; 3 is a primitive root, so
-`ζ ↦ ζ³` is an eight-cycle on the `t_k`). What carries over unchanged: the inequality of sizes
-(entry 34), the descent (entry 33), the shape of the arithmetic file. What has to be found:
+State after entry 40: 17 is done on eight components (`Fermat/Seventeen/Eight/`), with unique
+factorisation from Hermite's inequality (`Fermat/Lattice/`). 19 would be the same on nine
+components (`g = 2`, basis `t₁, t₂, t₄, t₈, t₃, t₆, t₇, t₅, t₉`). What carries over as it is: the
+general theorem on ideals, the descent, the generators (`tools/gen_real_core.py`,
+`gen_real_main.py` are written for any `p`, the second with 17 still spelled out in places).
+What has to be done:
 
-- **Unique factorisation, by short vectors instead of division** (idea of 2026-12-10, to be
-  tried first). Hermite's inequality: a positive form of determinant `D` on a lattice of
-  rank `n` takes a nonzero value `m` with `m^n ≤ (4/3)^(n(n−1)/2)·D`. Its proof is a descent
-  on whole numbers (project away from a shortest vector, induct on the rank). For an ideal of
-  index `N` in the eight-component numbers the trace form has `D = N²·17⁷`, and
-  `|norm|² ≤ (T/8)⁸`, so every ideal contains a number of norm at most `277·N`. From there,
-  without the theory of ideals: an ideal that contains a principal ideal with index at most
-  277 is principal as soon as every maximal ideal with at most 277 residues is principal.
-  The sizes of residue fields are `±1` modulo 17 (or 17): 16, 169, 67, 101, 103, 137, 239,
-  271, 256. So eight primes need a generator (2, 13, 67, 101, 103, 137, 239, 271; all found
-  in the box of components `−1..1`, `experiments/path_x_real.py`). No division with
-  remainder, no cells.
-  To do: Hermite's inequality in Lean for integer matrices; the two general lemmas on
-  ideals; the classification of the maximal ideals with at most 277 residues.
-  The same at 13 gives the bound 24 and no prime at all; at 19 the bound 1174; at 23 about
-  33,000.
-- **Unique factorisation, by division** (fallback). Does the unit-weighted trace form still give division with
-  remainder? The limit is `T < 8`. Measure first, as `experiments/path_w_six.py` did: the
-  worst case of `min_u dist(u·t)` over the cube, with words in the seven classical units.
-  The cube has dimension 8: a grid of side 1/8 has 16.7 million cells, 1.4 million after the
-  symmetries (16 of them). At 9 ms per cell in the kernel that is 3.5 hours; it needs the
-  check in natural-number arithmetic (the kernel computes those natively) or coarser cells
-  with better bounds, before it is feasible.
-  If division fails or is too costly: Minkowski's bound for the real numbers at 17 is 48.7
-  and only the prime 2 (norm 16) needs a generator (entry 33), so "every ideal is principal"
-  is a small statement there; what is missing is a whole-number substitute for Minkowski's
-  bound (Hermite's inequality gives 277: eight primes).
-- **The inequality of the means for eight conjugates**: from the case 2 three times
-  (`8 = 2·2·2`), as sums of squares.
-- **All units**: a reduction identity by linear programme in eight variables (seven
-  fundamental units), then a finite list.
-- **The unit lemma** by the truncated logarithm: `Λ` cut at degree 7, coefficients with
-  denominator `lcm(1..7) = 420`, a 7 × 7 matrix modulo 17.
-- **No zero divisors**: 2 does not stay prime at 17 (norm 16), so the parity descent of 7 and
-  13 does not apply as it stands; use 3 instead (3 is a primitive root modulo 17, so it stays
-  prime: residues modulo 3, `3⁸ − 1` cases) or deduce it from division with remainder.
+- **Unique factorisation**: cheap. Bound 1174; the residue fields with at most 1174
+  elements have 343, 512 or a prime `q ≡ ±1 (mod 19)` of them; 21 primes (2, 7, 37, 113, 151,
+  191, 227, 229, 379, 419, 457, 569, 571, 607, 647, 683, 761, 797, 911, 1063, 1103), each with
+  a number of that norm in the box `−1..1` (computed, `experiments/path_x_real.py 19`). The
+  file is `Seventeen/Eight/Principal.lean` with other numbers.
+- **All units**: the obstacle. The idealised linear programme gives `T(u)·T(1/u) ≤ 83,427`,
+  so `T ≤ 288` (computed, `experiments/path_x_units_lp.py` and its variants). By volume
+  that is about three million numbers, 160,000 to 300,000 up to sign and conjugation
+  (estimated). At 30 ms per number in the kernel: two hours of computation, half an hour on
+  four cores. Candidates, in this order:
+  - make the kernel search cheaper: natural-number arithmetic (the kernel computes those
+    natively; integers cost about 30 µs per operation), and a cheap test before the norm
+    (a number divisible by a prime of degree one is not a unit: one linear form modulo `q`);
+  - lower the bound: the programme uses one multiplier; try two, or weights on `T(u^k)`;
+  - a different finite argument for "reduced units are few" that does not enumerate all
+    numbers with small `T` (for instance: enumerate by the logarithms, that is, by words
+    in the `η`, and prove that every small unit is near a word).
+- **The inequality of the means for nine**: from three threes (`isSumSq_amgm_three`, with
+  its factor 2).
+- **The unit lemma**: `Λ` cut at degree 8, denominator `lcm(1..8) = 840`, an 8 × 8 matrix
+  modulo 19.
+- **23** after that: bound 32,869 for unique factorisation (315 primes, fine), but the unit search by enumeration is out of reach (estimated: hundreds of
+  millions of numbers). 23 needs the "different finite argument" above.
 
 Smaller items in the same line:
 
-- 11 on five components (`R5` and its units exist in `Fermat/Zeta11/`): division by the
-  trace form alone probably works there (test point 4.45, limit 5); with it, a second proof
-  of 11 from whole numbers by the real descent, about a third the size of the first.
-- Make the cell check run in natural numbers and measure the gain (kernel integers cost
-  about 30 µs per operation).
+- 13 no longer needs the division certificate (entry 40). Decide whether the 129 MB of
+  cells stay in the default build (they prove more: division with remainder).
+- 7 and 11 the same way (bounds from the formula: 2 at 7 on three components, 9 at 11 on
+  five; no prime other than `p` in either case), which would remove the last division arguments from the whole-number proofs, or
+  show that they are the shorter route there.
+- Does the eight-component system divide with remainder at all? The original question of
+  Q27; open, no longer needed. The measurement of `experiments/path_w_six.py` in dimension
+  8 would answer it.
+- 11 on five components (`R5` and its units exist in `Fermat/Zeta11/`): with Hermite's
+  bound, a second proof of 11 from whole numbers by the real descent, about a third the
+  size of the first.
 - State the truncated-logarithm lemma once for all `p` in an abstract setting (a ring with a
   prime `μ`, `μ^n ~ p`, `n = (p − 1)/2`), so that each exponent supplies only its matrix.
+- Generate `Basic.lean`, `Principal.lean`, `Units.lean`, `Kummer.lean` for a given `p` from
+  one script each (they are helper-written for 17, by adaptation from 13; the scratch
+  scripts the helpers used are not in the repository).
+- `Seventeen/Eight/Main.lean` takes nearly three minutes, most of it the 56 norms of
+  `(c_i − c_j)/μ` through the slow norm; use `nmf`.
 
 ## Q26. Relations of Fermat's shape on the curve itself
 
@@ -142,7 +142,8 @@ numbers times a nonzero factor, so that the lemma follows from "`p` divides no
 
 ## Q22. What the reduction identities are
 
-The unit identities (multiplier 21 at 7, 64000 at 11 on five components, 81859076 at 13)
+The unit identities (multiplier 21 at 7, 64000 at 11 on five components, 81859076 at 13,
+106581102786840 at 17)
 were found by search or linear programming. Entry 38 proves the general shape once
 (`red_generic`: any `s`, any `v`); is there a structural reason for the weights, or a choice
 of reducing units that works for every prime? The inequality of the means with multiplier

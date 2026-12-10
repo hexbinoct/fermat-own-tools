@@ -60,11 +60,18 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   certificate in which units weight the trace form, all units by a reduction identity, the
   unit lemma by a truncated logarithm, then the descent of entry 33
   (`Fermat/Thirteen/Six/`). The audit finds nothing foreign under it.
+- Exponent 17 is proved on numbers built from whole numbers (entry 40): eight integers with
+  an explicit multiplication (`Fermat/Seventeen/Eight/`). Unique factorisation no longer
+  comes from division with remainder but from Hermite's inequality on short vectors
+  (`Fermat/Lattice/Hermite.lean`, `Principal.lean`: a descent on whole numbers in place of
+  Minkowski's bound), which leaves eight primes to look at; all units by a reduction
+  identity and a kernel search over 9,078 numbers; the unit lemma by a truncated logarithm.
+  The audit finds nothing foreign under it.
 - Exact remaining gap, as a Lean theorem: Case II for primes from 37 to 1,000,000, and
   everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`). Resting only on
-  proofs built from whole numbers, the gap starts at 17
-  (`fermatLastTheorem_of_gap_17_1000000`).
-- First open exponent: **37**. With numbers built from whole numbers it is **17**. With
+  proofs built from whole numbers, the gap starts at 19
+  (`fermatLastTheorem_of_gap_19_1000000`).
+- First open exponent: **37**. With numbers built from whole numbers it is **19**. With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
 
@@ -92,9 +99,10 @@ removed from there and recorded here, in the entry of its round.
 | Q17 | The `5 ∣ z` half of `x⁵ + y⁵ = 2^k z⁵` on plain pairs | entry 27 |
 | Q19 | Exponents 13, 17, 19 by the borrowed route | entry 32 |
 | Q23 | Exponent 13 on numbers built from whole numbers | entries 34, 36, 37, 38 (`Fermat/Thirteen/Six/`) |
+| Q27 | Exponent 17 on numbers built from whole numbers | entry 40 (`Fermat/Seventeen/Eight/`, `Fermat/Lattice/`); unique factorisation by Hermite's inequality instead of division |
 
 Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q24, Q25, Q26,
-Q27 (see `QUEUE.md`).
+Q28 (see `QUEUE.md`).
 
 ## Log
 
@@ -1685,3 +1693,190 @@ with the three frontiers, a page on how to read the notes, and one entry per run
 The first entry covers entries 33 to 38. The rules for writing an entry are in `CLAUDE.md`.
 Checked by building it locally with Jekyll 3.10 and looking at the pages in a browser.
 Switching Pages on is a repository setting that this session cannot change.
+
+### 40. 2026-12-10: exponent 17 from numbers built from whole numbers; unique factorisation from Hermite's inequality (Q27, done)
+
+**Result.** `Fermat.Seventeen.Eight.caseII_seventeen_eight` and
+`fermatLastTheoremSeventeen_eight` (`Fermat/Seventeen/Eight/Main.lean`), and with them
+`fermatLastTheoremFor_le_eighteen` and `fermatLastTheorem_of_gap_19_1000000`
+(`Fermat/Seventeen/Eight/Frontier.lean`): with proofs built from whole numbers, every
+exponent from 3 to 18 is done and the gap starts at 19. Standard axioms; the default
+`lake build` passes (18,756 jobs).
+
+The audit finds **nothing foreign** under `caseII_seventeen_eight` and under
+`fermatLastTheoremFor_le_eighteen` (28,981 constants). Reported under the first: ideals and
+modules 2,542, cardinals 887, group theory (indices of subgroups) 385, `ZMod` 144, the
+structure `Field` 117, rationals 21 (only as fields of that structure), roots of unity 18,
+finite fields 4 (`FiniteField.card`, `pow_card`, `cast_card_eq_zero`: the residue field of a
+maximal ideal). More bookkeeping than under 13 (ideals and modules 427 there): the proof
+of unique factorisation now talks about ideals and their indices.
+
+**Not Fermat's tools**, as before: eight integers with a multiplication table, Kummer's proof
+for the regular prime 17 in the real subfield. Classical in substance throughout.
+
+**What was planned and what was done instead.** The queue had "does the unit-weighted trace
+form still divide with remainder at 17?", with a certificate of about 1.4 million cells in
+dimension 8 (3.5 hours of kernel time, estimated). That was not tried. The same queue item
+ended with "what is missing is a whole-number substitute for Minkowski's bound (Hermite's
+inequality gives 277: eight primes)". That is the route taken, and it turned out short.
+
+**1. Hermite's inequality** (`Fermat/Lattice/Hermite.lean`, 359 lines; a helper from a
+written brief; built and audited here). For a symmetric integer matrix `A` of size `n`
+whose form is positive on nonzero integer vectors there is `v ≠ 0` with
+
+    (vᵀAv)^n · 3^(n(n−1)/2) ≤ 4^(n(n−1)/2) · det A        (`Fermat.Lattice.hermite`).
+
+Classical (Hermite, 1850; the date recalled). The proof is a descent on whole numbers: take a vector of least
+value `a`, complete the square (`a·Q(c, w) = (ac + r·w)² + Q'(w)` with `Q'` a form in one
+variable fewer and `a·det Q' = a^(n−1)·det Q`), apply the statement to `Q'`, lift its short
+vector with `|ac + r·w| ≤ a/2`, and use that the lift is not shorter than `a`:
+`3a² ≤ 4Q'(w)`. The one delicate point, completing the shortest vector to a basis, is
+avoided by taking the least value over the first columns of matrices of determinant 1 (the
+orbit of `e₀`): such a vector comes with its basis. No real numbers, no volumes. The audit
+reports matrices, determinants and index bookkeeping, nothing foreign.
+
+**2. From short vectors to "every ideal is principal"** (`Fermat/Lattice/Principal.lean`,
+442 lines; same helper). For a domain `R` with a basis of `n` elements over ℤ, a positive
+symmetric form `B` with Gram determinant `D`, and a function `Nm` with
+`|Nm x| = |det(multiplication by x)|` and `Nm(x)²·n^n ≤ B(x, x)^n`:
+
+- every nonzero ideal `I` contains `a ≠ 0` with `B(a, a)^n ≤ (4/3)^(n(n−1)/2)·D·[R : I]²`
+  (`exists_short_mem`: Hermite on the Gram matrix of a basis of `I`);
+- if the maximal ideals with at most `M` residues are principal, an ideal `I` that contains
+  `γ ≠ 0` with `[R : (γ)] ≤ M·[R : I]` is principal (`isPrincipal_of_small`). No theory of
+  ideals is used (no inverses, no unique factorisation of ideals, no Dedekind domains):
+  induction on `[R : (γ)]`; if `I ≠ (γ)`, choose `δ ∈ I` outside `(γ)` for which
+  `C = {r : rδ ∈ (γ)}` has the fewest residues; `C` is then prime, hence maximal, with at
+  most `[I : (γ)] ≤ M` residues, so `C = (π)`; then `γ = πγ'`, `δ = rγ'`, `1 = xπ + yr`, so
+  `γ' ∈ I` and `[R : (γ')]` is smaller;
+- together (`isPrincipalIdealRing_of_short'`): `R` is a principal ideal ring as soon as the
+  maximal ideals with at most `M` residues are principal, for any `M` with
+  `k²·n^n ≤ (4/3)^(n(n−1)/2)·D ⟹ k ≤ M`.
+
+The usual finiteness argument for the class number, with Hermite's constant in place of
+Minkowski's. Classical; what was worked out here is the form that stays inside whole
+numbers. The audit reports ideals, modules, indices, cardinals; nothing foreign.
+
+**3. The eight-component numbers** (`Core.lean` generated by `tools/gen_real_core.py`;
+`Basic.lean`, 949 lines, a second helper, modelled on the six-component file). Basis
+`t₁, t₃, t₈, t₇, t₄, t₅, t₂, t₆` (each index three times the previous one), conjugation = shift,
+`T(x) = 17Σx² − 2(Σx)²`, norm = product of the eight conjugates. Two things are new:
+
+- *No zero divisors.* At 7 and 13 this came from "an even norm forces even components"; at
+  17 the prime 2 does not stay prime (its factors have norm 16). Replaced by a descent along
+  the prime above 17: with `s(x) = Σx_i` one has `s(xy) = 2s(x)s(y) − 17Σx_iy_i`, so
+  `Nm x = 0` forces `17 ∣ s(x)`, i.e. `μ ∣ x` (`μ = 2 − t₁`); eight times gives `17 ∣ x`, and
+  `T` drops. This works for every `p` in the same way.
+- *The inequality of the means for eight*: `(Σa)⁸ − 8⁸Πa` is a sum of squares when the `a_i`
+  are (`Fermat/Kummer/AmGmEight.lean`, by halving three times; no factor 2 needed).
+
+**4. Unique factorisation at 17** (`Principal.lean`, 610 lines; a third helper). The Gram
+determinant of the trace form is `17⁷`, so the bound is `M = 277` (`278²·8⁸·3²⁸ > 4²⁸·17⁷`).
+Minkowski's bound here is about 48.7 (computed outside Lean, not used), under which only the
+prime 2 matters; Hermite's worse constant costs seven more primes. The maximal ideals with
+at most 277 residues:
+
+- `2·t_a^m = Σ_j C(m, j)·t_((m−2j)a)` (`two_mul_tk_pow`; the binomial theorem for
+  `(ζ^a + ζ^(−a))^m` without `ζ`), so modulo a prime `q`: `t_a^q ≡ t_(qa)`. In a residue field
+  with `k` elements every element is its own `k`-th power, hence `t₁ − t_k ∈ P`.
+- `t₁ − t_c` divides 17 unless `c ≡ ±1 (mod 17)` (a table of fifteen cofactors). So either
+  17 is in `P`, or `k ≡ ±1 (mod 17)`.
+- The prime powers `k ≤ 277` with `k ≡ ±1 (mod 17)` are 16, 67, 101, 103, 137, 169, 239, 256,
+  271. For each there is a number of norm `±k` (for 256: of norm 16), found in the box of
+  components `−1..1` (`experiments/path_x_primes.py`): eight numbers, for the primes 2, 13,
+  67, 101, 103, 137, 239, 271.
+- `k ∈ P`, so the norm of that number is in `P`; the norm is the product of the eight
+  conjugates and `P` is prime, so a conjugate is in `P`; its multiples have `k` residues
+  (the index of `(x)` is `|Nm x|`: the determinant of the multiplication by `x`, raised to
+  the eighth power, is `Nm(x)⁸`, because the eight conjugates have conjugate
+  multiplications); an ideal inside another with as many residues is equal to it.
+
+Eight norms and one table of cofactors, checked by the kernel in a few seconds. No division
+with remainder, no cells.
+
+**5. All units** (`Units.lean`, 1,381 lines; a fourth helper; the kernel part is generated
+by `tools/gen_eight_units.py` from `experiments/path_x_units_cert.py`). Every unit is
+`±η₂^(a₂)⋯η₈^(a₈)` (`unit_eq`). Same method as at 13, larger:
+
+- reduction identity with seven reducing units (and their conjugates: 56) and one
+  multiplier `v = (24, 197, 704, 657, 322, 452, 93, 569)`, `T(v) = 9,103,168`; weights
+  `(429, 2973, 91, 203, 11530, 969, 5049)`, `c₀ = 45493237651`, `M = 106581102786840`. A unit
+  that the 56 cannot make smaller has `T(u)·T(1/u) ≤ 18742 < 137²`. Found by linear
+  programme (`experiments/path_x_units_lp.py`): infeasible with reducing units of `T ≤ 200`;
+  feasible from `T ≤ 1000`, with the optimum 18,731 not improving on larger pools.
+- the numbers with `T ≤ 136`: 70,066 nonzero ones, 5,906 units (computed). A box
+  (`|x_i| ≤ 4`) would have 43 million points. Instead: up to sign and conjugation the first
+  component is the largest (9,078 numbers, 923 units), and the kernel runs a search over
+  the remaining components that closes a branch as soon as the trace form of every
+  completion exceeds 136 (`UnitCheck.lean`; with `k` components fixed, sum `s`, sum of
+  squares `q`: `T ≥ 17((2k+1)q − 2s²)/(2k+1)`). 32,468 nodes, 20,230 leaves, 9,078 norms
+  (three multiplications each, through the tower of subfields); 923 units checked against
+  their words. **74 seconds** for the whole search on four cores, 108 KB of generated source.
+
+**6. The lemma on units** (`Kummer.lean`, 410 lines; a fifth helper): truncated logarithm
+`Λ(x) = 420x − 210x² + 140x³ − 105x⁴ + 84x⁵ − 70x⁶ + 60x⁷`; `Λ(x + y + xy) − Λ(x) − Λ(y)` has
+28 terms, all of degree at least 8; the seven vectors `Λ(η_a^16 − 1)` modulo 17 have an
+invertible 7 × 7 minor (`experiments/path_x_log.py`). As expected for a regular prime.
+
+**7. The assembly** (`Main.lean`, generated by `tools/gen_real_main.py`):
+`x¹⁷ + y¹⁷ = (x + y)(A⁸ − 17A⁷B + 119A⁶B² − 442A⁵B³ + 935A⁴B⁴ − 1122A³B⁵ + 714A²B⁶ − 204AB⁷ + 17B⁸)`,
+`A = (x + y)²`, `B = xy`.
+
+**Size.** For 17: 4,071 lines written by helpers or generated by rule, 1,739 lines of
+generated tables, 801 lines for Hermite and the general theorem; 224 MB compiled; about
+five minutes to check on four cores, of which `Main.lean` takes nearly three (the 56
+norms of the units `(c_i − c_j)/μ`). For comparison, 13 by division: 129 MB and 70,823 cell
+inequalities for unique factorisation alone.
+
+**How the work was done.** Five helpers for 17 (and a sixth for 13), one at a time, each from
+a written brief with the mathematics and all data computed beforehand; 17, 22, 14, 15 and 5
+minutes. The files were
+built and audited here afterwards. Their deviations from the briefs were improvements in
+every case (for instance: in step 4 the prime `q` is never determined, only `k`).
+
+**What it changes.**
+
+- The first open exponent with numbers built from whole numbers moves from 17 to **19**.
+  With borrowed theorems it is 37; with Fermat's tools 11.
+- Unique factorisation is no longer the expensive input. Entry 30 (11) and entry 37 (13)
+  proved it by division with remainder, each time at the limit of the method. Hermite's
+  inequality gives it from a bound and a handful of norms: at 5, 7, 11 and 13 the bounds
+  are 1, 2, 9 and 24 and no prime other than `p` has to be looked at (by the formula); at 17
+  it is 277 and eight primes; at 19 it is 1174 and 21 primes, all with a generator in the
+  box `−1..1` (computed, `experiments/path_x_real.py 19`); at 23 it is 32,869 and 315
+  primes (by the formula; generators not searched).
+- **13 a second time, without the certificate** (`Fermat/Thirteen/Six/Principal.lean`, 530
+  lines, a sixth helper, three minutes; `MainHermite.lean`): `caseII_thirteen_six_hermite`.
+  The 70,823 cell inequalities of entry 37 are not under it. But the audit shows what the
+  shorter proof costs: under the proof by division it reports ideals and modules 427,
+  cardinals 78, `ZMod` 14; under the proof by Hermite's inequality ideals and modules 2,536,
+  cardinals 887, group theory 345, `ZMod` 144, the structure `Field` 117, finite fields 3.
+  Nothing foreign either way, but the second proof talks about ideals, indices and residue
+  fields throughout, and the first hardly at all. So the proof by division stays under the
+  main statement for 13 (`caseII_thirteen_six`), and the two are kept side by side
+  (the shared part moved to `Setting.lean`, with "every ideal is principal" as a
+  hypothesis). At 17 only the second kind exists.
+- The expensive input is now the list of all units. At 19 the idealised linear programme
+  gives `T(u)·T(1/u) ≤ 83,427`, so `T ≤ 288`: about three million numbers by volume
+  (estimated, not enumerated), some thirty times the search at 17. At 23 the same method
+  is out of reach by a wide margin (estimated). So the next obstacle is "all units", not
+  "unique factorisation".
+- Whether the eight-component numbers divide with remainder (the original question of Q27)
+  is open and no longer needed.
+- Hermite's bound is worse than Minkowski's and grows faster, so it does nothing for the
+  borrowed route at 41 (Q20).
+
+**Snags.**
+
+- In this Mathlib `Ideal.absNorm` exists only for Dedekind domains and `Algebra.norm` sits
+  in a file the audit rates as number fields. The general theorem uses the number of
+  residues (`Submodule.cardQuot`) and the determinant of the multiplication map instead.
+- A foreign instance path again, caught by the audit: `Nontrivial F` for a residue field was
+  found through regular local rings and Dedekind domains. Pinned by hand
+  (`DivisionRing.toNontrivial`).
+- Recursion depth: definitions that are products of many eight-component numbers need
+  `maxRecDepth 8000` to be unfolded at all; the last theorem needed it too, and one field
+  (`factor := factor`) ran into the unification trap of entry 38 and is proved by rewriting.
+- The generated `Core.lean` did not parse at first (a `let` followed by a line starting
+  with `-`); the helper worked on a corrected scratch copy and reported it.
+

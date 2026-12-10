@@ -81,8 +81,10 @@ when the target that contains it passes. Run the second target before pushing an
 `Fermat/Kummer/` they import; otherwise the default target is enough.
 Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/GermainPlan/Lists.lean`,
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean`, `Fermat/{Thirteen,Seventeen,Nineteen}/`
-(except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/`),
-`Fermat/Thirteen/Six/{CellUnits,Cells*,CellsAll}.lean` and
+(except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/` and
+`Seventeen/Eight/`),
+`Fermat/Thirteen/Six/{CellUnits,Cells*,CellsAll}.lean`,
+`Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean` and
 `Fermat/{TwentyThree,TwentyNine,ThirtyOne}/` (except `ThirtyOne/Frontier.lean`) are generated
 by the scripts in `tools/`; change the generator, not the output. Do not run two `lake env lean`
 checks at once in a cloud session: each loads all of Mathlib and one gets killed for memory. Write `.gp` files with an
