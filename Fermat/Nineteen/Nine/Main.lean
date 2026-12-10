@@ -289,16 +289,7 @@ set_option maxRecDepth 8000 in
 /-- `x¹⁹ + y¹⁹ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/
 theorem factor (x y : R9) :
     x ^ 19 + y ^ 19 = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
-  rw [Fin.prod_univ_castSucc, Fin.prod_univ_eight]
-  change x ^ 19 + y ^ 19 = (x + y) * (((x + y) ^ 2 - c 0 * (x * y)) *
-    ((x + y) ^ 2 - c 1 * (x * y)) *
-    ((x + y) ^ 2 - c 2 * (x * y)) *
-    ((x + y) ^ 2 - c 3 * (x * y)) *
-    ((x + y) ^ 2 - c 4 * (x * y)) *
-    ((x + y) ^ 2 - c 5 * (x * y)) *
-    ((x + y) ^ 2 - c 6 * (x * y)) *
-    ((x + y) ^ 2 - c 7 * (x * y)) *
-    ((x + y) ^ 2 - c 8 * (x * y)))
+  rw [prod_univ_nine]
   have h := factor_generic x y (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) (c 7) (c 8)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)

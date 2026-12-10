@@ -26,7 +26,7 @@ CFG = {17: dict(dir=("Seventeen", "Eight"), ty="R8", tuples="octuples", num="eig
        19: dict(dir=("Nineteen", "Nine"), ty="R9", tuples="nonuples", num="nine", prime="nineteen",
                 prev="`Fermat/Seventeen/Eight/Main.lean` does for octuples at 17",
                 pid="(Hermite's inequality and 21 primes; no division with remainder)",
-                sup="⁸⁷⁶⁵⁴³²¹", pw17="¹⁹", prod="rw [Fin.prod_univ_castSucc, Fin.prod_univ_eight]\n  change x ^ 19 + y ^ 19 = (x + y) * (" + " *\n    ".join("((x + y) ^ 2 - c %d * (x * y))" % i for i in range(9)) + ")")}[P]
+                sup="⁸⁷⁶⁵⁴³²¹", pw17="¹⁹", prod="rw [prod_univ_nine]")}[P]
 D1, D2 = CFG["dir"]
 TY = CFG["ty"]
 NS = f"Fermat.{D1}.{D2}"
