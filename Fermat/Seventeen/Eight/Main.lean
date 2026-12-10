@@ -119,99 +119,6 @@ theorem c_sub : ∀ i j, i ≠ j → Associated μ (c i - c j) :=
 
 /-! ### The factorisation of `x¹⁷ + y¹⁷` -/
 
-theorem c_sym1 :
-c 0 + c 1 + c 2 + c 3 + c 4 + c 5 + c 6 + c 7 = (17 : R8) := by
-  decide +kernel
-
-theorem c_sym2 :
-c 0 * c 1 + c 0 * c 2 + c 0 * c 3 + c 0 * c 4 + c 0 * c 5 + c 0 * c 6 + c 0 * c 7 + c 1 * c 2 + c
-    1 * c 3 + c 1 * c 4 + c 1 * c 5 + c 1 * c 6 + c 1 * c 7 + c 2 * c 3 + c 2 * c 4 + c 2 * c 5 +
-    c 2 * c 6 + c 2 * c 7 + c 3 * c 4 + c 3 * c 5 + c 3 * c 6 + c 3 * c 7 + c 4 * c 5 + c 4 * c 6
-    + c 4 * c 7 + c 5 * c 6 + c 5 * c 7 + c 6 * c 7 = (119 : R8) := by
-  decide +kernel
-
-theorem c_sym3 :
-c 0 * c 1 * c 2 + c 0 * c 1 * c 3 + c 0 * c 1 * c 4 + c 0 * c 1 * c 5 + c 0 * c 1 * c 6 + c 0 * c
-    1 * c 7 + c 0 * c 2 * c 3 + c 0 * c 2 * c 4 + c 0 * c 2 * c 5 + c 0 * c 2 * c 6 + c 0 * c 2 *
-    c 7 + c 0 * c 3 * c 4 + c 0 * c 3 * c 5 + c 0 * c 3 * c 6 + c 0 * c 3 * c 7 + c 0 * c 4 * c 5
-    + c 0 * c 4 * c 6 + c 0 * c 4 * c 7 + c 0 * c 5 * c 6 + c 0 * c 5 * c 7 + c 0 * c 6 * c 7 + c
-    1 * c 2 * c 3 + c 1 * c 2 * c 4 + c 1 * c 2 * c 5 + c 1 * c 2 * c 6 + c 1 * c 2 * c 7 + c 1 *
-    c 3 * c 4 + c 1 * c 3 * c 5 + c 1 * c 3 * c 6 + c 1 * c 3 * c 7 + c 1 * c 4 * c 5 + c 1 * c 4
-    * c 6 + c 1 * c 4 * c 7 + c 1 * c 5 * c 6 + c 1 * c 5 * c 7 + c 1 * c 6 * c 7 + c 2 * c 3 * c
-    4 + c 2 * c 3 * c 5 + c 2 * c 3 * c 6 + c 2 * c 3 * c 7 + c 2 * c 4 * c 5 + c 2 * c 4 * c 6 +
-    c 2 * c 4 * c 7 + c 2 * c 5 * c 6 + c 2 * c 5 * c 7 + c 2 * c 6 * c 7 + c 3 * c 4 * c 5 + c 3
-    * c 4 * c 6 + c 3 * c 4 * c 7 + c 3 * c 5 * c 6 + c 3 * c 5 * c 7 + c 3 * c 6 * c 7 + c 4 * c
-    5 * c 6 + c 4 * c 5 * c 7 + c 4 * c 6 * c 7 + c 5 * c 6 * c 7 = (442 : R8) := by
-  decide +kernel
-
-theorem c_sym4 :
-c 0 * c 1 * c 2 * c 3 + c 0 * c 1 * c 2 * c 4 + c 0 * c 1 * c 2 * c 5 + c 0 * c 1 * c 2 * c 6 + c
-    0 * c 1 * c 2 * c 7 + c 0 * c 1 * c 3 * c 4 + c 0 * c 1 * c 3 * c 5 + c 0 * c 1 * c 3 * c 6 +
-    c 0 * c 1 * c 3 * c 7 + c 0 * c 1 * c 4 * c 5 + c 0 * c 1 * c 4 * c 6 + c 0 * c 1 * c 4 * c 7
-    + c 0 * c 1 * c 5 * c 6 + c 0 * c 1 * c 5 * c 7 + c 0 * c 1 * c 6 * c 7 + c 0 * c 2 * c 3 * c
-    4 + c 0 * c 2 * c 3 * c 5 + c 0 * c 2 * c 3 * c 6 + c 0 * c 2 * c 3 * c 7 + c 0 * c 2 * c 4 *
-    c 5 + c 0 * c 2 * c 4 * c 6 + c 0 * c 2 * c 4 * c 7 + c 0 * c 2 * c 5 * c 6 + c 0 * c 2 * c 5
-    * c 7 + c 0 * c 2 * c 6 * c 7 + c 0 * c 3 * c 4 * c 5 + c 0 * c 3 * c 4 * c 6 + c 0 * c 3 * c
-    4 * c 7 + c 0 * c 3 * c 5 * c 6 + c 0 * c 3 * c 5 * c 7 + c 0 * c 3 * c 6 * c 7 + c 0 * c 4 *
-    c 5 * c 6 + c 0 * c 4 * c 5 * c 7 + c 0 * c 4 * c 6 * c 7 + c 0 * c 5 * c 6 * c 7 + c 1 * c 2
-    * c 3 * c 4 + c 1 * c 2 * c 3 * c 5 + c 1 * c 2 * c 3 * c 6 + c 1 * c 2 * c 3 * c 7 + c 1 * c
-    2 * c 4 * c 5 + c 1 * c 2 * c 4 * c 6 + c 1 * c 2 * c 4 * c 7 + c 1 * c 2 * c 5 * c 6 + c 1 *
-    c 2 * c 5 * c 7 + c 1 * c 2 * c 6 * c 7 + c 1 * c 3 * c 4 * c 5 + c 1 * c 3 * c 4 * c 6 + c 1
-    * c 3 * c 4 * c 7 + c 1 * c 3 * c 5 * c 6 + c 1 * c 3 * c 5 * c 7 + c 1 * c 3 * c 6 * c 7 + c
-    1 * c 4 * c 5 * c 6 + c 1 * c 4 * c 5 * c 7 + c 1 * c 4 * c 6 * c 7 + c 1 * c 5 * c 6 * c 7 +
-    c 2 * c 3 * c 4 * c 5 + c 2 * c 3 * c 4 * c 6 + c 2 * c 3 * c 4 * c 7 + c 2 * c 3 * c 5 * c 6
-    + c 2 * c 3 * c 5 * c 7 + c 2 * c 3 * c 6 * c 7 + c 2 * c 4 * c 5 * c 6 + c 2 * c 4 * c 5 * c
-    7 + c 2 * c 4 * c 6 * c 7 + c 2 * c 5 * c 6 * c 7 + c 3 * c 4 * c 5 * c 6 + c 3 * c 4 * c 5 *
-    c 7 + c 3 * c 4 * c 6 * c 7 + c 3 * c 5 * c 6 * c 7 + c 4 * c 5 * c 6 * c 7 = (935 : R8) := by
-  decide +kernel
-
-theorem c_sym5 :
-c 0 * c 1 * c 2 * c 3 * c 4 + c 0 * c 1 * c 2 * c 3 * c 5 + c 0 * c 1 * c 2 * c 3 * c 6 + c 0 * c
-    1 * c 2 * c 3 * c 7 + c 0 * c 1 * c 2 * c 4 * c 5 + c 0 * c 1 * c 2 * c 4 * c 6 + c 0 * c 1 *
-    c 2 * c 4 * c 7 + c 0 * c 1 * c 2 * c 5 * c 6 + c 0 * c 1 * c 2 * c 5 * c 7 + c 0 * c 1 * c 2
-    * c 6 * c 7 + c 0 * c 1 * c 3 * c 4 * c 5 + c 0 * c 1 * c 3 * c 4 * c 6 + c 0 * c 1 * c 3 * c
-    4 * c 7 + c 0 * c 1 * c 3 * c 5 * c 6 + c 0 * c 1 * c 3 * c 5 * c 7 + c 0 * c 1 * c 3 * c 6 *
-    c 7 + c 0 * c 1 * c 4 * c 5 * c 6 + c 0 * c 1 * c 4 * c 5 * c 7 + c 0 * c 1 * c 4 * c 6 * c 7
-    + c 0 * c 1 * c 5 * c 6 * c 7 + c 0 * c 2 * c 3 * c 4 * c 5 + c 0 * c 2 * c 3 * c 4 * c 6 + c
-    0 * c 2 * c 3 * c 4 * c 7 + c 0 * c 2 * c 3 * c 5 * c 6 + c 0 * c 2 * c 3 * c 5 * c 7 + c 0 *
-    c 2 * c 3 * c 6 * c 7 + c 0 * c 2 * c 4 * c 5 * c 6 + c 0 * c 2 * c 4 * c 5 * c 7 + c 0 * c 2
-    * c 4 * c 6 * c 7 + c 0 * c 2 * c 5 * c 6 * c 7 + c 0 * c 3 * c 4 * c 5 * c 6 + c 0 * c 3 * c
-    4 * c 5 * c 7 + c 0 * c 3 * c 4 * c 6 * c 7 + c 0 * c 3 * c 5 * c 6 * c 7 + c 0 * c 4 * c 5 *
-    c 6 * c 7 + c 1 * c 2 * c 3 * c 4 * c 5 + c 1 * c 2 * c 3 * c 4 * c 6 + c 1 * c 2 * c 3 * c 4
-    * c 7 + c 1 * c 2 * c 3 * c 5 * c 6 + c 1 * c 2 * c 3 * c 5 * c 7 + c 1 * c 2 * c 3 * c 6 * c
-    7 + c 1 * c 2 * c 4 * c 5 * c 6 + c 1 * c 2 * c 4 * c 5 * c 7 + c 1 * c 2 * c 4 * c 6 * c 7 +
-    c 1 * c 2 * c 5 * c 6 * c 7 + c 1 * c 3 * c 4 * c 5 * c 6 + c 1 * c 3 * c 4 * c 5 * c 7 + c 1
-    * c 3 * c 4 * c 6 * c 7 + c 1 * c 3 * c 5 * c 6 * c 7 + c 1 * c 4 * c 5 * c 6 * c 7 + c 2 * c
-    3 * c 4 * c 5 * c 6 + c 2 * c 3 * c 4 * c 5 * c 7 + c 2 * c 3 * c 4 * c 6 * c 7 + c 2 * c 3 *
-    c 5 * c 6 * c 7 + c 2 * c 4 * c 5 * c 6 * c 7 + c 3 * c 4 * c 5 * c 6 * c 7 = (1122 : R8) :=
-    by
-  decide +kernel
-
-theorem c_sym6 :
-c 0 * c 1 * c 2 * c 3 * c 4 * c 5 + c 0 * c 1 * c 2 * c 3 * c 4 * c 6 + c 0 * c 1 * c 2 * c 3 * c
-    4 * c 7 + c 0 * c 1 * c 2 * c 3 * c 5 * c 6 + c 0 * c 1 * c 2 * c 3 * c 5 * c 7 + c 0 * c 1 *
-    c 2 * c 3 * c 6 * c 7 + c 0 * c 1 * c 2 * c 4 * c 5 * c 6 + c 0 * c 1 * c 2 * c 4 * c 5 * c 7
-    + c 0 * c 1 * c 2 * c 4 * c 6 * c 7 + c 0 * c 1 * c 2 * c 5 * c 6 * c 7 + c 0 * c 1 * c 3 * c
-    4 * c 5 * c 6 + c 0 * c 1 * c 3 * c 4 * c 5 * c 7 + c 0 * c 1 * c 3 * c 4 * c 6 * c 7 + c 0 *
-    c 1 * c 3 * c 5 * c 6 * c 7 + c 0 * c 1 * c 4 * c 5 * c 6 * c 7 + c 0 * c 2 * c 3 * c 4 * c 5
-    * c 6 + c 0 * c 2 * c 3 * c 4 * c 5 * c 7 + c 0 * c 2 * c 3 * c 4 * c 6 * c 7 + c 0 * c 2 * c
-    3 * c 5 * c 6 * c 7 + c 0 * c 2 * c 4 * c 5 * c 6 * c 7 + c 0 * c 3 * c 4 * c 5 * c 6 * c 7 +
-    c 1 * c 2 * c 3 * c 4 * c 5 * c 6 + c 1 * c 2 * c 3 * c 4 * c 5 * c 7 + c 1 * c 2 * c 3 * c 4
-    * c 6 * c 7 + c 1 * c 2 * c 3 * c 5 * c 6 * c 7 + c 1 * c 2 * c 4 * c 5 * c 6 * c 7 + c 1 * c
-    3 * c 4 * c 5 * c 6 * c 7 + c 2 * c 3 * c 4 * c 5 * c 6 * c 7 = (714 : R8) := by
-  decide +kernel
-
-theorem c_sym7 :
-c 0 * c 1 * c 2 * c 3 * c 4 * c 5 * c 6 + c 0 * c 1 * c 2 * c 3 * c 4 * c 5 * c 7 + c 0 * c 1 * c
-    2 * c 3 * c 4 * c 6 * c 7 + c 0 * c 1 * c 2 * c 3 * c 5 * c 6 * c 7 + c 0 * c 1 * c 2 * c 4 *
-    c 5 * c 6 * c 7 + c 0 * c 1 * c 3 * c 4 * c 5 * c 6 * c 7 + c 0 * c 2 * c 3 * c 4 * c 5 * c 6
-    * c 7 + c 1 * c 2 * c 3 * c 4 * c 5 * c 6 * c 7 = (204 : R8) := by
-  decide +kernel
-
-theorem c_sym8 :
-c 0 * c 1 * c 2 * c 3 * c 4 * c 5 * c 6 * c 7 = (17 : R8) := by
-  decide +kernel
-
 /-- The factorisation in any commutative ring, for eight numbers with the symmetric functions
 17, 119, 442, 935, 1122, 714, 204, 17. -/
 theorem factor_generic {R : Type*} [CommRing R] (x y a0 a1 a2 a3 a4 a5 a6 a7 : R)
@@ -302,12 +209,14 @@ a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 = 17) :
     + (x + y) * (x + y) ^ 2 * (x * y) ^ 7 * h7
     - (x + y) * (x * y) ^ 8 * h8
 
+set_option maxRecDepth 8000 in
 /-- `x¹⁷ + y¹⁷ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/
 theorem factor (x y : R8) :
     x ^ 17 + y ^ 17 = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
   rw [Fin.prod_univ_eight]
   have h := factor_generic x y (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) (c 7)
-    c_sym1 c_sym2 c_sym3 c_sym4 c_sym5 c_sym6 c_sym7 c_sym8
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   linear_combination h
 
 /-! ### Whole numbers modulo `μ` -/
@@ -320,6 +229,7 @@ theorem int_dvd (k : ℤ) (h : μ ∣ (k : R8)) : (17 : ℤ) ∣ k := (μ_dvd_in
 
 /-! ### The descent -/
 
+set_option maxRecDepth 8000 in
 /-- The octuples satisfy what the real descent asks, with `p = 17`, eight components, the prime
 `μ = 2 − t₁` and the size `|Nm|`. -/
 theorem realSetting : RealSetting 17 8 μ c (fun x => (Nm x).natAbs) where
@@ -332,7 +242,8 @@ theorem realSetting : RealSetting 17 8 μ c (fun x => (Nm x).natAbs) where
     exact mu_pow_eight
   c_assoc := c_assoc
   c_sub := c_sub
-  factor := factor
+  factor x y := by
+    rw [factor x y]
   int_mod := int_mod
   int_dvd k h := by
     rw [Nat.cast_ofNat]

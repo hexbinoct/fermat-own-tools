@@ -53,3 +53,6 @@ import Fermat.Seven.Triple.Main
 import Fermat.Kummer.AmGm
 import Fermat.Thirteen.Six.Euclid
 import Fermat.Thirteen.Six.Frontier
+import Fermat.Lattice.Hermite
+import Fermat.Lattice.Principal
+import Fermat.Seventeen.Eight.Frontier

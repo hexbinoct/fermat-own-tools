@@ -169,10 +169,6 @@ theorem c_sub : ∀ i j, i ≠ j → Associated μ (c i - c j) :=
         return " + ".join(" * ".join(names[i] for i in idx) for idx in combinations(range(N), k))
     cn = [f"c {i}" for i in range(N)]
     an = [f"a{i}" for i in range(N)]
-    for k in range(1, N + 1):
-        L.append(f"theorem c_sym{k} :")
-        L.append(wrap("    " + sym(cn, k) + f" = ({es[k - 1]} : R8) := by", 4).replace("\n", "\n", 1))
-        L.append("  decide +kernel\n")
     L.append(f"""/-- The factorisation in any commutative ring, for eight numbers with the symmetric functions
 {', '.join(map(str, es))}. -/
 theorem factor_generic {{R : Type*}} [CommRing R] (x y {' '.join(an)} : R)""")
@@ -189,12 +185,14 @@ theorem factor_generic {{R : Type*}} [CommRing R] (x y {' '.join(an)} : R)""")
         terms.append(("" if k == 1 else ("- " if k % 2 == 0 else "+ ")) + f"(x + y){A}{B} * h{k}")
     L.append("  linear_combination " + "\n    ".join(terms))
     L.append(f"""
+set_option maxRecDepth 8000 in
 /-- `x¹⁷ + y¹⁷ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/
 theorem factor (x y : R8) :
     x ^ {P} + y ^ {P} = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
   rw [Fin.prod_univ_eight]
   have h := factor_generic x y {' '.join(f'(c {i})' for i in range(N))}
-    c_sym1 c_sym2 c_sym3 c_sym4 c_sym5 c_sym6 c_sym7 c_sym8
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   linear_combination h
 
 /-! ### Whole numbers modulo `μ` -/
@@ -207,6 +205,7 @@ theorem int_dvd (k : ℤ) (h : μ ∣ (k : R8)) : ({P} : ℤ) ∣ k := (μ_dvd_i
 
 /-! ### The descent -/
 
+set_option maxRecDepth 8000 in
 /-- The octuples satisfy what the real descent asks, with `p = 17`, eight components, the prime
 `μ = 2 − t₁` and the size `|Nm|`. -/
 theorem realSetting : RealSetting {P} {N} μ c (fun x => (Nm x).natAbs) where
@@ -219,7 +218,8 @@ theorem realSetting : RealSetting {P} {N} μ c (fun x => (Nm x).natAbs) where
     exact mu_pow_eight
   c_assoc := c_assoc
   c_sub := c_sub
-  factor := factor
+  factor x y := by
+    rw [factor x y]
   int_mod := int_mod
   int_dvd k h := by
     rw [Nat.cast_ofNat]
