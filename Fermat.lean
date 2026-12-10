@@ -57,3 +57,4 @@ import Fermat.Lattice.Hermite
 import Fermat.Lattice.Principal
 import Fermat.Seventeen.Eight.Frontier
 import Fermat.Thirteen.Six.MainHermite
+import Fermat.Nineteen.Nine.Frontier

@@ -48,7 +48,7 @@ open Fermat.Kummer
 /-- The numbers `cⱼ = 2 − tⱼ` (in the order of the basis). -/
 def c : Fin 9 → R9 := ![2 - e0, 2 - e1, 2 - e2, 2 - e3, 2 - e4, 2 - e5, 2 - e6, 2 - e7, 2 - e8]
 
-theorem Nm_two : Nm (2 : R9) = 512 := by decide +kernel
+-- `Nm_two : Nm (2 : R9) = 512` is in `Principal.lean` (2 stays prime here).
 
 /-- A number times a number of norm `±1` is associated to it. -/
 theorem associated_of_mul {x y e : R9} (he : Nm e = 1 ∨ Nm e = -1) (h : x * e = y) :
@@ -125,6 +125,7 @@ theorem c_sub : ∀ i j, i ≠ j → Associated μ (c i - c j) :=
 
 /-! ### The factorisation of `x¹⁹ + y¹⁹` -/
 
+set_option maxRecDepth 100000 in
 /-- The factorisation in any commutative ring, for nine numbers with the symmetric functions
 19, 152, 665, 1729, 2717, 2508, 1254, 285, 19. -/
 theorem factor_generic {R : Type*} [CommRing R] (x y a0 a1 a2 a3 a4 a5 a6 a7 a8 : R)
@@ -293,11 +294,12 @@ theorem factor (x y : R9) :
   have h := factor_generic x y (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) (c 7) (c 8)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  linear_combination h
+    (by decide +kernel)
+  rw [h]
 
 /-! ### Whole numbers modulo `μ` -/
 
-/-- Every number is a whole number modulo `μ`: `t_k ≡ 2`, so `x ≡ 2·(x0 + … + x7)`. -/
+/-- Every number is a whole number modulo `μ`: `t_k ≡ 2`, so `x ≡ 2·(x0 + … + x8)`. -/
 theorem int_mod (x : R9) : ∃ k : ℤ, μ ∣ x - k := ⟨2 * sumc x, μ_dvd_sub x⟩
 
 /-- `μ` divides a whole number only if 19 does. -/

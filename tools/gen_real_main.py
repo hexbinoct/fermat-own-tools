@@ -77,6 +77,8 @@ def main():
         es.append(R.as_int(tot))
     poly = " ".join(("− " if k % 2 else "+ ") + f"{es[k - 1]}A{SUPN[N - k] if N - k > 1 else ''}"
                     + (f"B{SUPN[k]}" if k > 1 else "B") for k in range(1, N))
+    NM_TWO = ("theorem Nm_two : Nm (2 : R8) = %d := by decide +kernel" % (2 ** N) if P == 17 else
+              "-- `Nm_two : Nm (2 : R9) = %d` is in `Principal.lean` (2 stays prime here)." % (2 ** N))
     L = []
     L.append(f"""import Fermat.Seventeen.Eight.Principal
 import Fermat.Seventeen.Eight.Kummer
@@ -128,7 +130,7 @@ open Fermat.Kummer
 /-- The numbers `cⱼ = 2 − tⱼ` (in the order of the basis). -/
 def c : Fin {N} → R8 := ![{', '.join(f'2 - e{i}' for i in range(N))}]
 
-theorem Nm_two : Nm (2 : R8) = {2 ** N} := by decide +kernel
+{NM_TWO}
 
 /-- A number times a number of norm `±1` is associated to it. -/
 theorem associated_of_mul {{x y e : R8}} (he : Nm e = 1 ∨ Nm e = -1) (h : x * e = y) :
@@ -179,8 +181,14 @@ theorem c_sub : ∀ i j, i ≠ j → Associated μ (c i - c j) :=
 """)
     def sym(names, k):
         return " + ".join(" * ".join(names[i] for i in idx) for idx in combinations(range(N), k))
+    DECIDES = "\n    ".join(" ".join(["(by decide +kernel)"] * len(ch)) for ch in
+                           [list(range(N))[i:i + 4] for i in range(0, N, 4)])
+    # for nine factors normalising both sides again is too slow; the two sides are the same text
+    CLOSE = "linear_combination h" if N < 9 else "rw [h]"
     cn = [f"c {i}" for i in range(N)]
     an = [f"a{i}" for i in range(N)]
+    if N >= 9:
+        L.append("set_option maxRecDepth 100000 in")
     L.append(f"""/-- The factorisation in any commutative ring, for eight numbers with the symmetric functions
 {', '.join(map(str, es))}. -/
 theorem factor_generic {{R : Type*}} [CommRing R] (x y {' '.join(an)} : R)""")
@@ -203,13 +211,12 @@ theorem factor (x y : R8) :
     x ^ {P} + y ^ {P} = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
   {CFG['prod']}
   have h := factor_generic x y {' '.join(f'(c {i})' for i in range(N))}
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  linear_combination h
+    {DECIDES}
+  {CLOSE}
 
 /-! ### Whole numbers modulo `μ` -/
 
-/-- Every number is a whole number modulo `μ`: `t_k ≡ 2`, so `x ≡ 2·(x0 + … + x7)`. -/
+/-- Every number is a whole number modulo `μ`: `t_k ≡ 2`, so `x ≡ 2·(x0 + … + x{N - 1})`. -/
 theorem int_mod (x : R8) : ∃ k : ℤ, μ ∣ x - k := ⟨2 * sumc x, μ_dvd_sub x⟩
 
 /-- `μ` divides a whole number only if 17 does. -/
