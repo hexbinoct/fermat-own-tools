@@ -58,19 +58,27 @@ Lean 4 and Mathlib run in a Docker container; PARI/GP is installed in it too.
 ```
 python tools/dk.py up                 # build image, start container
 python tools/dk.py sh "lake update"   # first time on a machine: fetch Mathlib and its cache
-python tools/dk.py build              # full build
+python tools/dk.py build              # default build (everything but the three large certificate sets)
+python tools/dk.py build Fermat FermatHeavy   # everything
 python tools/dk.py lean <file>        # check one file
 python tools/dk.py sh "gp -q experiments/<file>.gp < /dev/null"
 ```
 
 Where Docker is not available (for example a cloud session), run the same things natively:
 `bash tools/setup_native.sh` installs `elan` if it is missing, fetches Mathlib's compiled files
-and runs the full build. After that put `$HOME/.elan/bin` on the `PATH` and use `lake build`,
+and runs the default build (`bash tools/setup_native.sh all` for everything). After that put `$HOME/.elan/bin` on the `PATH` and use `lake build`,
 and `lake env lean <file>` for one file. PARI/GP comes from the system packages (`pari-gp`). If
 `lake` hangs without printing anything (seen after a cloud session was restored), run it with
 `UV_USE_IO_URING=0`; the script sets it.
 
-The first full build on a new machine takes a few minutes after the downloads.
+There are two build targets. `lake build` checks `Fermat.lean`: everything except the three
+large sets of certificates (19 on the full system, 29 and 31) and the two frontier files that
+rest on them. It takes about ten minutes on a new machine after the downloads.
+`lake build Fermat FermatHeavy` checks everything (about half an hour, 8 GB compiled); the
+list of what is left out of the default is in `FermatHeavy.lean`. A claim counts as proved
+when the target that contains it passes. Run the second target before pushing any change to
+`Fermat/{Nineteen,TwentyNine,ThirtyOne}/`, to their generators, or to the files under
+`Fermat/Kummer/` they import; otherwise the default target is enough.
 Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/GermainPlan/Lists.lean`,
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean`, `Fermat/{Thirteen,Seventeen,Nineteen}/`
 (except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/`),

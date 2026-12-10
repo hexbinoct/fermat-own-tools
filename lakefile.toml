@@ -8,3 +8,8 @@ rev = "stable"
 
 [[lean_lib]]
 name = "Fermat"
+
+# The three large sets of certificates (19 on the full system, 29, 31) and the frontier
+# theorems that rest on them. Not in the default target: `lake build Fermat FermatHeavy`.
+[[lean_lib]]
+name = "FermatHeavy"
