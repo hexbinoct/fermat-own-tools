@@ -123,7 +123,7 @@ theorem dvd_exponents_of_characters {G : Type*} [CommGroup G] {p m : ℕ} (hp : 
     (ε : G) (hε : ∀ j, ψ j ε ^ d j = 1)
     (e : Fin m → ℤ) (w : G) (h : word g ε e = w ^ p) :
     ∀ k, (p : ℤ) ∣ e k := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   have key : ∀ j, (p : ℤ) ∣ ∑ k, A j k * e k := by
     intro j
     have h1 : ψ j (word g ε e) ^ d j = 1 := by
@@ -145,7 +145,7 @@ theorem dvd_exponents_of_characters {G : Type*} [CommGroup G] {p m : ℕ} (hp : 
   have h5 : ∑ k, ((∑ j, B i j * A j k) - (if i = k then 1 else 0)) * e k
       = (∑ j, B i j * ∑ k, A j k * e k) - e i := by
     simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
-      Finset.mem_univ, if_true]
+      Finset.mem_univ, ite_true]
     congr 1
     simp only [Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
@@ -232,8 +232,9 @@ theorem kummer_of_saturated {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime) (C
     _ = (u ^ x) ^ p * ((u ^ m') ^ y) := by
       rw [zpow_add, zpow_mul, zpow_natCast, mul_comm y, zpow_mul, zpow_natCast]
     _ = (u ^ x * v ^ y) ^ p := by
-      rw [hv, mul_pow, ← zpow_natCast (v ^ y), ← zpow_natCast v, ← zpow_mul, ← zpow_mul,
-        mul_comm]
+      rw [hv, mul_pow]
+      congr 1
+      rw [← zpow_natCast v p, ← zpow_natCast (v ^ y) p, ← zpow_mul, ← zpow_mul, mul_comm]
 
 /-! ### 5. Roots of one -/
 
@@ -263,8 +264,8 @@ theorem mul_dvd_add_one_pow_sub {R : Type*} [CommRing R] {p n : ℕ} (hp : p.Pri
   · have hj' : j + 2 = p := by omega
     have hpt : (p : R) ∣ t ^ n := hpμ.trans (pow_dvd_pow_of_dvd hμt n)
     have hμn : μ ∣ t ^ n := hμt.trans (dvd_pow_self t (by omega))
-    rw [hj', Nat.choose_self, Nat.cast_one, mul_one, hn,
-      show t ^ (2 * n + 1) = t ^ n * t * t ^ n by ring]
+    have ht : t ^ p = t ^ n * t * t ^ n := by rw [hn]; ring
+    rw [hj', Nat.choose_self, Nat.cast_one, mul_one, ht]
     exact mul_dvd_mul (mul_dvd_mul hpt (dvd_refl t)) hμn
 
 /-- In a domain where `p = 2n + 1` is, up to a unit, the `n`-th power of a non-unit `μ`,
