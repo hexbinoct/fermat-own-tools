@@ -10,7 +10,7 @@ hexadecimal digits `dig0 Y, …, dig13 Y`.
 
 * `normIs s Y`: the number stored in `Y` has norm `s` or `−s`. The norm is not computed. The
   check is: `s < 2^24`; the bound `(T/14)^7` for the absolute value of the norm, from the
-  trace form `T`, satisfies `(T/14)^7 + 2^24 ≤ m₁·m₂`; and the norm is `e·s` modulo `m₁` and
+  trace form `T`, satisfies `(T/14)^7 + 2^24 < m₁·m₂`; and the norm is `e·s` modulo `m₁` and
   modulo `m₂`, with the same sign `e`, where `m₁ = 14703523` and `m₂ = 14703581` are primes `≡ 1
   (mod 29)` and the norm modulo `m` is the product of the values of fourteen homomorphisms
   to the whole numbers modulo `m`. A value is a linear form in the components; it is read off
