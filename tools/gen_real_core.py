@@ -53,7 +53,7 @@ A number is {WORDS.get(n, n)} integers `(x0, …, x{n - 1})`, read as
 
     {reading}
 
-with `t_k = ζ^k + ζ^(−k)`, `ζ` a {p}th root of unity that is never mentioned. The basis is
+with `t_k = ζ^k + ζ^(−k)`, `ζ` a {p}{'rd' if p % 10 == 3 and p != 13 else 'th'} root of unity that is never mentioned. The basis is
 ordered so that each index is {R.g} times the previous one modulo {p} (up to sign); the
 conjugation `ζ ↦ ζ^{R.g}` is then the cyclic shift of the components. The rule of multiplication
 comes from `t_i·t_j = t_(i+j) + t_(i−j)`, `t_k = t_(−k) = t_({p}−k)`, `t_0 = 2` and
@@ -150,7 +150,11 @@ structure {name} where""")
         cur = nxt
     chain = " = ".join(str(r) for r in fac)
     L.append(f"/-- The norm, as a plain function with few multiplications: the product of the {n} conjugates,")
-    L.append(f"taken in {len(fac)} steps ({' · '.join(str(r) for r in fac)} = {n}). `Basic.lean` proves that it is the norm `Nm`. -/")
+    if len(fac) == 1:
+        L[-1] = f"/-- The norm, as a plain function: the product of the {n} conjugates."
+        L.append("`Basic.lean` proves that it is the norm `Nm`. -/")
+    else:
+        L.append(f"taken in {len(fac)} steps ({' · '.join(str(r) for r in fac)} = {n}). `Basic.lean` proves that it is the norm `Nm`. -/")
     L.append(f"def nmf (x : {name}) : Int :=")
     for nm_, pr in lets[:-1]:
         L.append(wrap(f"  let {nm_} := {pr};", 4))
