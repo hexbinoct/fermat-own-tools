@@ -1,0 +1,129 @@
+import Fermat.Lattice.Principal
+import Fermat.ThirtyOne.Fifteen.Basic
+import Fermat.ThirtyOne.Fifteen.PrimeCover
+
+/-!
+# Every ideal of the numbers with fifteen components is principal
+
+The numbers of `Fermat/ThirtyOne/Fifteen/Basic.lean` are 15-tuples of whole numbers with an
+explicit rule of multiplication (read with a 31st root of unity `ζ`: the combinations of the
+`t_k = ζ^k + ζ^(−k)`). This file proves
+
+    instance : IsPrincipalIdealRing R15
+
+that is: every ideal of these numbers consists of the multiples of one number.
+
+**This is classical.** In the usual language: the class number of the real subfield of the field
+of 31st roots of unity is one. (The field of 31st roots of unity itself has class number 9.
+Recalled, not used here.) The usual proof takes Minkowski's bound and looks at the primes below
+it. Here Minkowski's bound is replaced by Hermite's inequality (`Fermat/Lattice/Principal.lean`,
+`isPrincipalIdealRing_of_short'`), which is proved by a descent on whole numbers; the price is a
+larger bound, 150,706,188 (Minkowski's bound for these numbers is `15!/15¹⁵·√(31¹⁴)`, about
+82160.4: a computation outside Lean, not used here), and so a long list of numbers of residues
+to look at besides 31: 565,639 primes `q ≡ ±1` modulo 31, and 19 powers of other primes (`2⁵`,
+`23⁵`, `29⁵`, `3¹⁵` and 15 cubes).
+
+It is the companion, for the exponent 31, of `Fermat/TwentyNine/Fourteen/Principal.lean`
+(fourteen components, exponent 29), and follows it section by section with the same names. The
+table is eight times longer, and it is checked in the same way. (The degree is odd here, which
+changes nothing in the proofs.)
+
+**The kernel never multiplies two fifteen-component numbers for the table.** For each of the
+565,658 numbers `s` the table holds a number `x` (found by lattice reduction,
+`experiments/path_z_balanced.gp`; a search is not a proof) and the kernel checks `normIs`:
+the norm of `x` is `±s` modulo two auxiliary primes `m₁ = 150707059` and `m₂ = 150707617`, with
+the same sign, and the bound `(T x/15)^(15/2)` for its absolute value, from the trace form, is
+less than `m₁·m₂ − 2²⁸`. This file proves that the check is sound (`normIs_sound`). That is the
+usual modular computation of a norm (residues modulo auxiliary primes and a bound on the size),
+so nothing new; what is particular is only the form in which the kernel is given it.
+
+Only whole numbers are used: no real numbers, no analysis, no number fields, no `Ideal.absNorm`,
+no `Algebra.norm`; `tools/Audit.lean` checks this on the compiled proof. (Finite fields do
+appear: the residue field of a maximal ideal, see below; and the whole numbers modulo `m₁` and
+modulo `m₂`.)
+
+## The hypotheses of the general theorem
+
+1. `b15`: the basis `e0, …, e14` over the whole numbers.
+2. `B15`: the bilinear form with `B15 x x = T x`, the trace form.
+3. `det_gram`: its Gram determinant is `31¹⁴` (29 on the diagonal and −2 elsewhere; subtract the
+   first row from the others, add the other columns to the first).
+4. `natAbs_det_leftMulMatrix`: the determinant of the multiplication by `x` is `± Nm x`. The
+   determinant `f` is multiplicative, `f(m) = m¹⁵` for a whole number `m`, and `f(sh x) = f(x)`
+   because the multiplications by `x` and by `sh x` are conjugate by the shift; so
+   `f(x)¹⁵ = f(product of the fifteen conjugates) = f(Nm x) = (Nm x)¹⁵`. (The degree is odd, as
+   for eleven components, so the two are even equal; only the absolute values are needed.)
+5. `means`: `15¹⁵·Nm² ≤ T¹⁵`, the inequality of the means (`amgm`).
+6. `bound`: `k²·15¹⁵·3¹⁰⁵ ≤ 4¹⁰⁵·31¹⁴` forces `k ≤ 150706188`.
+7. `isPrincipal_of_cardQuot_le`: a maximal ideal with at most 150,706,188 residues is principal.
+
+## The maximal ideals with at most 150,706,188 residues
+
+Let `P ≠ 0` be maximal with `k` residues. The residues form a field `F` with `k` elements, so
+`k = q^f` is a power of a prime `q` (the characteristic of `F`), `k` is in `P`, hence `q` is in
+`P` (`P` is prime), and every element of `F` is its own `k`-th power.
+
+* `two_mul_tk_pow`, `prime_dvd_tk_pow`, `map_tk_pow_char`, `map_tk_pow_char_pow`,
+  `map_tk_card`, `residue_facts`: as for eleven components. In `F` the `q`-th power of `t_a` is
+  `t_(qa)`, so `t_1` and `t_k` have the same residue: `t_1 − t_k ∈ P`.
+* `tk_sub_mul_wt`: if `c` is not `±1` modulo 31, then `t_1 − t_c` divides 31 (a table of
+  twenty-nine cofactors). So either `k ≡ ±1` modulo 31, or 31 is in `P`.
+* If 31 is in `P`: 31 is the norm of `μ`, the norm is the product of the fifteen conjugates
+  (`prodConj_eq_Nm`) and `P` is prime, so a conjugate `ϖ` of `μ` is in `P`
+  (`exists_conj_mem`). The multiples of `ϖ` have `|Nm ϖ| = 31` residues
+  (`cardQuot_span_singleton`), so `k` divides 31, `k = 31`, and `P` is the set of multiples of
+  `ϖ` (`isPrincipal_of_mem`: an ideal inside another with at most as many residues is equal to
+  it).
+* If `k = q^f ≡ ±1` modulo 31 and `k ≤ 150706188`: the table gives a number `π` with
+  `|Nm π| = q^a`, where `1 ≤ a` and `q^a ≤ k`. Then `q^a` is in `P`, so is `Nm π`, so is a
+  conjugate of `π`, and `P` is the set of its multiples as before
+  (`isPrincipal_of_natCast_mem`). There are two cases.
+  - `q ≡ ±1` modulo 31 (`exists_natAbs_Nm_eq_prime`): `a = 1`. Write `q = 31j + 1` or
+    `31j + 30`. For `j < 397` the check `small_ok` leaves, for a prime, only an entry of the
+    list `smallTab`. For `397 ≤ j < 4861490` the kernel has walked through all candidates
+    (`cover`, 118 files): each has a common factor with the product of the primes up to
+    12276, which a prime above 12276 has not (`not_gcdOK`), or it is the next entry of the
+    table.
+  - otherwise (`exists_natAbs_Nm_eq_pow`): `f ≥ 2`, so `q ≤ 12276`, and `f ≤ 27`. The checks
+    `spec_ok_0`, …, `spec_ok_24` say that either no power `q^i ≤ 150706188`, `i ≤ 27`, is `±1`
+    modulo 31, or the list `specTab` has an entry `(q, a, Y)` with `1 ≤ a`, a number of norm
+    `±q^a`, and `q^a ≤ q^i` for every such power.
+
+The prime `q` is taken from the residue field (unlike for eleven components, where the number
+of residues was looked up as a whole and `q` was never determined), so no argument about
+products of coprime numbers is needed. No factorisation `q = unit · product of conjugates of π`
+is needed either: `Nm π` is a multiple of `q` in the whole numbers, and that is all that is
+used.
+
+## The check `normIs` is sound
+
+A number is stored as a natural number `Y` with fifteen hexadecimal digits `y_k = c_k + 8`,
+where `c_k` is the coefficient of `t_k` (`numOf Y`). Let `normIs s Y = true`.
+
+* **Size** (`abs_Nm_numOf_lt`). `traceOf Y` is at least the trace form of the number
+  (`T_numOf_le`; the two are equal, which is not needed and not proved), and
+  `traceOf Y ^ 15 < 15¹⁵·(m₁·m₂ − 2²⁸)²`; with the inequality of the means,
+  `|Nm| < m₁·m₂ − 2²⁸`.
+* **Homomorphisms** (`tauSeq`, `phi`, `phi_mul`, `phiHom`; as in
+  `Fermat/TwentyThree/Eleven/Units.lean`, for any commutative ring). If the sequence
+  `τ_0 = 2`, `τ_1 = r`, `τ_(k+1) = r·τ_k − τ_(k−1)` has `τ_16 = τ_15` and `1 + τ_1 + … + τ_15 = 0`,
+  then `t_k ↦ τ_k` is a ring homomorphism. The roots `auxR1` modulo `m₁` and `auxR2` modulo `m₂`
+  qualify (`aux1_fold`, `aux1_sum`, …: computed by the kernel), which gives `φ₁` and `φ₂`. The
+  product of the values of `φ₁` at the fifteen conjugates of `x` is `Nm x` modulo `m₁`
+  (`map_prodConj`).
+* **A value is a linear form in the digits** (`map_numOf`): `ψ x = Σ y_k·ψ(t_k) + 8` for a
+  homomorphism `ψ`, because `Σ t_k = −1`.
+* **The middle digit** (`mid_aux`, `mid_eq`). The table packs the fifteen coefficients
+  `ρ_k < 2²⁸` of the form as `R = Σ ρ_k·2^(40(15−k))` and the digits as `Z = Σ y_k·2^(40(k−1))`.
+  Then `Z·R = L + B¹⁴·Σ y_k·ρ_k + B¹⁵·H` with `B = 2⁴⁰` and `L < B¹⁴`, and `Σ y_k·ρ_k < B`: the
+  digit number 14 of the product is the linear form. Proved for lists of any length, by
+  induction, with the bound `L ≤ 2³³·n·Bⁿ⁻²` (stated after multiplication by `B²`).
+* **The rows** (`RowOK`, `rows1_ok`, `rows2_ok`: computed by the kernel). Each of the 30 packed
+  rows of `PrimeCheck.lean` unpacks to fifteen numbers below `2²⁸` that are the values of the
+  homomorphism, after `j` conjugations, at `t_1, …, t_15`.
+* So `prod1 (spread Y)` is `Nm x` modulo `m₁` and `prod2 (spread Y)` is `Nm x` modulo `m₂`
+  (`cast_val`, `cast_prod`, `cast_prod1`, `cast_prod2`), and `Nm x − s` or `Nm x + s` is a
+  multiple of `m₁·m₂` of absolute value less than `m₁·m₂`: it is zero (`eq_zero_of_aux`,
+  `normIs_sound`). That `m₁` and `m₂` are primes is not used, only that they are coprime.
+-/
+
