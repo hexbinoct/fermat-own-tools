@@ -73,10 +73,11 @@ and `lake env lean <file>` for one file. PARI/GP comes from the system packages 
 
 There are two build targets. `lake build` checks `Fermat.lean`: everything except the three
 large sets of certificates (19 on the full system, 29 and 31) and the two frontier files that
-rest on them. It takes about twenty minutes on a new machine after the downloads (the unit
-search for 19, the two main files for 17 and 19 and the files for 23 and 29 are more than
-half of it).
-`lake build Fermat FermatHeavy` checks everything (about half an hour, 8 GB compiled); the
+rest on them. It takes about half an hour on a new machine after the downloads (the unit
+search for 19, the two main files for 17 and 19 and the files for 23, 29 and 31 are most of
+it; the table of primes for 31 alone is twelve minutes of processor time).
+`lake build Fermat FermatHeavy` checks everything (about three quarters of an hour, 9 GB
+compiled); the
 list of what is left out of the default is in `FermatHeavy.lean`. A claim counts as proved
 when the target that contains it passes. Run the second target before pushing any change to
 `Fermat/{Nineteen,TwentyNine,ThirtyOne}/`, to their generators, or to the files under
@@ -89,8 +90,9 @@ Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/Germain
 `Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean`,
 `Fermat/Nineteen/Nine/{Core,UnitCheck,UnitReds,UnitTab*,Main}.lean` and
 `Fermat/{TwentyThree,TwentyNine,ThirtyOne}/` (except `ThirtyOne/Frontier.lean`,
-`TwentyThree/Eleven/{Principal,Frontier}.lean` and
-`TwentyNine/Fourteen/{Principal,Frontier}.lean`) are generated
+`TwentyThree/Eleven/{Principal,Frontier}.lean`,
+`TwentyNine/Fourteen/{Principal,Frontier}.lean` and `ThirtyOne/Fifteen/Frontier.lean`) are
+generated
 by the scripts in `tools/`; change the generator, not the output. Do not run two `lake env lean`
 checks at once in a cloud session: each loads all of Mathlib and one gets killed for memory. Write `.gp` files with an
 editor, not a shell heredoc (backslash comments get mangled).

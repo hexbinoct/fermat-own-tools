@@ -85,11 +85,15 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   primes and a bound from the trace form, without multiplying fourteen-component numbers
   (two minutes of processor time for all). The audit finds nothing foreign. Hence every
   exponent from 3 to 30.
+- Exponent 31 is proved on numbers built from whole numbers (entry 44): fifteen integers
+  with an explicit multiplication (`Fermat/ThirtyOne/Fifteen/`), by the route of 29 with a
+  table of 565,639 primes. Hence every exponent from 3 to 36: as far as the proofs through
+  Mathlib's number fields.
 - Exact remaining gap, as a Lean theorem: Case II for primes from 37 to 1,000,000, and
-  everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`). Resting only on
-  proofs built from whole numbers, the gap starts at 31
-  (`fermatLastTheorem_of_gap_31_1000000_whole`).
-- First open exponent: **37**. With numbers built from whole numbers it is **31**. With
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`; resting only on
+  proofs built from whole numbers: `fermatLastTheorem_of_gap_37_1000000_whole`).
+- First open exponent: **37**, with borrowed theorems and with numbers built from whole
+  numbers alike. With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
 
@@ -121,9 +125,10 @@ removed from there and recorded here, in the entry of its round.
 | Q28 | Exponent 19 on numbers built from whole numbers | entry 41 (`Fermat/Nineteen/Nine/`); the unit search with one certificate per number |
 | Q29 | All units at 23 without enumerating small numbers | entry 42: not needed. The lemma on units follows from saturation at `p` (`Fermat/Kummer/Saturation.lean`); exponent 23 on numbers built from whole numbers (`Fermat/TwentyThree/Eleven/`) |
 | Q30 | Unique factorisation at 29 from whole numbers | entry 43: the 68,077 primes below Hermite's bound, with norms certified from residues modulo two auxiliary primes (`normIs_sound`); exponent 29 on numbers built from whole numbers (`Fermat/TwentyNine/Fourteen/`) |
+| Q31 | Exponent 31 from whole numbers | entry 44 (`Fermat/ThirtyOne/Fifteen/`): the route of 29 with 565,639 primes; the whole-number proofs now reach 36, as far as the borrowed ones |
 
 Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q24, Q25, Q26,
-Q31 (see `QUEUE.md`).
+Q32 (see `QUEUE.md`).
 
 ## Log
 
@@ -2314,3 +2319,79 @@ Mathlib-free soundness of the walk, and the main file were done here.
   for every pending exponent. A local notation that fixes the type of exponents removes it.
 - `norm_num` refused `2^392 < 29^406` (exponents above its threshold of 256);
   `exponentiation.threshold` raised for that theorem.
+
+### 44. 2026-12-11: exponent 31 from numbers built from whole numbers; the two routes now end at the same place (Q31, done)
+
+**Result.** `Fermat.ThirtyOne.Fifteen.caseII_thirtyOne_fifteen` and
+`fermatLastTheoremThirtyOne_fifteen` (`Fermat/ThirtyOne/Fifteen/Main.lean`), and with them
+`fermatLastTheoremFor_le_thirtySix_whole` and `fermatLastTheorem_of_gap_37_1000000_whole`
+(`Fermat/ThirtyOne/Fifteen/Frontier.lean`): with proofs built from whole numbers, every
+exponent from 3 to 36 is done and the gap starts at 37. Standard axioms; both build targets
+pass (`lake build Fermat FermatHeavy`: 19,289 jobs; the default target: 19,132).
+
+The audit finds **nothing foreign** under `caseII_thirtyOne_fifteen` (39,843 constants),
+under the instance "every ideal is principal" (38,034), under `normIs_sound` (7,501), under
+`kummer` (12,520) and under `fermatLastTheoremFor_le_thirtySix_whole` (53,851). The reported
+areas are those of 29, to the number.
+
+**Not Fermat's tools**: fifteen integers with a multiplication table; Kummer's proof for the
+regular prime 31 in the real subfield; classical in substance.
+
+**Nothing new was needed.** This is entry 43 with other numbers, which is the point: after
+entries 42 and 43 the route is mechanical for a regular prime of this size.
+
+- *the numbers* (`Core.lean`, `Basic.lean`, generated; 1,519 lines): basis
+  `t₁, t₃, t₉, t₄, t₁₂, t₅, t₁₅, t₁₄, t₁₁, t₂, t₆, t₁₃, t₈, t₇, t₁₀` (multiplication by 3), odd
+  degree, the norm through the subfield of degree 5; the inequality of the means for
+  fifteen numbers from sixteen (`Fermat/Kummer/AmGmFifteen.lean`);
+- *unique factorisation* (`Principal.lean`, 1,626 lines, written by
+  `tools/gen_fifteen_principal.py` from the hand-written file for 29): Hermite's bound
+  150,706,188; a table of 565,639 primes `≡ ±1 (mod 31)` and 19 prime powers (`2⁵`, `23⁵`,
+  `29⁵`, `3¹⁵` and fifteen cubes). The search for the numbers of prescribed norm took about
+  25 minutes; all have components between −6 and 6 and `T ≤ 525`. Auxiliary primes
+  150707059 and 150707617. The kernel checks the table (118 files) in 12 minutes of
+  processor time, 3 minutes on four cores;
+- *the units* (`Units.lean`, `Kummer.lean`, generated): one reducing unit
+  (`T(s) = 427,579,112,529,230,113`), fourteen characters modulo 311, the logarithm cut at
+  degree 14;
+- *the main file* by the generator of 23 and 29 (25 seconds, right at the first compile).
+
+Changes to the tools on the way: the table generator of 29 takes any prime
+(`tools/gen_fourteen_primes.py`, 31 through `tools/gen_fifteen_primes.py`); the lists of the
+walk hold only the stored numbers, not the primes, which the walk knows (a third less
+text; the tables of 29 were regenerated and rebuilt in that form).
+
+Sizes: 13 MB of generated source for 31 (2 MB for 29), 1.1 GB compiled. It is in the
+default build target, with the other proofs from whole numbers.
+
+Compile times: arithmetic 124 s, table 3 min 7 s (four cores), unique factorisation 16 s,
+units 90 s, unit lemma 51 s, main 25 s.
+
+**How the work was done.** Three helpers, one at a time, from briefs that say "the model is
+the file for 29": arithmetic (34 minutes), unique factorisation (8), units and unit lemma
+(13). The generators, the search and the main file here.
+
+**What it changes.**
+
+- First open exponent with numbers built from whole numbers: **37** (was 31), the same as
+  with borrowed theorems. Every exponent the project has proved, it has now proved on
+  tuples of integers. With Fermat's tools the first open exponent is still 11.
+- The proofs through Mathlib's number fields (entries 28, 32, 33) no longer carry any
+  exponent that the whole-number proofs do not. They remain as independent proofs, and
+  they prove different statements on the way (class numbers of Mathlib's fields).
+- Both routes stop at 37 for the same reason, and beyond it for two:
+  - 37 is irregular: the logarithm lemma is false there (computed, entry 42), and the
+    descent needs a replacement for the lemma on units (Q20);
+  - Hermite's bound outruns any table: 3.9·10¹¹ at 37 (about 8·10⁸ primes), 1.5·10¹⁴ at 41
+    (computed from the formula). Minkowski's bound is 3.5·10⁶ and 4.9·10⁷ there, but its
+    proof uses volumes. See Q32 in `QUEUE.md`.
+
+**Snags.** Few.
+
+- The product of the primes up to 12,276 has more digits than Python converts to text by
+  default; the limit is lifted in the generator.
+- `T_eq_zero_iff` and the ring instance ran out of heartbeats with fifteen components as
+  they were written for fourteen; the helper took three lemmas out of the instance and
+  proved `Σxᵢ² ≤ T x` once.
+- `word_split` (rearranging a product of fourteen powers) timed out with `simp`; it is now
+  proved one factor at a time.

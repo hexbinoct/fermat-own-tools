@@ -90,6 +90,14 @@ bound from the trace form, about a millisecond per prime, two minutes for the wh
 With it every exponent from 3 to 30 is done by proofs built from whole numbers. This too is
 classical (the modular computation of a norm); what it changed is the cost.
 
+**Exponent 31 is proved from numbers built from whole numbers too**
+(`Fermat/ThirtyOne/Fifteen/`): fifteen integers with an explicit multiplication, by the route
+of 29 with other numbers. Hermite's bound is 150,706,188 and the table has 565,639 primes;
+the kernel checks it in twelve minutes of processor time. With it **every exponent from 3
+to 36 is done by proofs built from whole numbers**: every exponent this project has proved
+at all. The proofs through Mathlib's number fields described next remain as independent
+proofs; they no longer reach further.
+
 **Exponents 13, 17 and 19 are proved and machine-checked as well, with borrowed theorems
 only.** They go the same way as the first proof of 11, on Mathlib's number fields: unique
 factorisation from Minkowski's bound and an explicit generator for one prime factor of each
@@ -108,8 +116,10 @@ three. It is classical in substance (Kummer's proof in the real subfield). With 
 exponent from 3 to 36 is done. This route ends at 31: 37 is the first irregular prime and the
 lemma on units fails there.
 
-**The first open exponent is 37.** With numbers built from whole numbers it is 31; with
-Fermat's tools alone it is still 11.
+**The first open exponent is 37**, with borrowed theorems and with numbers built from whole
+numbers alike: 37 is the first irregular prime, where the lemma on units fails, and from
+there on Hermite's bound is too large for any table. With Fermat's tools alone the first
+open exponent is still 11.
 
 What the results suggest about Fermat's own claim is in [`RECONSTRUCTION.md`](RECONSTRUCTION.md).
 The work is ongoing; every round, including the failures, is logged in [`JOURNAL.md`](JOURNAL.md),
@@ -148,7 +158,7 @@ historical discussion should be read with ordinary care.
 | **Exponent 17**, complete, by the descent on octuples of whole numbers (eight-component numbers built from scratch; no real numbers, no number fields, no polynomials) | `Fermat/Seventeen/Eight/Main.lean` `caseII_seventeen_eight`, `fermatLastTheoremSeventeen_eight` |
 | Every exponent 3 ≤ n ≤ 18 by proofs built from whole numbers; the gap for such proofs: Case II for primes 19 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/Seventeen/Eight/Frontier.lean` `fermatLastTheoremFor_le_eighteen`, `fermatLastTheorem_of_gap_19_1000000` |
 | **Exponent 19**, complete, by the descent on nine integers with an explicit multiplication (no real numbers, no number fields, no polynomials) | `Fermat/Nineteen/Nine/Main.lean` `caseII_nineteen_nine`, `fermatLastTheoremNineteen_nine` |
-| Every exponent 3 ≤ n ≤ 30 by proofs built from whole numbers; the gap for such proofs: Case II for primes 31 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/TwentyNine/Fourteen/Frontier.lean` `fermatLastTheoremFor_le_thirty_whole`, `fermatLastTheorem_of_gap_31_1000000_whole` (up to 28: `Fermat/TwentyThree/Eleven/Frontier.lean`; up to 22: `Fermat/Nineteen/Nine/Frontier.lean`) |
+| Every exponent 3 ≤ n ≤ 36 by proofs built from whole numbers; the gap for such proofs: Case II for primes 37 ≤ p < 1,000,000, everything for p ≥ 1,000,000 | `Fermat/ThirtyOne/Fifteen/Frontier.lean` `fermatLastTheoremFor_le_thirtySix_whole`, `fermatLastTheorem_of_gap_37_1000000_whole` (up to 30: `Fermat/TwentyNine/Fourteen/Frontier.lean`; up to 28: `Fermat/TwentyThree/Eleven/Frontier.lean`; up to 22: `Fermat/Nineteen/Nine/Frontier.lean`) |
 | The nine-component numbers (19th roots of unity): **every ideal is principal** (bound 1174, 21 numbers); **all units** are `±η₂^(a₂)⋯η₉^(a₉)` (kernel search over 298,418 numbers with a certificate each); the unit lemma | `Fermat/Nineteen/Nine/Principal.lean`, `Units.lean` `unit_eq` (search: `UnitCheck.lean`, `UnitTab*.lean`), `Kummer.lean` `kummer` |
 | A recurrence `τ_(n+2) = r·τ_(n+1) − τ_n` that closes up after nine steps gives a ring homomorphism from the nine-component numbers to any commutative ring (used modulo `q` to certify non-units) | `Fermat/Nineteen/Nine/Units.lean` `tauSeq_mul`, `phi_mul`, `not_isUnit_of_homOK` |
 | **Exponent 23**, complete, by the descent on eleven integers with an explicit multiplication (no real numbers, no number fields, no polynomials) | `Fermat/TwentyThree/Eleven/Main.lean` `caseII_twentyThree_eleven`, `fermatLastTheoremTwentyThree_eleven` |
@@ -158,6 +168,8 @@ historical discussion should be read with ordinary care.
 | **Exponent 29**, complete, by the descent on fourteen integers with an explicit multiplication (no real numbers, no number fields, no polynomials) | `Fermat/TwentyNine/Fourteen/Main.lean` `caseII_twentyNine_fourteen`, `fermatLastTheoremTwentyNine_fourteen` |
 | The fourteen-component numbers (29th roots of unity): **every ideal is principal** (bound 14,702,908; 68,077 primes and 42 prime powers); the lemma on units by saturation (thirteen characters modulo 59 and 233) | `Fermat/TwentyNine/Fourteen/Principal.lean`, `Units.lean`, `Kummer.lean` `kummer` |
 | The norm of a fourteen-component number from its residues modulo two auxiliary primes and a bound from the trace form, as a check on natural numbers that the kernel runs in a millisecond; and the walk that shows the table holds every prime `≡ ±1 (mod 29)` up to the bound | `Fermat/TwentyNine/Fourteen/PrimeCheck.lean` `normIs`, `walk`, `cover_of_walk`; `PrimeTab01 … PrimeTab15.lean`; `PrimeCover.lean` `cover`; soundness: `Principal.lean` `normIs_sound` |
+| **Exponent 31**, complete, by the descent on fifteen integers with an explicit multiplication (no real numbers, no number fields, no polynomials) | `Fermat/ThirtyOne/Fifteen/Main.lean` `caseII_thirtyOne_fifteen`, `fermatLastTheoremThirtyOne_fifteen` |
+| The fifteen-component numbers (31st roots of unity): **every ideal is principal** (bound 150,706,188; 565,639 primes and 19 prime powers, norms certified from residues); the lemma on units by saturation (fourteen characters modulo 311) | `Fermat/ThirtyOne/Fifteen/Principal.lean` (`normIs_sound`; table: `PrimeCheck.lean`, `PrimeTab001 … PrimeTab118.lean`, `PrimeCover.lean`), `Units.lean`, `Kummer.lean` `kummer` |
 | **Hermite's inequality**: a positive symmetric integer matrix of size `n` takes a positive value `m` with `m^n ≤ (4/3)^(n(n−1)/2)·det` (whole numbers only; classical, 1850) | `Fermat/Lattice/Hermite.lean` `hermite` |
 | A ring with `n` components over the whole numbers is a principal ideal ring as soon as its maximal ideals with at most `M` residues are principal, `M` from Hermite's inequality (no Minkowski bound, no Dedekind domains) | `Fermat/Lattice/Principal.lean` `isPrincipalIdealRing_of_short'` |
 | Octuples of integers with the multiplication of `ζ^k + ζ^(−k)` (17th roots of unity): **every ideal is principal** (bound 277, eight primes) | `Fermat/Seventeen/Eight/Principal.lean` |
@@ -287,7 +299,7 @@ the general descent, which the proofs for 3 to 10 do not need.
 | T | The descent on the real half: split the cofactor of `x + y` into its `(p − 1)/2` real factors `(x + y)² − c·xy`, `c = 2 − ζ^j − ζ^(−j)`, instead of two (route C) or `p − 1` (route H). Found by asking why route C closes at 5 and not at 7 | **Exponents 23, 29, 31 proved in Lean** (`Fermat/Kummer/RealDescent.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/`, `experiments/path_t_*.gp`). Needs unique factorisation only for the real half, which holds at 23, 29, 31 (and at every prime up to 31), with 12, 208 and 543 primes needing a generator. Route C at 5 is its first case. Classical in substance. Stops at 37, where the unit lemma fails; 41 would need a bound better than Minkowski's (4.9·10⁷). Run on numbers built from whole numbers at 7 (triples, `Fermat/Seven/Triple/`, `experiments/path_u_three.py`): a second proof of exponent 7. And at 13 (sextuples, `Fermat/Thirteen/Six/`, `experiments/path_w_*`): **exponent 13 from whole numbers**. There the nearest lattice point in the trace form is not near enough (a point at distance 455/72 > 6); multiplying by a unit first brings every point within the limit, and a certificate of 70,823 cell inequalities, evaluated by the kernel, proves it. |
 | U | Unique factorisation without division: Hermite's inequality on short vectors in place of Minkowski's bound, then the maximal ideals with few residues one by one (their sizes are `±1` modulo `p`, by the Frobenius map on the basis numbers) | **Exponent 17 from whole numbers** (`Fermat/Lattice/`, `Fermat/Seventeen/Eight/`, `experiments/path_x_*.py`): bound 277, eight primes, each with a generator in the box of components `−1..1`. At 13 the bound is 24 and no prime is left: a second proof there without the certificate. The units are now the expensive part: 9,078 numbers searched by the kernel at 17; at 19, 298,418. **Exponent 19 from whole numbers** (`Fermat/Nineteen/Nine/`, `tools/gen_nine_units.py`): bound 1174 and 21 numbers for unique factorisation; for the units the kernel no longer computes norms but checks one certificate per number (a prime `q` and a root: a homomorphism modulo `q` that sends the number to zero), four minutes in all. At 23 the search would have about 3·10¹⁰ numbers (estimated): the method stops, although numerically the truly unreduced units are tiny (`T ≤ 21` at 19 against the proved 288); a sharper certificate is the open problem. |
 | V | The lemma on units without the list of all units: torsion modulo the known units (one reducing unit and the pigeonhole principle), saturation at `p` (characters modulo a prime `q ≡ 1 (mod p)`), the logarithm lemma on the known units | **Exponent 23 from whole numbers** (`Fermat/Kummer/Saturation.lean`, `Fermat/TwentyThree/Eleven/`, `experiments/path_y_saturation.py`). Classical idea; it replaced the search that stopped route U at 23 (3·10¹⁰ numbers, estimated). Characters modulo 47 at 23; one or two auxiliary primes suffice at every prime from 5 to 47 (computed), also at 37, where it is the logarithm lemma that fails. |
-| W | Unique factorisation with many primes: a short generator for each prime by lattice reduction, and its norm certified from residues modulo two auxiliary primes and the inequality of the means, without multiplying numbers | **Exponent 29 from whole numbers** (`Fermat/TwentyNine/Fourteen/`, `tools/gen_fourteen_primes.py`, `experiments/path_z_balanced.gp`): 68,077 primes below Hermite's bound, about a millisecond of kernel time each (two minutes in all, against nearly four hours estimated for computed norms). A first version (a congruence modulo `q` and the inequality alone) works for 4% of the primes only (measured). Classical. Next: 31, with 565,639 primes (computed). |
+| W | Unique factorisation with many primes: a short generator for each prime by lattice reduction, and its norm certified from residues modulo two auxiliary primes and the inequality of the means, without multiplying numbers | **Exponent 29 from whole numbers** (`Fermat/TwentyNine/Fourteen/`, `tools/gen_fourteen_primes.py`, `experiments/path_z_balanced.gp`): 68,077 primes below Hermite's bound, about a millisecond of kernel time each (two minutes in all, against nearly four hours estimated for computed norms). A first version (a congruence modulo `q` and the inequality alone) works for 4% of the primes only (measured). Classical. **Exponent 31 from whole numbers** the same way (`Fermat/ThirtyOne/Fifteen/`): 565,639 primes, twelve minutes of processor time. With it the proofs from whole numbers reach 36, as far as routes S and T. Beyond: Hermite's bound is 3.9·10¹¹ at 37 and 1.5·10¹⁴ at 41 (computed from the formula), too large for a table, and 37 is irregular. |
 
 A plain-language account of the exponent 7 proof is in [`EXPONENT7.md`](EXPONENT7.md).
 
@@ -299,7 +311,7 @@ Lean runs in a container (sources bind-mounted, Mathlib in a named volume):
 python tools/dk.py up                    # build image, start container
 python tools/dk.py sh "lake update"      # first time only: fetch Mathlib + cache (~7 GB)
 python tools/dk.py build                 # check everything except the three large certificate sets
-python tools/dk.py build Fermat FermatHeavy   # check everything (half an hour, 8 GB)
+python tools/dk.py build Fermat FermatHeavy   # check everything (three quarters of an hour, 9 GB)
 python tools/dk.py lean Fermat/Seven/Quartic.lean
 ```
 
@@ -327,12 +339,16 @@ minutes to check) and `tools/gen_real_main.py 19`;
 `Fermat/TwentyNine/Fourteen/{Core,Basic,PrimeCheck,PrimeTab01 … PrimeTab15,PrimeCover,Units,Kummer,Main}.lean`
 by `tools/gen_real_core.py 29` and `tools/gen_fourteen_{basic,primes,units,kummer,main}.py`
 (the table needs PARI/GP for the search, a minute and a half; about seven minutes of
-processor time to check everything for 29). Everything under `Fermat/Thirteen/`, `Fermat/Seventeen/` and
+processor time to check everything for 29);
+`Fermat/ThirtyOne/Fifteen/` except `Frontier.lean` by `tools/gen_real_core.py 31` and
+`tools/gen_fifteen_{basic,primes,principal,units,kummer,main}.py` (the search takes 25
+minutes; 13 MB of table, about a quarter of an hour of processor time to check, 1.1 GB
+compiled). Everything under `Fermat/Thirteen/`, `Fermat/Seventeen/` and
 `Fermat/Nineteen/` except `Nineteen/Frontier.lean` is
 generated by `tools/gen_unit_cert.py <p> <Name>` and `tools/gen_pid.py <p> <Name>` (the second
 needs PARI/GP). The 28 files of principal primes for 19 take about five minutes to check and
 1.4 GB compiled. Everything under `Fermat/TwentyThree/`, `Fermat/TwentyNine/` and
-`Fermat/ThirtyOne/` except `ThirtyOne/Frontier.lean` and the directories `TwentyThree/Eleven/` and `TwentyNine/Fourteen/` is generated by
+`Fermat/ThirtyOne/` except `ThirtyOne/Frontier.lean` and the directories `TwentyThree/Eleven/`, `TwentyNine/Fourteen/` and `ThirtyOne/Fifteen/` is generated by
 `tools/gen_unit_cert.py <p> <Name>` and `tools/gen_pid_real.py <p> <Name>` (needs PARI/GP);
 the files `Real*.lean` under Thirteen, Seventeen and Nineteen by the same script with
 `--suffix "'"`. The certificates for 29 and 31 take about 5 and 13 minutes to check and

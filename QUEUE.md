@@ -51,45 +51,49 @@ follow.
   certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for every
   exponent from 5 to 31.
 
-## Q31. Exponent 31 from whole numbers (next)
+## Q32. Past 36: a bound that a table can follow
 
-State after entry 43: 29 is done. The route is now the same for every regular prime: the
-arithmetic of `(p − 1)/2` components, unique factorisation from Hermite's bound and a table
-of numbers of prescribed norm certified from residues (`normIs`), the lemma on units by
-saturation, the main file. A prime in the table costs about a millisecond of kernel time.
+State after entry 44: every exponent from 3 to 36 is proved on numbers built from whole
+numbers; so is every exponent proved through Mathlib's number fields. Both stop at 37.
 
-At 31 (fifteen components, tower 3·5): Hermite's bound is 150,706,188, with 565,639 primes
-`≡ ±1 (mod 31)` below it (computed). Estimated: 15 minutes of search for the generators, ten
-minutes of kernel time, 15 MB of generated table (the 2 MB of 29 times eight).
+Two separate obstacles:
 
-To do:
+- **37 is irregular** (Q20): the lemma on units is false, the descent needs something else.
+- **The bound.** Hermite's inequality gives 3.9·10¹¹ at 37 and 1.5·10¹⁴ at 41 (computed
+  from the formula); a table needs one entry per prime `≡ ±1` below it (about 8·10⁸ and
+  2·10¹¹). A prime costs a millisecond, so a table can follow a bound up to some 10⁸ or
+  10⁹, not these. Minkowski's bound is 3.5·10⁶ at 37 and 4.9·10⁷ at 41.
 
-- one generator for the table for any `p` (`tools/gen_fourteen_primes.py` has 29, fourteen
-  components and the digit layout written in; the search script is general already). Check
-  that the components of the generators stay between −8 and 7 at 31, or widen the digits;
-- decide where the table goes: the default target or `FermatHeavy`; and whether 15 MB of
-  generated source belongs in the repository or should be produced by the build from the
-  search (the search needs PARI/GP);
-- the arithmetic (odd degree, tower 3·5: the files for 19 and 23 are the models), the
-  inequality of the means for fifteen numbers (from sixteen), unique factorisation (the
-  proof of 29 with other numbers; its homomorphism section is hand-assembled and wants a
-  generator), the units (characters modulo 311 at 31, computed), the main file;
-- with 31 done, the proofs from whole numbers reach 36, as far as the borrowed route.
+Candidates for the bound (none tried):
 
-After 31: 37 is irregular, the logarithm lemma fails there (saturation still holds;
-computed), and the descent itself needs a replacement for the lemma on units (see Q20).
-41 and 43 are regular again: Hermite's bound there is far larger (20 and 21 components).
-Candidates for those, from entry 42, not tried:
-
-- **A better constant than Hermite's, still from whole numbers.** Mordell's inequality
-  `γ_n^(n−2) ≤ γ_(n−1)^(n−1)` (through the dual lattice, which for integer matrices is the
-  adjugate) with Gauss's `γ₃³ = 2` gives `γ_n ≤ 2^((n−1)/6)` against Hermite's
-  `(4/3)^((n−1)/2)`: a factor 13 at 29, more beyond. In the orbit form of
-  `Fermat/Lattice/Hermite.lean` the step from `n − 1` to `n` is short (worked out on paper
-  in this round, not formalised); the base case `γ₃` needs Gauss's reduction of ternary
-  forms.
+- **Mordell's inequality with Gauss's `γ₃³ = 2`** (entry 42): against Hermite a factor
+  `0.972^(n(n−1)/2)`, that is about 1/80 at 37 and 1/200 at 41 (estimated). Not enough by
+  itself.
+- **A count of lattice points instead of a volume.** If more than `N` numbers `x` have
+  `T(x) ≤ r`, two of them are congruent modulo an ideal of index `N`, and their difference
+  `d` has `T(d) ≤ 4r`, hence `|Nm d| ≤ (4r/n)^(n/2)`. That is Minkowski's argument for a
+  ball with the pigeonhole principle in place of the volume, and it needs a lower bound,
+  proved in whole numbers and for every `r`, for the number of integer points in the
+  ellipsoid `T ≤ r` (which contains the ball `Σxᵢ² ≤ r/p`). The constant it would give is
+  that of the ball: between 3·10⁸ and 2·10⁹ at 37 (estimated), a table of a few million primes. To
+  derive: a lower bound for the number of integer points in a ball of dimension `n`, by
+  induction on the dimension, without real numbers.
+- **The exact shape of Minkowski's body** (the sum of the absolute values of the
+  conjugates) is not available: the conjugates are not whole numbers.
 - **Not every ideal principal** (Q20): the descent needs only that an ideal whose `p`-th
   power is principal is principal.
+
+Other things this state raises:
+
+- The three large sets of certificates of the proofs through number fields (19, 29, 31:
+  6 GB compiled) no longer carry an exponent of their own. Keep them as independent proofs
+  in `FermatHeavy`, or retire them?
+- The route is mechanical now: one script that, given a regular prime `p` with a bound
+  small enough, writes all the files (the per-prime generators are copies of one another:
+  `gen_eleven_*`, `gen_fourteen_*`, `gen_fifteen_*`).
+- 5, 7, 11, 13, 17, 19 by the same route (saturation instead of lists of units, tables
+  instead of division): a uniform proof for every exponent from 5 to 31, and a measure of
+  how much shorter each becomes.
 
 Smaller items:
 
