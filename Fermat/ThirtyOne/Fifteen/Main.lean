@@ -19,7 +19,7 @@ one of `Fermat/Kummer/RealDescent.lean` (`RealSetting.caseII`); this file proves
 of a number system:
 
 * unique factorisation: every ideal is principal, `Fermat/ThirtyOne/Fifteen/Principal.lean`
-  (Hermite's inequality and a table of 565,681 numbers of prescribed norm);
+  (Hermite's inequality and a table of 565,658 numbers of prescribed norm);
 * the lemma on units: `Fermat/ThirtyOne/Fifteen/Kummer.lean`. As at 23 and 29 it does
   not rest on a list of all units, which is out of reach here: it rests on
   `Fermat/Kummer/Saturation.lean` (every unit has a power among the known units; a known unit

@@ -30,7 +30,7 @@ REPL = [("Fermat.TwentyThree.Eleven", "Fermat.ThirtyOne.Fifteen"),
         ("mu_pow_eleven", "mu_pow_fifteen"), ("μ_pow_eleven", "μ_pow_fifteen"),
         ("conj11", "conj15"), ("prod_univ_eleven", "prod_univ_fifteen"), ("h23", "h31"),
         ("Hermite's inequality and a table of 318 prime powers; no division with remainder",
-         "Hermite's inequality and a table of 565,681 numbers of prescribed norm"),
+         "Hermite's inequality and a table of 565,658 numbers of prescribed norm"),
         ("Unlike at 13, 17 and 19 it does", "As at 23 and 29 it does")]
 
 if __name__ == "__main__":

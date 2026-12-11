@@ -39,6 +39,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.set_int_max_str_digits(0)          # the product of the small primes is a long number
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
 from path_x_real import Real, hermite_bound
 
