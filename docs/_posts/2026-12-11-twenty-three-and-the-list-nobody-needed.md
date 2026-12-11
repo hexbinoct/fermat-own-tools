@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Twenty-three, and the list nobody needed"
-date: 2026-12-11 12:00:00
+date: 2026-12-11 10:00:00
 journal: "42"
 summary: >-
   The wall of the last entry was a statement the proof does not use. Exponent 23 is proved
