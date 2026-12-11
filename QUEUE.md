@@ -71,7 +71,17 @@ Candidates:
   (Blichfeldt; a hard proof) about 250,000 and 1,400. All classical, recalled; to derive:
   Mordell's inequality and `γ₃` in whole numbers, in the style of `Fermat/Lattice/Hermite.lean`.
   At 23 the same would leave about 70 values instead of 318.
-- **A cheaper certificate per prime.** Now: the norm of the generator (ten products at 23,
+- **The norm from a congruence and an inequality (being tried).** For a number `π` and a
+  homomorphism `φ` to the whole numbers modulo `q` with `φ(π) = 0`, `q` divides `Nm π`. The
+  inequality of the means gives `|Nm π| ≤ (T(π)/n)^(n/2)`. And `|Nm π| = q·j` with
+  `1 < j < 28` is impossible: a prime dividing `j` puts `π` in a maximal ideal whose number
+  of residues divides `q·j` and is 29 or `≡ ±1 (mod 29)`. So `T(π)^n < (28q)²·n^n` and one
+  congruence prove `|Nm π| = q` without any product of 14-component numbers. More room:
+  `j` must be a product of the numbers 29, 59, 173, 233, …; 29 is excluded by the sum of
+  the components, a prime `ℓ ≡ ±1` by `Π_j φ_ℓ(σ^j π) ≠ 0`. To measure: for how many of the
+  68,077 primes there is a generator that balanced (the shortest vectors of the ideal
+  `(q, t₁ − r)` in the trace form, by lattice reduction).
+- **A cheaper certificate per prime, second kind.** Now: the norm of the generator (ten products at 23,
   thirteen at 29). Enough: `π·π' = q` and `π·ρ = t₁ − r` (two products) with `r` a root
   modulo `q`, plus bookkeeping modulo `q` (the ideal `(q, t₁ − r)` is maximal or everything;
   a maximal ideal with `q^f ≡ ±1` residues contains `t₁ − r` for some whole number `r`,
