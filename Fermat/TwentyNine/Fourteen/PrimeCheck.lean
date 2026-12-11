@@ -19,8 +19,8 @@ hexadecimal digits `dig0 Y, …, dig13 Y`.
   reverse order (`mid`).
 * `walk k top l`: for every `j` with `top − k ≤ j < top`, each of `m = 29j + 1` and
   `m = 29j + 28` either has a common factor with the product of the primes up to 3834
-  (`gcdOK`; then it is not prime, since it is larger) or is the next entry of the list `l`,
-  with a number of norm `±m`; and the list is used up. `Cover a b` says this for
+  (`gcdOK`; then it is not prime, since it is larger) or the next entry of the list `l`
+  stores a number of norm `±m`; and the list is used up. `Cover a b` says this for
   `a ≤ j < b`.
 * `small_ok`: the candidates below `29·133`. `spec_ok`: the primes `q ≢ ±1 (mod 29)` below
   3835: either no power of `q` up to 14702908 is `≡ ±1 (mod 29)`, or the table `specTab` has a
@@ -225,18 +225,15 @@ def normIs (s Y : Nat) : Bool :=
 /-- `m` has a common factor with the product of the primes up to 3834. -/
 def gcdOK (m : Nat) : Bool := Nat.blt 1 (Nat.gcd m primProd)
 
-/-- An entry of the table is `q·2^56 + Y`. -/
-def qOf (e : Nat) : Nat := Nat.shiftRight e 56
-def yOf (e : Nat) : Nat := Nat.land e 72057594037927935
-
-/-- One candidate `m`: composite by `gcdOK`, or the next entry. -/
+/-- One candidate `m`: composite by `gcdOK`, or the next entry of the list stores a number of
+norm `±m`. -/
 def one (m : Nat) (l : List Nat) (cont : List Nat → Bool) : Bool :=
   match gcdOK m with
   | true => cont l
   | false =>
     match l with
     | [] => false
-    | e :: l' => Nat.beq (qOf e) m && (normIs m (yOf e) && cont l')
+    | Y :: l' => normIs m Y && cont l'
 
 /-- The candidates `29j + 1`, `29j + 28` for `top − k ≤ j < top`, against the list. -/
 def walk : Nat → Nat → List Nat → Bool
@@ -269,9 +266,9 @@ theorem one_sound {m : Nat} {l : List Nat} {cont : List Nat → Bool} (h : one m
     exact ⟨Or.inl hg, l, h⟩
   · split at h
     · exact absurd h (by decide)
-    · rename_i e l'
+    · rename_i Y l'
       simp only [Bool.and_eq_true] at h
-      exact ⟨Or.inr ⟨yOf e, h.2.1⟩, l', h.2.2⟩
+      exact ⟨Or.inr ⟨Y, h.1⟩, l', h.2⟩
 
 theorem walk_sound : ∀ (k top : Nat) (l : List Nat), walk k top l = true →
     ∀ j, top - k ≤ j → j < top → Good j
@@ -296,6 +293,10 @@ theorem cover_of_walk {k top : Nat} {l : List Nat} (h : walk k top l = true) (a 
 
 /-! ### The candidates below `29·133` -/
 
+/-- An entry of `smallTab` is `q·2^56 + Y`. -/
+def qOf (e : Nat) : Nat := Nat.shiftRight e 56
+def yOf (e : Nat) : Nat := Nat.land e 72057594037927935
+
 /-- The entries for the primes `≡ ±1 (mod 29)` below 3857. -/
 def smallTab : List Nat := [
   4285024925723883639, 12499590645779302263, 16832671559446075801, 25047219687852186010,
@@ -307,7 +308,7 @@ def smallTab : List Nat := [
   183857353112138844553, 188036693630494742920, 204902675265788352664, 213113017761950963848,
   229969708592423012488, 238333193267410737289, 255050537492309121160, 271623520310971111560]
 
-/-- `m` has a prime factor below 62 other than itself. -/
+/-- `m` has a prime factor up to 61 other than itself. -/
 def hasSmallFactor (m : Nat) : Bool :=
   [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61].any fun d => Nat.blt d m && Nat.beq (m % d) 0
 
@@ -315,7 +316,8 @@ def hasSmallFactor (m : Nat) : Bool :=
 def okSmall (m : Nat) : Bool :=
   Nat.beq m 1 || (hasSmallFactor m || smallTab.any fun e => Nat.beq (qOf e) m && normIs m (yOf e))
 
-theorem small_ok : ∀ j : Fin 133, okSmall (29 * j.val + 1) = true ∧ okSmall (29 * j.val + 28) = true := by
+theorem small_ok : ∀ j : Fin 133,
+    okSmall (29 * j.val + 1) = true ∧ okSmall (29 * j.val + 28) = true := by
   decide +kernel
 
 /-! ### The primes that are not `±1` modulo 29 -/
@@ -337,10 +339,12 @@ def specTab : List (Nat × Nat × Nat) := [
   (3323, 2, 57628483044297931), (3347, 2, 37865503687473288), (3463, 2, 42951913181317001),
   (3613, 2, 43517204210690697), (3637, 2, 52524334731401641), (3671, 2, 52541931229129384)]
 
-/-- Every power `q^i`, `1 ≤ i ≤ 23`, that is at most 14702908 and `≡ ±1 (mod 29)` is at least `s`. -/
+/-- Every power `q^i`, `1 ≤ i ≤ 23`, that is at most 14702908 and `≡ ±1 (mod 29)` is at
+least `s`. -/
 def powsOK (q s : Nat) : Bool :=
   (List.range 23).all fun i =>
-    !(Nat.ble (q ^ (i + 1)) 14702908 && (Nat.beq (q ^ (i + 1) % 29) 1 || Nat.beq (q ^ (i + 1) % 29) 28)) ||
+    !(Nat.ble (q ^ (i + 1)) 14702908 &&
+        (Nat.beq (q ^ (i + 1) % 29) 1 || Nat.beq (q ^ (i + 1) % 29) 28)) ||
       Nat.ble s (q ^ (i + 1))
 
 /-- The entry of `specTab` for `q` is right, and it is small enough; or there is no entry
@@ -351,7 +355,8 @@ def specEntry (q : Nat) : List (Nat × Nat × Nat) → Bool
 
 /-- `q` is `±1` modulo 29, or below 2, or not prime, or covered by `specEntry`. -/
 def specOK (q : Nat) : Bool :=
-  Nat.beq (q % 29) 1 || (Nat.beq (q % 29) 28 || (Nat.blt q 2 || (hasSmallFactor q || specEntry q specTab)))
+  Nat.beq (q % 29) 1 ||
+    (Nat.beq (q % 29) 28 || (Nat.blt q 2 || (hasSmallFactor q || specEntry q specTab)))
 
 theorem spec_ok_0 : ∀ q : Fin 500, specOK (q.val + 0) = true := by decide +kernel
 theorem spec_ok_1 : ∀ q : Fin 500, specOK (q.val + 500) = true := by decide +kernel

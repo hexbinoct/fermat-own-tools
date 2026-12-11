@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "experiments"))
 from path_x_real import Real
 
 SUP = {0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", 10: "¹⁰", 11: "¹¹",
-       12: "¹²", 13: "¹³", 14: "¹⁴", 23: "²³", 29: "²⁹"}
+       12: "¹²", 13: "¹³", 14: "¹⁴", 15: "¹⁵", 23: "²³", 29: "²⁹", 31: "³¹"}
 
 # The text below is written for 23; for another prime the names are replaced afterwards.
 CFG23 = dict(P=23, dirs=("TwentyThree", "Eleven"), repl=[])
