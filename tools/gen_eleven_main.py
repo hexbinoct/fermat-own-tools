@@ -1,19 +1,18 @@
-"""Generate `Fermat/TwentyThree/Eleven/Main.lean`: the descent on the real numbers at 23
-(eleven components).
+"""Generate `Main.lean` for the descent on the real numbers at 23 (eleven components) and,
+through `tools/gen_fourteen_main.py`, at 29 (fourteen components).
 
     python3 tools/gen_eleven_main.py
 
 The file proves what `Fermat/Kummer/RealDescent.lean` asks of a number system
-(`RealSetting 23 11 μ c |Nm|`) from the files next to it, and states the theorem. It differs
+(`RealSetting p n μ c |Nm|`) from the files next to it, and states the theorem. It differs
 from `tools/gen_real_main.py` (17 and 19) in two places, both to keep the kernel's work small:
 
  * the quotients `c_j / μ` and `(c_i − c_j) / μ` are shown to be units by their inverses (one
-   product each) instead of their norms (ten products each);
- * the factorisation `x²³ + y²³ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)` is proved by multiplying the
-   eleven factors one at a time, with the coefficients of the partial products as explicit
-   numbers (each step is an identity between explicit numbers and one small `ring` check),
-   instead of through the eleven symmetric functions of eleven letters (2,047 products of
-   letters).
+   product each) instead of their norms;
+ * the factorisation `x^p + y^p = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)` is proved by multiplying the
+   factors one at a time, with the coefficients of the partial products as explicit numbers
+   (each step is an identity between explicit numbers and one small `ring` check), instead
+   of through the symmetric functions of `n` letters (`2^n − 1` products of letters).
 
 Change this generator, not its output.
 """
@@ -24,12 +23,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "experiments"))
 from path_x_real import Real
 
-P = 23
-R = Real(P)
-N = R.n
-OUT = os.path.join(os.path.dirname(HERE), "Fermat", "TwentyThree", "Eleven", "Main.lean")
-SUP = {0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", 10: "¹⁰", 11: "¹¹"}
+SUP = {0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", 10: "¹⁰", 11: "¹¹",
+       12: "¹²", 13: "¹³", 14: "¹⁴", 23: "²³", 29: "²⁹"}
 
+# The text below is written for 23; for another prime the names are replaced afterwards.
+CFG23 = dict(P=23, dirs=("TwentyThree", "Eleven"), repl=[])
 
 def lit(x):
     return "⟨" + ", ".join(str(a) for a in x) + "⟩"
@@ -62,7 +60,12 @@ def poly(names, k, A="A", B="B"):
     return " + ".join(out)
 
 
-def main():
+def generate(cfg):
+    P = cfg['P']
+    R = Real(P)
+    N = R.n
+    D1, D2 = cfg['dirs']
+    OUT = os.path.join(os.path.dirname(HERE), 'Fermat', D1, D2, 'Main.lean')
     mu = R.sub(R.int(2), R.tk(1))
     c = [R.sub(R.int(2), R.tk(k)) for k in R.EXP]
     cq, cqi = [], []
@@ -128,7 +131,7 @@ of a number system:
   inverses of the quotients are written down), and the factorisation
   `x²³ + y²³ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`, with `A = (x + y)²`, `B = xy` and the product
   equal to
-  `A¹¹ {shown[:len(shown) // 2].rsplit(' ', 2)[0]}`
+  `A{SUP[N]} {shown[:len(shown) // 2].rsplit(' ', 2)[0]}`
   `{shown[len(shown[:len(shown) // 2].rsplit(' ', 2)[0]) + 1:]}`;
 * every number is a whole number modulo `μ`, and `μ` divides a whole number only if 23 does;
 * the size `|Nm|` and the one inequality between sizes, from the eleven conjugations and the
@@ -270,7 +273,7 @@ factors the coefficients are whole numbers. -/
 theorem factor (x y : R11) :
     x ^ {P} + y ^ {P} = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
   rw [prod_univ_eleven]
-  have h := (partial_products ((x + y) ^ 2) (x * y)).2.2.2.2.2.2.2.2.2.2
+  have h := (partial_products ((x + y) ^ 2) (x * y)){'.2' * (N - 1)}
   obtain ⟨{', '.join(f'i{i}' for i in range(N + 1))}⟩ := E{N}_int
   rw [{', '.join(f'i{i}' for i in range(N + 1))}] at h
   rw [h, factor_int x y]
@@ -331,6 +334,8 @@ end Fermat.TwentyThree.Eleven
 #print axioms Fermat.TwentyThree.Eleven.caseII_twentyThree_eleven
 #print axioms Fermat.TwentyThree.Eleven.fermatLastTheoremTwentyThree_eleven""")
     txt = "\n".join(L) + "\n"
+    for a, b in cfg["repl"]:
+        txt = txt.replace(a, b)
     with open(OUT, "w") as f:
         f.write(txt)
     lines = txt.splitlines()
@@ -338,4 +343,4 @@ end Fermat.TwentyThree.Eleven
 
 
 if __name__ == "__main__":
-    main()
+    generate(CFG23)
