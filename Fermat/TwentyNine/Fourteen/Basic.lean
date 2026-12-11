@@ -367,7 +367,7 @@ macro "r14_ext" : tactic =>
       intCast_x7, intCast_x8, intCast_x9, intCast_x10, intCast_x11, intCast_x12, intCast_x13]))
 
 /-! The product is associative: fourteen identities between integer polynomials in 42 variables.
-Each component is a declaration of its own (about 100,000 heartbeats each: all fourteen in one
+Each component is a declaration of its own (about 72,000 heartbeats each: all fourteen in one
 declaration run out of the default limit of 200,000, and so do they inside the instance).
 -/
 
@@ -1047,8 +1047,8 @@ theorem prodConj_eq_tower (x : R14) :
   simp only [prodConj, map_mul]; ring
 
 /-- **The norm is the function `nmf` of `Core.lean`**, which computes it with seven
-multiplications (and thirteen shifts) instead of thirteen, the first of them with the factors
-`x` and `sh⁷ x` and the other six in the subfield of degree seven. -/
+multiplications instead of thirteen: one for `y = x · sh⁷x`, and six for the product of the
+seven conjugates of `y`. -/
 theorem Nm_eq_nmf (x : R14) : Nm x = nmf x := by
   unfold nmf
   simp only [← sh_eq_shf]

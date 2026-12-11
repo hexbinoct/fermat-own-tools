@@ -956,7 +956,7 @@ end Fermat.TwentyNine.Fourteen
 Y = f"x * {S(n // 2)}"
 TOWER = wrap("      " + " * ".join(S(k, Y) for k in range(n // 2)), 8)
 MAXREC = "8000"
-ASSOCHB = "about 100,000"
+ASSOCHB = "about 72,000"
 txt = ("\n".join(L) + "\n").replace("@MAXREC@", MAXREC).replace("@TOWER@", TOWER)
 txt = txt.replace("@ASSOCHB@", ASSOCHB)
 assert NB not in txt and "@" not in txt.replace("@[", "")
