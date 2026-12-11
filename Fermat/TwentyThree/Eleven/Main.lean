@@ -230,111 +230,6 @@ The eleven factors `A − cⱼ·B` are multiplied one at a time. After `k` facto
 `E(k+1, i) = E(k, i) − c_k·E(k, i−1)`, an identity between explicit numbers. After eleven
 factors the coefficients are whole numbers. -/
 
-/-- One more factor, after 1. -/
-theorem step1 {R : Type*} [CommRing R] (A B c q0 q1 r0 r1 r2 : R) (h0 : r0 = q0) (h1 : r1 = q1 - c
-    * q0) (h2 : r2 = -(c * q1)) :
-    (q0 * A + q1 * B) * (A - c * B) = r0 * A ^ 2 + r1 * A * B + r2 * B ^ 2 := by
-  subst h0 h1 h2
-  ring
-
-/-- One more factor, after 2. -/
-theorem step2 {R : Type*} [CommRing R] (A B c q0 q1 q2 r0 r1 r2 r3 : R) (h0 : r0 = q0) (h1 : r1 =
-    q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = -(c * q2)) :
-    (q0 * A ^ 2 + q1 * A * B + q2 * B ^ 2) * (A - c * B) = r0 * A ^ 3 + r1 * A ^ 2 * B + r2 * A *
-      B ^ 2 + r3 * B ^ 3 := by
-  subst h0 h1 h2 h3
-  ring
-
-/-- One more factor, after 3. -/
-theorem step3 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 r0 r1 r2 r3 r4 : R) (h0 : r0 = q0) (h1 :
-    r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3 - c * q2) (h4 : r4 = -(c * q3)) :
-    (q0 * A ^ 3 + q1 * A ^ 2 * B + q2 * A * B ^ 2 + q3 * B ^ 3) * (A - c * B) = r0 * A ^ 4 + r1 *
-      A ^ 3 * B + r2 * A ^ 2 * B ^ 2 + r3 * A * B ^ 3 + r4 * B ^ 4 := by
-  subst h0 h1 h2 h3 h4
-  ring
-
-/-- One more factor, after 4. -/
-theorem step4 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 r0 r1 r2 r3 r4 r5 : R) (h0 : r0 = q0)
-    (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3 - c * q2) (h4 : r4 = q4 - c *
-    q3) (h5 : r5 = -(c * q4)) :
-    (q0 * A ^ 4 + q1 * A ^ 3 * B + q2 * A ^ 2 * B ^ 2 + q3 * A * B ^ 3 + q4 * B ^ 4) * (A - c * B)
-      = r0 * A ^ 5 + r1 * A ^ 4 * B + r2 * A ^ 3 * B ^ 2 + r3 * A ^ 2 * B ^ 3 + r4 * A * B ^ 4 +
-      r5 * B ^ 5 := by
-  subst h0 h1 h2 h3 h4 h5
-  ring
-
-/-- One more factor, after 5. -/
-theorem step5 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 q5 r0 r1 r2 r3 r4 r5 r6 : R) (h0 : r0
-    = q0) (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3 - c * q2) (h4 : r4 = q4 -
-    c * q3) (h5 : r5 = q5 - c * q4) (h6 : r6 = -(c * q5)) :
-    (q0 * A ^ 5 + q1 * A ^ 4 * B + q2 * A ^ 3 * B ^ 2 + q3 * A ^ 2 * B ^ 3 + q4 * A * B ^ 4 + q5 *
-      B ^ 5) * (A - c * B) = r0 * A ^ 6 + r1 * A ^ 5 * B + r2 * A ^ 4 * B ^ 2 + r3 * A ^ 3 * B ^ 3
-      + r4 * A ^ 2 * B ^ 4 + r5 * A * B ^ 5 + r6 * B ^ 6 := by
-  subst h0 h1 h2 h3 h4 h5 h6
-  ring
-
-/-- One more factor, after 6. -/
-theorem step6 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 q5 q6 r0 r1 r2 r3 r4 r5 r6 r7 : R)
-    (h0 : r0 = q0) (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3 - c * q2) (h4 :
-    r4 = q4 - c * q3) (h5 : r5 = q5 - c * q4) (h6 : r6 = q6 - c * q5) (h7 : r7 = -(c * q6)) :
-    (q0 * A ^ 6 + q1 * A ^ 5 * B + q2 * A ^ 4 * B ^ 2 + q3 * A ^ 3 * B ^ 3 + q4 * A ^ 2 * B ^ 4 +
-      q5 * A * B ^ 5 + q6 * B ^ 6) * (A - c * B) = r0 * A ^ 7 + r1 * A ^ 6 * B + r2 * A ^ 5 * B ^
-      2 + r3 * A ^ 4 * B ^ 3 + r4 * A ^ 3 * B ^ 4 + r5 * A ^ 2 * B ^ 5 + r6 * A * B ^ 6 + r7 * B ^
-      7 := by
-  subst h0 h1 h2 h3 h4 h5 h6 h7
-  ring
-
-/-- One more factor, after 7. -/
-theorem step7 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 q5 q6 q7 r0 r1 r2 r3 r4 r5 r6 r7 r8 :
-    R) (h0 : r0 = q0) (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3 - c * q2) (h4
-    : r4 = q4 - c * q3) (h5 : r5 = q5 - c * q4) (h6 : r6 = q6 - c * q5) (h7 : r7 = q7 - c * q6)
-    (h8 : r8 = -(c * q7)) :
-    (q0 * A ^ 7 + q1 * A ^ 6 * B + q2 * A ^ 5 * B ^ 2 + q3 * A ^ 4 * B ^ 3 + q4 * A ^ 3 * B ^ 4 +
-      q5 * A ^ 2 * B ^ 5 + q6 * A * B ^ 6 + q7 * B ^ 7) * (A - c * B) = r0 * A ^ 8 + r1 * A ^ 7 *
-      B + r2 * A ^ 6 * B ^ 2 + r3 * A ^ 5 * B ^ 3 + r4 * A ^ 4 * B ^ 4 + r5 * A ^ 3 * B ^ 5 + r6 *
-      A ^ 2 * B ^ 6 + r7 * A * B ^ 7 + r8 * B ^ 8 := by
-  subst h0 h1 h2 h3 h4 h5 h6 h7 h8
-  ring
-
-/-- One more factor, after 8. -/
-theorem step8 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 q5 q6 q7 q8 r0 r1 r2 r3 r4 r5 r6 r7
-    r8 r9 : R) (h0 : r0 = q0) (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3 - c *
-    q2) (h4 : r4 = q4 - c * q3) (h5 : r5 = q5 - c * q4) (h6 : r6 = q6 - c * q5) (h7 : r7 = q7 - c
-    * q6) (h8 : r8 = q8 - c * q7) (h9 : r9 = -(c * q8)) :
-    (q0 * A ^ 8 + q1 * A ^ 7 * B + q2 * A ^ 6 * B ^ 2 + q3 * A ^ 5 * B ^ 3 + q4 * A ^ 4 * B ^ 4 +
-      q5 * A ^ 3 * B ^ 5 + q6 * A ^ 2 * B ^ 6 + q7 * A * B ^ 7 + q8 * B ^ 8) * (A - c * B) = r0 *
-      A ^ 9 + r1 * A ^ 8 * B + r2 * A ^ 7 * B ^ 2 + r3 * A ^ 6 * B ^ 3 + r4 * A ^ 5 * B ^ 4 + r5 *
-      A ^ 4 * B ^ 5 + r6 * A ^ 3 * B ^ 6 + r7 * A ^ 2 * B ^ 7 + r8 * A * B ^ 8 + r9 * B ^ 9 := by
-  subst h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
-  ring
-
-/-- One more factor, after 9. -/
-theorem step9 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 r0 r1 r2 r3 r4 r5 r6
-    r7 r8 r9 r10 : R) (h0 : r0 = q0) (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 : r3 = q3
-    - c * q2) (h4 : r4 = q4 - c * q3) (h5 : r5 = q5 - c * q4) (h6 : r6 = q6 - c * q5) (h7 : r7 =
-    q7 - c * q6) (h8 : r8 = q8 - c * q7) (h9 : r9 = q9 - c * q8) (h10 : r10 = -(c * q9)) :
-    (q0 * A ^ 9 + q1 * A ^ 8 * B + q2 * A ^ 7 * B ^ 2 + q3 * A ^ 6 * B ^ 3 + q4 * A ^ 5 * B ^ 4 +
-      q5 * A ^ 4 * B ^ 5 + q6 * A ^ 3 * B ^ 6 + q7 * A ^ 2 * B ^ 7 + q8 * A * B ^ 8 + q9 * B ^ 9)
-      * (A - c * B) = r0 * A ^ 10 + r1 * A ^ 9 * B + r2 * A ^ 8 * B ^ 2 + r3 * A ^ 7 * B ^ 3 + r4
-      * A ^ 6 * B ^ 4 + r5 * A ^ 5 * B ^ 5 + r6 * A ^ 4 * B ^ 6 + r7 * A ^ 3 * B ^ 7 + r8 * A ^ 2
-      * B ^ 8 + r9 * A * B ^ 9 + r10 * B ^ 10 := by
-  subst h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
-  ring
-
-/-- One more factor, after 10. -/
-theorem step10 {R : Type*} [CommRing R] (A B c q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 r0 r1 r2 r3 r4 r5
-    r6 r7 r8 r9 r10 r11 : R) (h0 : r0 = q0) (h1 : r1 = q1 - c * q0) (h2 : r2 = q2 - c * q1) (h3 :
-    r3 = q3 - c * q2) (h4 : r4 = q4 - c * q3) (h5 : r5 = q5 - c * q4) (h6 : r6 = q6 - c * q5) (h7
-    : r7 = q7 - c * q6) (h8 : r8 = q8 - c * q7) (h9 : r9 = q9 - c * q8) (h10 : r10 = q10 - c * q9)
-    (h11 : r11 = -(c * q10)) :
-    (q0 * A ^ 10 + q1 * A ^ 9 * B + q2 * A ^ 8 * B ^ 2 + q3 * A ^ 7 * B ^ 3 + q4 * A ^ 6 * B ^ 4 +
-      q5 * A ^ 5 * B ^ 5 + q6 * A ^ 4 * B ^ 6 + q7 * A ^ 3 * B ^ 7 + q8 * A ^ 2 * B ^ 8 + q9 * A *
-      B ^ 9 + q10 * B ^ 10) * (A - c * B) = r0 * A ^ 11 + r1 * A ^ 10 * B + r2 * A ^ 9 * B ^ 2 +
-      r3 * A ^ 8 * B ^ 3 + r4 * A ^ 7 * B ^ 4 + r5 * A ^ 6 * B ^ 5 + r6 * A ^ 5 * B ^ 6 + r7 * A ^
-      4 * B ^ 7 + r8 * A ^ 3 * B ^ 8 + r9 * A ^ 2 * B ^ 9 + r10 * A * B ^ 10 + r11 * B ^ 11 := by
-  subst h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
-  ring
-
 /-- The coefficients of the product of the first 1 factors. -/
 def E1 : Fin 2 → R11 := ![⟨-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1⟩, ⟨3, 2, 2, 2, 2, 2, 2, 2,
   2, 2, 2⟩]
@@ -514,56 +409,57 @@ theorem partial_products (A B : R11) :
   have p2 : (A - c 0 * B) * (A - c 1 * B) = E2 0 * A ^ 2 + E2 1 * A * B + E2 2 * B ^ 2 := by
     rw [p1]
     obtain ⟨h0, h1, h2⟩ := E2_spec
-    exact step1 A B (c 1) (E1 0) (E1 1) (E2 0) (E2 1) (E2 2) h0 h1 h2
+    linear_combination -A ^ 2 * h0 - A * B * h1 - B ^ 2 * h2
   have p3 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) = E3 0 * A ^ 3 + E3 1 * A ^ 2 * B + E3 2
       * A * B ^ 2 + E3 3 * B ^ 3 := by
     rw [p2]
     obtain ⟨h0, h1, h2, h3⟩ := E3_spec
-    exact step2 A B (c 2) (E2 0) (E2 1) (E2 2) (E3 0) (E3 1) (E3 2) (E3 3) h0 h1 h2 h3
+    linear_combination -A ^ 3 * h0 - A ^ 2 * B * h1 - A * B ^ 2 * h2 - B ^ 3 * h3
   have p4 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) = E4 0 * A ^ 4 + E4 1 *
       A ^ 3 * B + E4 2 * A ^ 2 * B ^ 2 + E4 3 * A * B ^ 3 + E4 4 * B ^ 4 := by
     rw [p3]
     obtain ⟨h0, h1, h2, h3, h4⟩ := E4_spec
-    exact step3 A B (c 3) (E3 0) (E3 1) (E3 2) (E3 3) (E4 0) (E4 1) (E4 2) (E4 3) (E4 4) h0 h1 h2
-      h3 h4
+    linear_combination -A ^ 4 * h0 - A ^ 3 * B * h1 - A ^ 2 * B ^ 2 * h2 - A * B ^ 3 * h3 - B ^ 4
+      * h4
   have p5 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) = E5 0 *
       A ^ 5 + E5 1 * A ^ 4 * B + E5 2 * A ^ 3 * B ^ 2 + E5 3 * A ^ 2 * B ^ 3 + E5 4 * A * B ^ 4 +
       E5 5 * B ^ 5 := by
     rw [p4]
     obtain ⟨h0, h1, h2, h3, h4, h5⟩ := E5_spec
-    exact step4 A B (c 4) (E4 0) (E4 1) (E4 2) (E4 3) (E4 4) (E5 0) (E5 1) (E5 2) (E5 3) (E5 4)
-      (E5 5) h0 h1 h2 h3 h4 h5
+    linear_combination -A ^ 5 * h0 - A ^ 4 * B * h1 - A ^ 3 * B ^ 2 * h2 - A ^ 2 * B ^ 3 * h3 - A
+      * B ^ 4 * h4 - B ^ 5 * h5
   have p6 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) * (A - c
       5 * B) = E6 0 * A ^ 6 + E6 1 * A ^ 5 * B + E6 2 * A ^ 4 * B ^ 2 + E6 3 * A ^ 3 * B ^ 3 + E6
       4 * A ^ 2 * B ^ 4 + E6 5 * A * B ^ 5 + E6 6 * B ^ 6 := by
     rw [p5]
     obtain ⟨h0, h1, h2, h3, h4, h5, h6⟩ := E6_spec
-    exact step5 A B (c 5) (E5 0) (E5 1) (E5 2) (E5 3) (E5 4) (E5 5) (E6 0) (E6 1) (E6 2) (E6 3)
-      (E6 4) (E6 5) (E6 6) h0 h1 h2 h3 h4 h5 h6
+    linear_combination -A ^ 6 * h0 - A ^ 5 * B * h1 - A ^ 4 * B ^ 2 * h2 - A ^ 3 * B ^ 3 * h3 - A
+      ^ 2 * B ^ 4 * h4 - A * B ^ 5 * h5 - B ^ 6 * h6
   have p7 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) * (A - c
       5 * B) * (A - c 6 * B) = E7 0 * A ^ 7 + E7 1 * A ^ 6 * B + E7 2 * A ^ 5 * B ^ 2 + E7 3 * A ^
       4 * B ^ 3 + E7 4 * A ^ 3 * B ^ 4 + E7 5 * A ^ 2 * B ^ 5 + E7 6 * A * B ^ 6 + E7 7 * B ^ 7 :=
       by
     rw [p6]
     obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := E7_spec
-    exact step6 A B (c 6) (E6 0) (E6 1) (E6 2) (E6 3) (E6 4) (E6 5) (E6 6) (E7 0) (E7 1) (E7 2)
-      (E7 3) (E7 4) (E7 5) (E7 6) (E7 7) h0 h1 h2 h3 h4 h5 h6 h7
+    linear_combination -A ^ 7 * h0 - A ^ 6 * B * h1 - A ^ 5 * B ^ 2 * h2 - A ^ 4 * B ^ 3 * h3 - A
+      ^ 3 * B ^ 4 * h4 - A ^ 2 * B ^ 5 * h5 - A * B ^ 6 * h6 - B ^ 7 * h7
   have p8 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) * (A - c
       5 * B) * (A - c 6 * B) * (A - c 7 * B) = E8 0 * A ^ 8 + E8 1 * A ^ 7 * B + E8 2 * A ^ 6 * B
       ^ 2 + E8 3 * A ^ 5 * B ^ 3 + E8 4 * A ^ 4 * B ^ 4 + E8 5 * A ^ 3 * B ^ 5 + E8 6 * A ^ 2 * B
       ^ 6 + E8 7 * A * B ^ 7 + E8 8 * B ^ 8 := by
     rw [p7]
     obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8⟩ := E8_spec
-    exact step7 A B (c 7) (E7 0) (E7 1) (E7 2) (E7 3) (E7 4) (E7 5) (E7 6) (E7 7) (E8 0) (E8 1)
-      (E8 2) (E8 3) (E8 4) (E8 5) (E8 6) (E8 7) (E8 8) h0 h1 h2 h3 h4 h5 h6 h7 h8
+    linear_combination -A ^ 8 * h0 - A ^ 7 * B * h1 - A ^ 6 * B ^ 2 * h2 - A ^ 5 * B ^ 3 * h3 - A
+      ^ 4 * B ^ 4 * h4 - A ^ 3 * B ^ 5 * h5 - A ^ 2 * B ^ 6 * h6 - A * B ^ 7 * h7 - B ^ 8 * h8
   have p9 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) * (A - c
       5 * B) * (A - c 6 * B) * (A - c 7 * B) * (A - c 8 * B) = E9 0 * A ^ 9 + E9 1 * A ^ 8 * B +
       E9 2 * A ^ 7 * B ^ 2 + E9 3 * A ^ 6 * B ^ 3 + E9 4 * A ^ 5 * B ^ 4 + E9 5 * A ^ 4 * B ^ 5 +
       E9 6 * A ^ 3 * B ^ 6 + E9 7 * A ^ 2 * B ^ 7 + E9 8 * A * B ^ 8 + E9 9 * B ^ 9 := by
     rw [p8]
     obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := E9_spec
-    exact step8 A B (c 8) (E8 0) (E8 1) (E8 2) (E8 3) (E8 4) (E8 5) (E8 6) (E8 7) (E8 8) (E9 0)
-      (E9 1) (E9 2) (E9 3) (E9 4) (E9 5) (E9 6) (E9 7) (E9 8) (E9 9) h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
+    linear_combination -A ^ 9 * h0 - A ^ 8 * B * h1 - A ^ 7 * B ^ 2 * h2 - A ^ 6 * B ^ 3 * h3 - A
+      ^ 5 * B ^ 4 * h4 - A ^ 4 * B ^ 5 * h5 - A ^ 3 * B ^ 6 * h6 - A ^ 2 * B ^ 7 * h7 - A * B ^ 8
+      * h8 - B ^ 9 * h9
   have p10 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) * (A -
       c 5 * B) * (A - c 6 * B) * (A - c 7 * B) * (A - c 8 * B) * (A - c 9 * B) = E10 0 * A ^ 10 +
       E10 1 * A ^ 9 * B + E10 2 * A ^ 8 * B ^ 2 + E10 3 * A ^ 7 * B ^ 3 + E10 4 * A ^ 6 * B ^ 4 +
@@ -571,9 +467,9 @@ theorem partial_products (A B : R11) :
       8 + E10 9 * A * B ^ 9 + E10 10 * B ^ 10 := by
     rw [p9]
     obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := E10_spec
-    exact step9 A B (c 9) (E9 0) (E9 1) (E9 2) (E9 3) (E9 4) (E9 5) (E9 6) (E9 7) (E9 8) (E9 9)
-      (E10 0) (E10 1) (E10 2) (E10 3) (E10 4) (E10 5) (E10 6) (E10 7) (E10 8) (E10 9) (E10 10) h0
-      h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
+    linear_combination -A ^ 10 * h0 - A ^ 9 * B * h1 - A ^ 8 * B ^ 2 * h2 - A ^ 7 * B ^ 3 * h3 - A
+      ^ 6 * B ^ 4 * h4 - A ^ 5 * B ^ 5 * h5 - A ^ 4 * B ^ 6 * h6 - A ^ 3 * B ^ 7 * h7 - A ^ 2 * B
+      ^ 8 * h8 - A * B ^ 9 * h9 - B ^ 10 * h10
   have p11 : (A - c 0 * B) * (A - c 1 * B) * (A - c 2 * B) * (A - c 3 * B) * (A - c 4 * B) * (A -
       c 5 * B) * (A - c 6 * B) * (A - c 7 * B) * (A - c 8 * B) * (A - c 9 * B) * (A - c 10 * B) =
       E11 0 * A ^ 11 + E11 1 * A ^ 10 * B + E11 2 * A ^ 9 * B ^ 2 + E11 3 * A ^ 8 * B ^ 3 + E11 4
@@ -581,9 +477,9 @@ theorem partial_products (A B : R11) :
       E11 8 * A ^ 3 * B ^ 8 + E11 9 * A ^ 2 * B ^ 9 + E11 10 * A * B ^ 10 + E11 11 * B ^ 11 := by
     rw [p10]
     obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := E11_spec
-    exact step10 A B (c 10) (E10 0) (E10 1) (E10 2) (E10 3) (E10 4) (E10 5) (E10 6) (E10 7) (E10
-      8) (E10 9) (E10 10) (E11 0) (E11 1) (E11 2) (E11 3) (E11 4) (E11 5) (E11 6) (E11 7) (E11 8)
-      (E11 9) (E11 10) (E11 11) h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
+    linear_combination -A ^ 11 * h0 - A ^ 10 * B * h1 - A ^ 9 * B ^ 2 * h2 - A ^ 8 * B ^ 3 * h3 -
+      A ^ 7 * B ^ 4 * h4 - A ^ 6 * B ^ 5 * h5 - A ^ 5 * B ^ 6 * h6 - A ^ 4 * B ^ 7 * h7 - A ^ 3 *
+      B ^ 8 * h8 - A ^ 2 * B ^ 9 * h9 - A * B ^ 10 * h10 - B ^ 11 * h11
   exact ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11⟩
 
 /-- `x²³ + y²³ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/

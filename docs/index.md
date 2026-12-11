@@ -18,7 +18,7 @@ surprising, what went wrong, and where it seems worth looking next.
 | Kind of proof | Exponents done | First open exponent |
 |---|---|---|
 | With Fermat's tools (whole numbers, descent, forms) | 3 to 10 | 11 |
-| With number systems built from whole numbers | 3 to 22 | 23 |
+| With number systems built from whole numbers | 3 to 28 | 29 |
 | With borrowed 19th-century theorems (Mathlib's number fields) | 3 to 36 | 37 |
 
 Case I (no variable divisible by the exponent) is proved for every prime exponent below

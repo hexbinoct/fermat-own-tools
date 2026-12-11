@@ -11,8 +11,9 @@ from `tools/gen_real_main.py` (17 and 19) in two places, both to keep the kernel
    product each) instead of their norms (ten products each);
  * the factorisation `x²³ + y²³ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)` is proved by multiplying the
    eleven factors one at a time, with the coefficients of the partial products as explicit
-   numbers, instead of through the eleven symmetric functions of eleven letters (2,047
-   products of letters).
+   numbers (each step is an identity between explicit numbers and one small `ring` check),
+   instead of through the eleven symmetric functions of eleven letters (2,047 products of
+   letters).
 
 Change this generator, not its output.
 """
@@ -210,25 +211,6 @@ The eleven factors `A − cⱼ·B` are multiplied one at a time. After `k` facto
 `E(k+1, i) = E(k, i) − c_k·E(k, i−1)`, an identity between explicit numbers. After eleven
 factors the coefficients are whole numbers. -/
 """)
-    # generic step lemmas
-    for k in range(1, N):
-        qs = [f"q{i}" for i in range(k + 1)]
-        rs = [f"r{i}" for i in range(k + 2)]
-        hyps = []
-        for i in range(k + 2):
-            if i == 0:
-                hyps.append(f"(h0 : r0 = q0)")
-            elif i == k + 1:
-                hyps.append(f"(h{i} : r{i} = -(c * q{k}))")
-            else:
-                hyps.append(f"(h{i} : r{i} = q{i} - c * q{i - 1})")
-        A(f"/-- One more factor, after {k}. -/")
-        A(wrap(f"theorem step{k} {{R : Type*}} [CommRing R] (A B c {' '.join(qs)} {' '.join(rs)} : R) "
-               + " ".join(hyps) + " :", 4))
-        A(wrap(f"    ({poly(qs, k)}) * (A - c * B) = {poly(rs, k + 1)} := by", 6))
-        A(f"  subst {' '.join(f'h{i}' for i in range(k + 2))}")
-        A("  ring")
-        A("")
     for k in range(1, N + 1):
         A(f"/-- The coefficients of the product of the first {k} factors. -/")
         A(wrap(f"def E{k} : Fin {k + 1} → R11 := ![" + ", ".join(lit(x) for x in E[k]) + "]", 2))
@@ -275,9 +257,13 @@ factors the coefficients are whole numbers. -/
                f"{poly([f'E{k + 1} {i}' for i in range(k + 2)], k + 1)} := by", 6))
         A(f"    rw [p{k}]")
         A(f"    obtain ⟨{', '.join(f'h{i}' for i in range(k + 2))}⟩ := E{k + 1}_spec")
-        A(wrap(f"    exact step{k} A B (c {k}) {' '.join(f'(E{k} {i})' for i in range(k + 1))} "
-               f"{' '.join(f'(E{k + 1} {i})' for i in range(k + 2))} "
-               f"{' '.join(f'h{i}' for i in range(k + 2))}", 6))
+        mons = []
+        for i in range(k + 2):
+            m = (f"A ^ {k + 1 - i}" if k + 1 - i > 1 else ("A" if k + 1 - i == 1 else ""))
+            if i:
+                m += (" * " if m else "") + ("B" + (f" ^ {i}" if i > 1 else ""))
+            mons.append(f"- {m} * h{i}")
+        A(wrap("    linear_combination " + " ".join(mons).replace("- ", "-", 1), 6))
     A("  exact ⟨" + ", ".join(f"p{k}" for k in range(1, N + 1)) + "⟩")
     A("")
     A(f"""/-- `x²³ + y²³ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/

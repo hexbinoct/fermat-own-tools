@@ -189,7 +189,7 @@ nowhere in Fermat's writing, and first appears in this role in the 19th century.
 | | Lemmas hold for every exponent? | Descent closes? | Within Fermat's toolkit? |
 |---|---|---|---|
 | Two-factor version (pairs) | Yes, as far as tested | Only for 3 and 5; at 7 provably not in Fermat's shape (entry 35) | Yes |
-| Real-half version (`(p − 1)/2` components; entry 33) | No: breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), 13 (sextuples), 17 (octuples) and 19 (nine components), through number fields for 13 to 31 | Only at 5, where it is the two-factor version |
+| Real-half version (`(p − 1)/2` components; entry 33) | No: breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), 13 (sextuples), 17 (octuples), 19 (nine components) and 23 (eleven components), through number fields for 13 to 31 | Only at 5, where it is the two-factor version |
 | Full-splitting version (`p − 1` components) | No: breaks at 37, and unique factorisation already at 23 | Yes, where the lemmas hold | No |
 
 The real-half version is what the two-factor version becomes when the cofactor is split as
@@ -264,6 +264,7 @@ unusual assumption and that B needs one. It does not show what was in his mind.
 | Exponent 13 by the descent on sextuples of whole numbers | `Fermat/Thirteen/Six/`, `experiments/path_w_*` |
 | Exponent 17 by the descent on octuples of whole numbers; unique factorisation from Hermite's inequality | `Fermat/Seventeen/Eight/`, `Fermat/Lattice/`, `experiments/path_x_*` |
 | Exponent 19 the same way on nine components; the units from a kernel search with one certificate per number | `Fermat/Nineteen/Nine/`, `tools/gen_nine_units.py`, `experiments/path_x_units19.py` |
+| Exponent 23 on eleven components; the lemma on units without a list of all units (saturation at 23) | `Fermat/TwentyThree/Eleven/`, `Fermat/Kummer/Saturation.lean`, `experiments/path_y_saturation.py` |
 | Real-half version: the descent, and exponents 23, 29, 31 | `Fermat/Kummer/RealDescent.lean`, `RealCyclotomic.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/` |
 
 Historical sources consulted:
