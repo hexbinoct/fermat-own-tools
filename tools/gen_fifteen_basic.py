@@ -207,7 +207,8 @@ multiplications, and `decide +kernel` for identities between closed numbers.
 A definition whose value is a product of six or more numbers needs
 `set_option maxRecDepth @DEPTH@ in` in front of it (see `prodConj`); otherwise `rw` and
 `simp only` with the name of the definition fail with "maximum recursion depth has been
-reached".
+reached". (The files for fewer components have 8000 there; for the fifteen factors of `prodConj`
+and the fourteen of `adj` that is not enough.)
 
 Because the degree is odd, the sign of a number is seen by its norm (`Nm (−x) = −Nm x`): do not
 copy from the files for six, eight and fourteen components a step that replaces `Nm (−x)` by
@@ -285,6 +286,20 @@ A("  ext")
 for c in I:
     A(f"  · exact mul_assoc_x{c} x y z")
 A(r'''
+/-! The two laws of distribution and the commutativity of the product are declarations of their
+own as well: with them inside, the instance below needs about 210,000 heartbeats, just above
+the default limit (for fourteen components everything fitted). They take about 54,000, 54,500
+and 25,000 heartbeats, and the instance about 76,000. -/
+
+private theorem left_distrib_aux (x y z : R15) : x * (y + z) = x * y + x * z := by
+  r15_ext <;> ring
+
+private theorem right_distrib_aux (x y z : R15) : (x + y) * z = x * z + y * z := by
+  r15_ext <;> ring
+
+private theorem mul_comm_aux (x y : R15) : x * y = y * x := by
+  r15_ext <;> ring
+
 instance : CommRing R15 where
   add_assoc x y z := by r15_ext <;> ring
   zero_add x := by r15_ext <;> ring
@@ -292,14 +307,14 @@ instance : CommRing R15 where
   add_comm x y := by r15_ext <;> ring
   neg_add_cancel x := by r15_ext <;> ring
   sub_eq_add_neg x y := by r15_ext <;> ring
-  left_distrib x y z := by r15_ext <;> ring
-  right_distrib x y z := by r15_ext <;> ring
+  left_distrib := left_distrib_aux
+  right_distrib := right_distrib_aux
   zero_mul x := by r15_ext <;> ring
   mul_zero x := by r15_ext <;> ring
   mul_assoc := mul_assoc_aux
   one_mul x := by r15_ext <;> ring
   mul_one x := by r15_ext <;> ring
-  mul_comm x y := by r15_ext <;> ring
+  mul_comm := mul_comm_aux
   nsmul := nsmulRec
   zsmul := zsmulRec
   natCast_zero := rfl
@@ -469,13 +484,21 @@ theorem T_nonneg (x : R15) : 0 ≤ T x := by
 theorem T_zero : T 0 = 0 := by decide
 theorem T_one : T 1 = 15 := by decide
 
+/-- The trace form is at least the sum of the squares of the components. (A step of its own,
+unlike for fourteen components: with the 105 squares of differences among its hypotheses, each
+of the fifteen uses of `linarith` below is expensive, and together they run out of the default
+limit of 200,000 heartbeats.) -/
+private theorem sumSq_le_T (x : R15) :''')
+A(wrap(f"    {SQ} ≤ T{NB}x := by", 6))
+A(r'''  rw [T_eq_sumSq]
+  exact le_add_of_nonneg_right (by positivity)
+
 /-- The trace form vanishes only at zero. -/
 theorem T_eq_zero_iff (x : R15) : T x = 0 ↔ x = 0 := by
   constructor
   · intro h
-    rw [T_eq_sumSq] at h''')
-A(wrap(f"    have hD : 0 ≤ {PAIRS} := by", 8))
-A("      positivity")
+    have hS := sumSq_le_T x
+    rw [h] at hS''')
 for i in I:
     A(f"    have h{i} := sq_nonneg x.x{i}")
 for i in I:
@@ -517,6 +540,7 @@ ADJ = " * ".join(S(k) for k in range(1, n))
 A(r'''-- `maxRecDepth`: when Lean prepares the unfolding lemma of a definition (for `rw [prodConj]`,
 -- `simp only [prodConj]`) it compares the two sides with the rule of multiplication unfolded;
 -- for a product of six or more numbers that is nested deeper than the default limit allows
+-- (and for fifteen factors deeper than 8000, the value that was enough up to fourteen)
 set_option maxRecDepth @MAXREC@ in
 /-- The product of the fifteen conjugates of a number. -/
 def prodConj (x : R15) : R15 :=''')
@@ -984,8 +1008,8 @@ end Fermat.ThirtyOne.Fifteen
 # the tower 3 · 5 of `Core.lean`: y = x · sh⁵x · sh¹⁰x, then y · sh y ⋯ sh⁴y
 Y = f"x * {S(5)} * {S(10)}"
 TOWER = wrap("      " + " * ".join(S(k, Y).replace(f"{NB}*{NB}", " * ") for k in range(5)), 8)
-MAXREC = "8000"
-ASSOCHB = "about 72,000"
+MAXREC = "16000"
+ASSOCHB = "about 87,000"
 txt = ("\n".join(L) + "\n").replace("@MAXREC@", MAXREC).replace("@TOWER@", TOWER)
 txt = txt.replace("@ASSOCHB@", ASSOCHB).replace("@SHIFT@", SHIFT)
 assert NB not in txt and "@" not in txt.replace("@[", "")
