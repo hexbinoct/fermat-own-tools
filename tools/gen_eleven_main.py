@@ -245,6 +245,13 @@ factors the coefficients are whole numbers. -/
            + ") := by", 6))
     A("  ring")
     A("")
+    if cfg.get("expmacro"):
+        # with more than a hundred exponents in one statement, the default rule for the type
+        # of an exponent is retried for every pending one and the elaboration times out
+        A("section")
+        A("")
+        A("local macro_rules | `($x ^ $y) => `(HPow.hPow $x ($y : ℕ))")
+        A("")
     A(f"/-- The product of the first `k` factors, for `k = 1, …, {N}`. -/")
     A("theorem partial_products (A B : R11) :")
     stmts = []
@@ -269,6 +276,9 @@ factors the coefficients are whole numbers. -/
         A(wrap("    linear_combination " + " ".join(mons).replace("- ", "-", 1), 6))
     A("  exact ⟨" + ", ".join(f"p{k}" for k in range(1, N + 1)) + "⟩")
     A("")
+    if cfg.get("expmacro"):
+        A("end")
+        A("")
     A(f"""/-- `x²³ + y²³ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/
 theorem factor (x y : R11) :
     x ^ {P} + y ^ {P} = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
@@ -290,7 +300,7 @@ theorem int_dvd (k : ℤ) (h : μ ∣ (k : R11)) : ({P} : ℤ) ∣ k := (μ_dvd_
 
 /-! ### The descent -/
 
-/-- The eleven-tuples satisfy what the real descent asks, with `p = 23`, eleven components, the
+{'set_option exponentiation.threshold 1000 in' + chr(10) if P * N > 256 else ''}/-- The eleven-tuples satisfy what the real descent asks, with `p = 23`, eleven components, the
 prime `μ = 2 − t₁` and the size `|Nm|`. -/
 theorem realSetting : RealSetting {P} {N} μ c (fun x => (Nm x).natAbs) where
   prime := by norm_num

@@ -34,4 +34,4 @@ REPL = [("Fermat.TwentyThree.Eleven", "Fermat.TwentyNine.Fourteen"),
         ("Unlike at 13, 17 and 19 it does", "As at 23 it does")]
 
 if __name__ == "__main__":
-    generate(dict(P=29, dirs=("TwentyNine", "Fourteen"), repl=REPL))
+    generate(dict(P=29, dirs=("TwentyNine", "Fourteen"), repl=REPL, expmacro=True))

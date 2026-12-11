@@ -580,6 +580,10 @@ theorem factor_int {R : Type*} [CommRing R] (x y : R) :
       ^ 2) ^ 2 * (x * y) ^ 12 + (-1015) * ((x + y) ^ 2) * (x * y) ^ 13 + 29 * (x * y) ^ 14) := by
   ring
 
+section
+
+local macro_rules | `($x ^ $y) => `(HPow.hPow $x ($y : ℕ))
+
 /-- The product of the first `k` factors, for `k = 1, …, 14`. -/
 theorem partial_products (A B : R14) :
     (A - c 0 * B) = E1 0 * A + E1 1 * B ∧     (A - c 0 * B) * (A - c 1 * B) = E2 0 * A ^ 2 + E2 1
@@ -743,6 +747,8 @@ theorem partial_products (A B : R14) :
       ^ 12 * h12 - A * B ^ 13 * h13 - B ^ 14 * h14
   exact ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14⟩
 
+end
+
 /-- `x²⁹ + y²⁹ = (x + y)·∏ⱼ ((x + y)² − cⱼ·xy)`. -/
 theorem factor (x y : R14) :
     x ^ 29 + y ^ 29 = (x + y) * ∏ j, ((x + y) ^ 2 - c j * (x * y)) := by
@@ -764,6 +770,7 @@ theorem int_dvd (k : ℤ) (h : μ ∣ (k : R14)) : (29 : ℤ) ∣ k := (μ_dvd_i
 
 /-! ### The descent -/
 
+set_option exponentiation.threshold 1000 in
 /-- The fourteen-tuples satisfy what the real descent asks, with `p = 29`, fourteen components, the
 prime `μ = 2 − t₁` and the size `|Nm|`. -/
 theorem realSetting : RealSetting 29 14 μ c (fun x => (Nm x).natAbs) where

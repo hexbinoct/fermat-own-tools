@@ -74,7 +74,7 @@ and `lake env lean <file>` for one file. PARI/GP comes from the system packages 
 There are two build targets. `lake build` checks `Fermat.lean`: everything except the three
 large sets of certificates (19 on the full system, 29 and 31) and the two frontier files that
 rest on them. It takes about twenty minutes on a new machine after the downloads (the unit
-search for 19, the two main files for 17 and 19 and the table of primes for 23 are more than
+search for 19, the two main files for 17 and 19 and the files for 23 and 29 are more than
 half of it).
 `lake build Fermat FermatHeavy` checks everything (about half an hour, 8 GB compiled); the
 list of what is left out of the default is in `FermatHeavy.lean`. A claim counts as proved
@@ -88,8 +88,9 @@ Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/Germain
 `Fermat/Thirteen/Six/{CellUnits,Cells*,CellsAll}.lean`,
 `Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean`,
 `Fermat/Nineteen/Nine/{Core,UnitCheck,UnitReds,UnitTab*,Main}.lean` and
-`Fermat/{TwentyThree,TwentyNine,ThirtyOne}/` (except `ThirtyOne/Frontier.lean` and
-`TwentyThree/Eleven/{Principal,Frontier}.lean`) are generated
+`Fermat/{TwentyThree,TwentyNine,ThirtyOne}/` (except `ThirtyOne/Frontier.lean`,
+`TwentyThree/Eleven/{Principal,Frontier}.lean` and
+`TwentyNine/Fourteen/{Principal,Frontier}.lean`) are generated
 by the scripts in `tools/`; change the generator, not the output. Do not run two `lake env lean`
 checks at once in a cloud session: each loads all of Mathlib and one gets killed for memory. Write `.gp` files with an
 editor, not a shell heredoc (backslash comments get mangled).
@@ -103,4 +104,11 @@ theorems, keep those files free of Mathlib imports, and set `Elab.async false` i
 The kernel is slow per operation (about 25 µs on integers, 5 to 10 µs on natural numbers) and
 a recursion with a large natural number as fuel is quadratic: design kernel checks around
 few operations and natural numbers, and give each case a certificate instead of letting the
-kernel search.
+kernel search. More from entry 43, all measured: a formula nested `d` deep costs like `d²`,
+and so does an argument that is accumulated without being evaluated (keep formulas shallow);
+a recursion costs about 50 µs a step; one `decide` over a long list is superlinear in its
+length (cut tables into theorems of about 100 entries); write arithmetic on large constants
+with `Nat.mul`, `Nat.mod`, `Nat.shiftRight`, `Nat.land` directly, not with `*`, `%`, `/`;
+a linear form can be one multiplication of two packed numbers
+(`Fermat/TwentyNine/Fourteen/PrimeCheck.lean`, `mid`). Prototype and time on a few hundred
+cases before generating a table.

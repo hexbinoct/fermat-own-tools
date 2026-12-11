@@ -78,11 +78,18 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   units, saturation at 23 (ten characters modulo 47), and the truncated logarithm
   (`Fermat/Kummer/Saturation.lean`). The audit finds nothing foreign. Hence every exponent
   from 3 to 28.
+- Exponent 29 is proved on numbers built from whole numbers (entry 43): fourteen integers
+  with an explicit multiplication (`Fermat/TwentyNine/Fourteen/`), by the route of 23.
+  Hermite's bound leaves 68,077 primes and 42 prime powers; for each a number of that norm
+  is in a table, and the kernel certifies the norm from its residues modulo two auxiliary
+  primes and a bound from the trace form, without multiplying fourteen-component numbers
+  (two minutes of processor time for all). The audit finds nothing foreign. Hence every
+  exponent from 3 to 30.
 - Exact remaining gap, as a Lean theorem: Case II for primes from 37 to 1,000,000, and
   everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`). Resting only on
-  proofs built from whole numbers, the gap starts at 29
-  (`fermatLastTheorem_of_gap_29_1000000_whole`).
-- First open exponent: **37**. With numbers built from whole numbers it is **29**. With
+  proofs built from whole numbers, the gap starts at 31
+  (`fermatLastTheorem_of_gap_31_1000000_whole`).
+- First open exponent: **37**. With numbers built from whole numbers it is **31**. With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
 
@@ -113,9 +120,10 @@ removed from there and recorded here, in the entry of its round.
 | Q27 | Exponent 17 on numbers built from whole numbers | entry 40 (`Fermat/Seventeen/Eight/`, `Fermat/Lattice/`); unique factorisation by Hermite's inequality instead of division |
 | Q28 | Exponent 19 on numbers built from whole numbers | entry 41 (`Fermat/Nineteen/Nine/`); the unit search with one certificate per number |
 | Q29 | All units at 23 without enumerating small numbers | entry 42: not needed. The lemma on units follows from saturation at `p` (`Fermat/Kummer/Saturation.lean`); exponent 23 on numbers built from whole numbers (`Fermat/TwentyThree/Eleven/`) |
+| Q30 | Unique factorisation at 29 from whole numbers | entry 43: the 68,077 primes below Hermite's bound, with norms certified from residues modulo two auxiliary primes (`normIs_sound`); exponent 29 on numbers built from whole numbers (`Fermat/TwentyNine/Fourteen/`) |
 
 Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q24, Q25, Q26,
-Q30 (see `QUEUE.md`).
+Q31 (see `QUEUE.md`).
 
 ## Log
 
@@ -2176,3 +2184,133 @@ main file were done here.
   split into eleven lemmas, one per component.
 - The stop hook asked for commits while helpers were still writing; two unfinished drafts
   were committed as work in progress (marked so) and replaced by the compiling versions.
+
+### 43. 2026-12-11: exponent 29 from numbers built from whole numbers; norms certified without multiplying (Q30, done for 29)
+
+**Result.** `Fermat.TwentyNine.Fourteen.caseII_twentyNine_fourteen` and
+`fermatLastTheoremTwentyNine_fourteen` (`Fermat/TwentyNine/Fourteen/Main.lean`), and with them
+`fermatLastTheoremFor_le_thirty_whole` and `fermatLastTheorem_of_gap_31_1000000_whole`
+(`Fermat/TwentyNine/Fourteen/Frontier.lean`): with proofs built from whole numbers, every
+exponent from 3 to 30 is done and the gap starts at 31. Standard axioms; both build targets
+pass (`lake build Fermat FermatHeavy`: 19,033 jobs; the default target: 18,876).
+
+The audit finds **nothing foreign** under `caseII_twentyNine_fourteen` (24,775 constants),
+under the instance "every ideal is principal" (22,958), under `normIs_sound` (7,502), under
+`kummer` (12,529) and under `fermatLastTheoremFor_le_thirty_whole` (35,552). Reported under
+the first: ideals and modules 2,543, cardinals 887, subgroups 394, `ZMod` 149, the structure
+`Field` 117, rationals 21, roots of unity 18, finite fields 6. The profile of 17, 19 and 23.
+
+**Not Fermat's tools**: fourteen integers with a multiplication table; Kummer's proof for
+the regular prime 29 in the real subfield; classical in substance.
+
+**The obstacle** (entry 42): Hermite's bound at 29 is 14,702,908, so unique factorisation
+needs a number of norm `±q` for each of the 68,077 primes `q ≡ ±1 (mod 29)` below it (and
+for 42 other primes a number of norm `±q^f`). At 23 the kernel computed each norm: ten
+products of eleven-component numbers, 0.15 s. At 29 that would be about 0.2 s for each of
+68,119 numbers, nearly four hours (estimated).
+
+**First idea, measured and found insufficient.** A homomorphism to the whole numbers modulo
+`q` that sends `π` to 0 shows that `q` divides `Nm π`; the inequality of the means bounds
+`|Nm π| ≤ (T(π)/14)^7`; and `Nm π = ±q·j` with `1 < j < 28` is impossible, since a residue
+field of these numbers has 29 elements or a number `≡ ±1 (mod 29)` of them. So a congruence
+and one inequality would prove `|Nm π| = q`, if every prime had a generator with
+`(T/14)^7 < 28q`. Measured on every fiftieth prime (`experiments/path_z_balanced.gp`, the
+shortest vectors of the ideal lattice): only 4% have one; for the best generator
+`(T/14)^7` is typically 60 to 300 times `q`, at worst 1291 times (over all the primes).
+
+**What works: the norm from its residues.** For a prime `m ≡ 1 (mod 29)` there are fourteen
+ring homomorphisms to the whole numbers modulo `m` (one for each root; they are one
+homomorphism composed with the fourteen conjugations), and the product of their values at
+`x` is `Nm x` modulo `m`. Each value is a linear form in the components. So with two
+auxiliary primes `m₁ = 14703523`, `m₂ = 14703581`:
+
+    Nm x ≡ e·s (mod m₁) and (mod m₂), the same sign e,  and  (T(x)/14)^7 + s < m₁·m₂
+    ⟹  Nm x = e·s
+
+(`normIs`, `normIs_sound`). No fourteen-component numbers are multiplied; the prime `q`
+itself plays no part, so the same check serves the prime powers. This is the usual modular
+computation of a norm together with a size bound: classical, nothing new. It needs a number
+with small `T`: for each prime the shortest generator, found by lattice reduction in
+PARI/GP (`qflllgram`, `qfminim` on the ideal `{x : x(t) = 0 in F_q[X]/(h)}`; a search, a
+minute and a half for all of them). All 68,119 have components between −5 and 5 and
+`T ≤ 389`.
+
+**Completeness without a certificate per number.** The table must hold every prime
+`≡ ±1 (mod 29)` up to the bound. The kernel walks through the million candidates
+`29j + 1`, `29j + 28`: one that has a common factor with the product of the primes up to
+3834 (one `gcd`; `3835² >` the bound) is composite, every other one must be the next entry
+(`walk`, `cover`). The 42 primes with `f ≥ 2` (2 and 3 stay prime; 5 and 7 have `f = 7`;
+38 primes `≡ ±12` have `f = 2`) and the absence of any other are one finite check over
+`q < 3835` (`spec_ok`).
+
+**What the kernel taught** (measured on prototypes; the notes are in `CLAUDE.md` now). The
+first prototype, written with lists and recursion as at 19, took 24 ms per prime, which
+would have been 27 minutes. The final one takes about 1 ms: all 68,119 certificates and the
+walk in 2 minutes of processor time (44 seconds on four cores).
+
+- A linear form `Σ y_k·ρ_k` is ONE multiplication of two large numbers: the components
+  packed 40 binary digits apart, the coefficients packed in reverse; the form is the middle
+  digit of the product (`mid`, `mid_eq`).
+- A formula nested `d` deep costs like `d²`: 100 nested applications of a two-operation
+  function took 112 µs each, 20 nested ones 15 µs each. A lazily accumulated argument is
+  the same thing. Recursion costs about 50 µs a step.
+- One `decide` over a long list is superlinear in its length (1,200 entries in one theorem:
+  15.9 s; in four theorems: 6.2 s; in twelve: 3.9 s). The table is cut into 681 theorems of
+  100 entries.
+- Arithmetic written with `/`, `%` on large constants was about 6 times slower than the
+  same with `Nat.div`, `Nat.mod` written directly, and 13 times slower than shifts and
+  masks.
+- A sub-computation that occurs twice is done once: the kernel does share.
+
+**The rest of 29**, by adaptation of 23 (entry 42), from briefs:
+
+- *the numbers* (`Core.lean`, `Basic.lean`, generated; 1,443 lines): basis
+  `t₁, t₂, t₄, t₈, t₁₃, t₃, t₆, t₁₂, t₅, t₁₀, t₉, t₁₁, t₇, t₁₄` (doubling), the norm through
+  the subfield of degree 7. The inequality of the means for fourteen numbers again by
+  Cauchy's step backwards from sixteen (`Fermat/Kummer/AmGmFourteen.lean`);
+- *unique factorisation* (`Principal.lean`, 1,547 lines): Gram determinant `29¹³`, the
+  bound, the residue fields as before; new: `normIs_sound` (the middle-digit lemma for
+  lists of any length; the 28 homomorphisms and their packed coefficients checked by the
+  kernel) and the case analysis on the prime `q` under the ideal, which replaces "a product
+  of two coprime numbers is not a prime power";
+- *the units* (`Units.lean`, `Kummer.lean`, generated): one reducing unit
+  (`T(s) = 5,898,606,696,143`; the bound `T(u)·T(1/u) ≤ 2.0·10¹⁵` is never used as a
+  number); thirteen characters, twelve modulo 59 and one modulo 233 (the fourteen modulo 59
+  have rank 12 modulo 29; those modulo 233 alone would do; computed); the logarithm cut at
+  degree 13;
+- *the main file* by the generator of 23 (32 seconds).
+
+Compile times: arithmetic 122 s, table 44 s (four cores), unique factorisation 21 s, units
+87 s, unit lemma 57 s, main 32 s.
+
+**How the work was done.** Three helpers, one at a time, from written briefs: arithmetic
+(22 minutes), unique factorisation with `normIs_sound` (22), units and unit lemma (29). The
+idea, the measurements, the kernel prototypes, the generator of the table with its
+Mathlib-free soundness of the walk, and the main file were done here.
+
+**What it changes.**
+
+- First open exponent with numbers built from whole numbers: **31** (was 29). With borrowed
+  theorems 37; with Fermat's tools 11.
+- The number of primes below Hermite's bound is no longer what stops the route: a prime
+  costs a millisecond. At 31 the bound is 150,706,188 with 565,639 primes: about ten
+  minutes of kernel time and 15 MB of table (estimated). See Q31 in `QUEUE.md`.
+- If 31 is done this way, the proofs from whole numbers reach 36, as far as the borrowed
+  route; 37 stops both, for the same reason (the lemma on units fails there).
+
+**Snags.**
+
+- The search script printed nothing after it was generalised: for a prime that stays prime
+  the ideal lattice has no basis vectors besides multiples of `q`, and the script stopped
+  there without a message on the standard output. Such primes are now treated directly.
+- An auxiliary prime `≡ −1 (mod 29)` has no homomorphisms to the whole numbers modulo it
+  (no element of order 29); the two auxiliary primes are `≡ 1`.
+- The helpers for unique factorisation and for the units both defined the recurrence
+  `tauSeq` and the homomorphism `phi` under the same names; the second made them private.
+- `rw [spread]` and `simp only [spread]` ran into the recursion limit (a shift by 520
+  places is unfolded); `unfold spread` works.
+- A statement with more than a hundred exponents timed out in elaboration, in the units
+  file and again in the main file: the default rule for the type of an exponent is retried
+  for every pending exponent. A local notation that fixes the type of exponents removes it.
+- `norm_num` refused `2^392 < 29^406` (exponents above its threshold of 256);
+  `exponentiation.threshold` raised for that theorem.
