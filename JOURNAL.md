@@ -2395,3 +2395,55 @@ the file for 29": arithmetic (34 minutes), unique factorisation (8), units and u
   proved `Σxᵢ² ≤ T x` once.
 - `word_split` (rearranging a product of fourteen powers) timed out with `simp`; it is now
   proved one factor at a time.
+
+### 45. 2026-12-12: exponent 37, in progress: the descent without the lemma on units, and a bound from counting (Q20, Q32; not finished)
+
+**State, not a result.** This entry is written before the round is closed, because the
+branch was merged at this point. Nothing here moves the first open exponent: it is still 37.
+What is proved, what is only computed and what is unfinished are kept apart below.
+
+**Proved (compiled, standard axioms; not yet imported by `Fermat.lean`, so not in a build
+target):**
+
+- `Fermat/Kummer/RealDescentPair.lean`: the descent on the real numbers with the lemma on
+  units replaced by a weaker hypothesis. A step of the descent has `n = (p − 1)/2` relations
+  `s² − cⱼP = cⱼ·ηⱼ·ρⱼ^p`, in which every quotient `ηᵢ/ηⱼ` is a whole number modulo `p`, and
+  it continues with any two of them whose units differ by a `p`-th power
+  (`RealPairSetting`, field `pair`; `RealSetting.toPair` shows the old hypothesis implies
+  the new one).
+- `Fermat/Kummer/SaturationIrregular.lean` (`kummer_of_saturated_mod`): if the elements of
+  the group of known units that are whole numbers modulo `p` are `E^a·v^p` for one unit `E`,
+  then so are all such units (the argument of entry 42).
+- `Fermat/Kummer/AuxPrime.lean` (`pair_of_two_views`): given that, an auxiliary prime
+  `q = kp + 1` in which `E` is not a `p`-th power residue, two homomorphisms to the whole
+  numbers modulo `q` and three finite tables, the pair exists.
+- `Fermat/ThirtySeven/Eighteen/Core.lean`, `Basic.lean`, `Fermat/Kummer/AmGmEighteen.lean`:
+  the numbers with eighteen components for 37 (arithmetic, norm, inequality of the means
+  from thirty-two terms); audited, nothing foreign.
+- `Fermat/ThirtySeven/Eighteen/PrimeCheck.lean`, `PrimeTab001` to `254`, `PrimeCover.lean`:
+  for each of the 1,219,163 primes `≡ ±1 (mod 37)` below 412,059,375, and for 152 prime
+  powers, the kernel has checked a number of that norm (43 minutes of processor time).
+  By itself this proves no statement about ideals.
+
+**Computed, not proved** (`experiments/path_aa_irregular.py`, `path_ab_count.py`):
+
+- at 37 the logarithm vectors of `η₂, …, η₁₈` have rank 16, with one relation; `E` is the
+  corresponding product. Modulo 149 `E` is not a 37th power residue; for 147 of the 150
+  values of `s²/P` (including infinity) two of the eighteen relations fall into the same
+  class; the three others (18, 29, 120) are excluded by a second homomorphism. The same
+  computation succeeds at 59, 67 and 101;
+- a bound for unique factorisation from counting short numbers, needed only between the
+  bound and Hermite's: 412,059,375 at 37 (Hermite 389,112,747,916), 4,365,103 at 31,
+  1,043,645 at 29. See Q32 in `QUEUE.md`.
+
+**Unfinished:** the units of the eighteen-component numbers (`Units.lean`, `Kummer.lean` and
+their generators are drafts that have not been compiled); the tables for 149 and the main
+file (generators written, not run against the units); the counting theorem; the file that
+would put the table and the count together into "every ideal is principal". Until those
+exist there is no theorem about the exponent 37, conditional or not.
+
+**Classical or new.** An auxiliary prime in which the exceptional units are not `p`-th power
+residues is Vandiver's idea (recalled, not checked against a source). The choice among the
+relations of the real descent and the argument with two homomorphisms were derived here;
+whether they coincide with a published argument has not been checked. The counting
+argument is Minkowski's for a ball with the pigeonhole principle in place of the volume.

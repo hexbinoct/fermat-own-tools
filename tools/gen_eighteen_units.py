@@ -10,9 +10,9 @@ the same structure and names. What changes: seventeen units instead of fourteen;
 even; the characters use the auxiliary prime 149 (seventeen homomorphisms, indexed by
 `Fin 17`, with the cofactor 4); the declarations `tauSeq…`, `phi…`, `phiHom` are public
 (there is no file `Principal.lean` for 37 that states them again, and the next file uses
-them), with a lemma `φ_apply` and a global instance `fact_prime_149`; and three proofs are
-arranged for the larger size (the 153 squares of `sq_le_T` are written with `(2 : ℕ)`, and the
-tables `hA_val`, `hBA` are checked one row at a time).
+them), with a lemma `φ_apply` and a global instance `fact_prime_149`; `T_shift_sum` gets twice
+the default limit of heartbeats, the 153 squares of `sq_le_T` are written with `(2 : ℕ)`, and
+the words `S0`, …, `S17` a higher `maxRecDepth`.
 
 37 is an irregular prime. Nothing in this file sees it: the three facts proved here (`htors`,
 `hsat`, `hroot`) hold as at the regular primes. The irregularity appears in `Kummer.lean`
@@ -448,10 +448,11 @@ whole numbers modulo 149 (`φ_apply`: `φ j x = phi (tauSeq (rs j)) x`, a sum th
 evaluates for an explicit `x`). So here they are public, and `fact_prime_149` (149 is a prime
 number) is an instance for every file that imports this one.
 
-**What eighteen components change in the proofs.** The statements are those of the models.
-Three proofs are arranged differently: in `sq_le_T` the exponents of the 153 squares are
-written `(2 : ℕ)` (as in `T_eq_sumSq` of `Basic.lean`), and the two tables `hA_val` and `hBA`
-are checked one row at a time (`hA_row0`, …; `hBA_row0`, …).
+**What eighteen components change in the proofs.** The statements and the proofs are those of
+the models, with two adjustments: `T_shift_sum` is checked with twice the default limit of
+heartbeats (its 5832 products on each side are too many for the default), and in `sq_le_T` the
+exponents of the 153 squares are written `(2 : ℕ)`, as in `T_eq_sumSq` of `Basic.lean`. The
+words `S0`, …, `S17` need a higher `maxRecDepth` than at 31.
 -/
 
 -- keep `NoZeroDivisors ℤ` from being found through the norm on `ℤ` with values in `ℝ`
@@ -551,6 +552,9 @@ w('''  apply intCast_injective
   simp only [Int.cast_add, Int.cast_mul, ← tr_sq, map_mul, sh_eighteen]
   ring
 
+-- `maxHeartbeats`: the 5832 products on each side take `ring` between one and two times the
+-- default limit of 200000 (about half a minute; the 3375 products at 31 stay below it)
+set_option maxHeartbeats 400000 in
 /-- Moving the conjugations from one pair to the other:
 `Σ_j T (u · σ^j s) · T (σ^j v · y) = Σ_d T (s · σ^d v) · T (u · σ^d y)`. Both sides are the sum
 of the 5832 products `σ^k u² · σ^(k+j) s² · σ^(l+j) v² · σ^l y²` (`tr_sq`). -/
@@ -688,8 +692,8 @@ w("""  exact (Set.mem_image _ _ _).mpr ⟨comps x,
 w(f'''-- `maxRecDepth` in front of the eighteen definitions: when Lean prepares the unfolding lemma
 -- of a definition (for `rw [S0]`) it compares the two sides with the rule of multiplication
 -- unfolded; for a product of seventeen units that is nested deeper than the default limit
--- allows (8000 was enough for ten units and not for thirteen; 30000 was enough for fourteen;
--- {MAXREC} is enough for seventeen)''')
+-- allows (8000 was enough for ten units and not for thirteen; 30000 was enough for fourteen
+-- and is not for seventeen; {MAXREC} is)''')
 for j in I:
     sg, e = WORDS[j]
     w(f'set_option maxRecDepth {MAXREC} in')

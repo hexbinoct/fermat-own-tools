@@ -188,6 +188,15 @@ for ai, a in enumerate(A):
         assert (s - d) % P == 0
         Q[(a, b)] = (s - d) // P
 
+# the exceptional unit is a whole number modulo 37: Eu = -4 (the whole number c is the tuple
+# (-c, ..., -c))
+EU = R.ONE
+for a, r in zip(A, R0):
+    for _ in range(r):
+        EU = R.mul(EU, R.eta(a))
+EU_INT = -4
+assert all((c + EU_INT) % P == 0 for c in EU)
+
 sub = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
 sup = str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')
 o = []
@@ -228,12 +237,12 @@ unit `Eu` times a 37th power**, where
 
 (`Eu`, `Eu_eq`).
 
-At 23, 29 and 31 the corresponding files prove more: there such a unit is a 37th power itself
-(with their exponent in place of 37). **For 37 that statement is not proved here and is not
-claimed**: it is believed to be false, with `Eu` itself as the expected counterexample (`Eu` is
-a whole number modulo 37 by the computation below; that it is not a 37th power is not proved in
-this file). What takes its place is the statement above: the failure is confined to the powers
-of one explicit unit.
+At 23, 29 and 31 the corresponding files prove more: with `p` their exponent, a unit that is
+congruent to a whole number modulo `p` is a `p`-th power. **For 37 that statement is not proved
+here and is not claimed**: it is believed to be false, with `Eu` itself as the expected
+counterexample. (`Eu` is congruent to `−4` modulo 37: `Eu_sub_dvd`, checked by the kernel.
+That `Eu` is not a 37th power is not proved in this file.) What takes its place is the
+statement above: the failure is confined to the powers of one explicit unit.
 
 This is classical in substance. In the usual language: 37 is irregular because it divides the
 numerator of the Bernoulli number `B₃₂`, and `Eu` is the unit that belongs to `B₃₂`: the
@@ -290,7 +299,7 @@ natural numbers `r_a` (`mem_C_iff`, `word_split`). Then `u³⁶ = (z³⁶)³⁷ 
 factors congruent to 1 modulo `μ`, so `ℓ(u³⁶) ≡ Σ r_a·V_a` modulo 37. On the other hand
 `u ≡ k` modulo 37 with `k` prime to 37, so `u³⁶ ≡ k³⁶ ≡ 1` modulo 37 and `ℓ(u³⁶) ≡ 0`. Hence
 `r_a = r₁₈·r⁰_a + 37·m_a` with whole numbers `m_a` (`a = 2, …, 17`), and
-`Π η_a^r_a = Eu^r₁₈ · (Π η_a^m_a)³⁷` (`kernel_split`, in any commutative group). So
+`Π η_a^r_a = Eu^r₁₈ · (Π η_a^m_a)³⁷` (`kernel_split`: commutativity, nothing else). So
 `u = Eu^r₁₈ · (± z · Π η_a^m_a)³⁷`, because `(−1)³⁷ = −1`.
 
 **The even degree.** As for fourteen components, the norm of eighteen components does not see
@@ -512,7 +521,7 @@ assert P ** N == 16890053810563300749953435929
 w('''
 /-! ### The exceptional unit -/
 
--- `maxRecDepth`: as for the words `S0`, …, `S17` of `Units.lean`
+-- `maxRecDepth`: as for the words `S0`, …, `S17` of `Units.lean` (30000 is not enough)
 set_option maxRecDepth 60000 in''')
 w(f'/-- **The exceptional unit**\n\n    {EU_DOC},\n')
 w('''the product of the known units with the exponents of the relation `r⁰` between their
@@ -528,11 +537,16 @@ theorem Eu_eq :''')
 w(wrap([f'H{a} ^ {r}' for a, r in zip(A, R0)], '      ', '    Eu = ', ' * ', ' :='))
 w('''  rfl
 
+/-- **The exceptional unit is a whole number modulo 37**: `Eu ≡ −4`. So `Eu` satisfies the
+hypothesis of `kummer_mod`. (Whether it is a 37th power is not decided in this file.) -/
+theorem Eu_sub_dvd : (37 : R18) ∣ (Eu : R18) - ((-4 : ℤ) : R18) :=
+  (thirtySeven_dvd_iff _).mpr (by decide +kernel)
+
 theorem Eu_mem_C : Eu ∈ C := by
   rw [Eu_eq, mem_C_iff]''')
 w(wrap([f'{r}' for r in R0], '    ', '  refine ⟨1, ', ', ', ', Or.inl rfl, ?_⟩'))
 w('''  rw [one_mul]
-  simp only [zpow_ofNat, zpow_one, pow_one]
+  simp only [zpow_ofNat, pow_one]
 
 /-! ### The statement on the known units -/
 
@@ -581,37 +595,57 @@ for a in A[1:-1]:
     w(f'  have h{a} := word_split_step h{a - 1} g{a} q{a} r{a}')
 w(f'  exact word_split_step h{A[-1] - 1} g{A[-1]} q{A[-1]} r{A[-1]}')
 w('''
+/-! The four lemmas that follow are stated for the units of an arbitrary commutative ring `R`,
+not for an arbitrary commutative group as `word_split` is. The reason is practical. Applied to
+the units of `R18` through "a commutative group", a product with explicit exponents such as
+`H2 ^ 34 * H3 ^ 1 * …` is written with the group structure reached by another road than the one
+Lean takes when it reads the same product directly; to see that the two agree Lean unfolds the
+powers down to the rule of multiplication of the 18-tuples, and does not finish. Applied
+through "the units of a commutative ring", the two ways of writing coincide letter by letter.
+(`word_split` has only exponents that are variables, and there the comparison is cheap.) -/
+
 /-- One exponent that is `n·e` up to a multiple of 37: the power is a power of `g ^ e` times a
 37th power. -/
-theorem kernel_split_base {G : Type*} [CommGroup G] (g : G) (n e r : ℕ) (m : ℤ)
+theorem kernel_split_base {R : Type*} [CommRing R] (g : Rˣ) (n e r : ℕ) (m : ℤ)
     (h : (r : ℤ) = n * e + 37 * m) : g ^ r = (g ^ e) ^ n * (g ^ m) ^ 37 := by
   rw [← zpow_natCast g r, h, zpow_add, ← pow_mul, ← zpow_natCast g (e * n), Nat.cast_mul,
     mul_comm (e : ℤ), ← zpow_natCast (g ^ m) 37, ← zpow_mul, mul_comm m]
   rfl
 
 /-- One more factor in a product that is already split in this way. -/
-theorem kernel_split_step {G : Type*} [CommGroup G] {X A B : G} {n : ℕ}
-    (hX : X = A ^ n * B ^ 37) (g : G) (e r : ℕ) (m : ℤ) (h : (r : ℤ) = n * e + 37 * m) :
+theorem kernel_split_step {R : Type*} [CommRing R] {X A B : Rˣ} {n : ℕ}
+    (hX : X = A ^ n * B ^ 37) (g : Rˣ) (e r : ℕ) (m : ℤ) (h : (r : ℤ) = n * e + 37 * m) :
     X * g ^ r = (A * g ^ e) ^ n * (B * g ^ m) ^ 37 := by
   rw [hX, kernel_split_base g n e r m h, mul_pow, mul_pow, mul_mul_mul_comm]
 
 /-- The last factor, whose exponent is `n` itself. -/
-theorem kernel_split_last {G : Type*} [CommGroup G] {X A B : G} {n : ℕ}
-    (hX : X = A ^ n * B ^ 37) (g : G) : X * g ^ n = (A * g ^ 1) ^ n * B ^ 37 := by
-  rw [hX, pow_one, mul_pow, mul_right_comm]
+theorem kernel_split_last {R : Type*} [CommRing R] {X A B : Rˣ} {n : ℕ}
+    (hX : X = A ^ n * B ^ 37) (g : Rˣ) : X * g ^ n = (A * g ^ 1) ^ n * B ^ 37 := by
+  rw [hX, pow_one, mul_pow]
+  exact mul_right_comm _ _ _
 
-/-- **Exponents that follow the relation `r⁰` modulo 37**: in any commutative group, a product
-of powers of seventeen elements whose exponents are `r₁₈·r⁰_a` up to multiples of 37 is the
-`r₁₈`-th power of the product with the exponents `r⁰_a`, times a 37th power. (One factor after
-the other, as in `word_split`.) -/''')
-w(f'theorem kernel_split {{G : Type*}} [CommGroup G]\n    ({gs} : G)')
+/-- Putting the two splittings together: `u = ε·z³⁷·X` and `X = A^n·B³⁷` give
+`u = A^n·(ε·z·B)³⁷` when `ε³⁷ = ε`. -/
+theorem split_finish {R : Type*} [CommRing R] {u ε z X A B : Rˣ} {n : ℕ}
+    (hu : u = ε * z ^ 37 * X) (hX : X = A ^ n * B ^ 37) (hε : ε ^ 37 = ε) :
+    u = A ^ n * (ε * z * B) ^ 37 := by
+  rw [hu, hX, mul_pow, mul_pow, hε]
+  exact mul_left_comm _ _ _
+
+/-- **Exponents that follow the relation `r⁰` modulo 37**: for seventeen units of a commutative
+ring, a product of powers whose exponents are `r₁₈·r⁰_a` up to multiples of 37 is the `r₁₈`-th
+power of the product `A` with the exponents `r⁰_a`, times a 37th power. (One factor after the
+other, as in `word_split`. The product `A` comes with its equation, so that the lemma applies
+to `Eu` under its name.) -/''')
+w(f'theorem kernel_split {{R : Type*}} [CommRing R] {{A : Rˣ}}\n    ({gs} : Rˣ)')
+w(wrap([f'g{a} ^ {r}' for a, r in zip(A, R0)], '      ', '    (hA : A = ', ' * ', ')'))
 w(f'    ({rs} : ℕ)')
 w(f'    ({ms} : ℤ)')
 w(wrap([f'(e{a} : (r{a} : ℤ) = r{N} * {r} + 37 * m{a})' for a, r in zip(AI, R0)], '    ',
        '    ', ' ', ' :'))
 w(wrap([f'g{a} ^ r{a}' for a in A], '        ', '    ', ' * ', ' ='))
-w(wrap([f'g{a} ^ {r}' for a, r in zip(A, R0)], '          ', '      (', ' * ', f') ^ r{N} *'))
-w(wrap([f'g{a} ^ m{a}' for a in AI], '          ', '        (', ' * ', ') ^ 37 := by'))
+w(wrap([f'g{a} ^ m{a}' for a in AI], '        ', f'      A ^ r{N} * (', ' * ', ') ^ 37 := by'))
+w('  subst hA')
 w(f'  have h{A[0]} := kernel_split_base g{A[0]} r{N} {R0[0]} r{A[0]} m{A[0]} e{A[0]}')
 for a, r in list(zip(A, R0))[1:-1]:
     w(f'  have h{a} := kernel_split_step h{a - 1} g{a} {r} r{a} m{a} e{a}')
@@ -619,9 +653,8 @@ w(f'  exact kernel_split_last h{A[-1] - 1} g{A[-1]}')
 w("""
 /-- **The statement on the known units**: an element of `C` that is congruent to a whole number
 modulo 37 is a power of the exceptional unit `Eu` times a 37th power. (At the regular primes
-the statement in this place, `hlog`, has no `Eu`: there such an element is a 37th power, with
-their exponent for 37. Here the logarithm has a kernel of dimension one on `C`, generated by
-`Eu`.) -/
+23, 29 and 31 the statement in this place, `hlog`, has no `Eu`. Here the logarithm has a kernel
+of dimension one on `C` modulo 37th powers, generated by `Eu`.) -/
 theorem hlog_mod : ∀ c ∈ C, (∃ k : ℤ, (37 : R18) ∣ (c : R18) - k) →
     ∃ (a : ℕ) (v : R18ˣ), c = Eu ^ a * v ^ 37 := by
   rintro u hC ⟨k, hk⟩""")
@@ -671,19 +704,13 @@ w("""  -- and computed from `u ≡ k` modulo 37
 w(wrap([f'⟨m{a}, e{a}⟩' for a in AI], '    ', '  obtain ⟨', ', ', '⟩ :='))
 w('    rem_eq h5')
 w('  -- and the product of the powers is a power of `Eu` times a 37th power')
-w('  obtain ⟨B, hB⟩ : ∃ B : R18ˣ,')
-w(wrap([f'H{a} ^ r{a}' for a in A], '        ', '      ', ' * ', f' = Eu ^ r{N} * B ^ 37 :='))
-w(wrap([f'H{a} ^ m{a}' for a in AI], '      ', '    ⟨', ' * ', ', by'))
-w('      rw [Eu_eq]')
-w(wrap([f'H{a}' for a in A] + [f'r{a}' for a in A] + [f'm{a}' for a in AI] +
-       [f'e{a}' for a in AI], '        ', '      exact kernel_split ', ' ', '⟩'))
+w(wrap([f'H{a}' for a in A] + ['Eu_eq'] + [f'r{a}' for a in A] + [f'm{a}' for a in AI] +
+       [f'e{a}' for a in AI], '    ', '  have hB := kernel_split ', ' ', ''))
 w("""  have hε37 : ε ^ 37 = ε := by
     rcases hε with rfl | rfl
     · rw [one_pow]
     · exact Odd.neg_one_pow (by decide)""")
-w(f"""  refine ⟨r{N}, ε * z * B, ?_⟩
-  rw [hz, hB, mul_pow, mul_pow, hε37]
-  exact mul_left_comm _ _ _
+w(f"""  exact ⟨r{N}, _, split_finish hz hB hε37⟩
 
 /-! ### The lemma on units, up to the powers of one unit -/
 
@@ -699,6 +726,7 @@ theorem kummer_mod (u : R18ˣ) (h : ∃ k : ℤ, (37 : R18) ∣ (u : R18) - k) :
 
 end Fermat.ThirtySeven.Eighteen
 
+#print axioms Fermat.ThirtySeven.Eighteen.Eu_sub_dvd
 #print axioms Fermat.ThirtySeven.Eighteen.rem_eq
 #print axioms Fermat.ThirtySeven.Eighteen.hlog_mod
 #print axioms Fermat.ThirtySeven.Eighteen.kummer_mod""")
