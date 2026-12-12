@@ -481,6 +481,24 @@ namespace Fermat.ThirtySeven.Eighteen
 @[simp] theorem intCast_x15 (n : ℤ) : (n : R18).x15 = -n := rfl
 @[simp] theorem intCast_x16 (n : ℤ) : (n : R18).x16 = -n := rfl
 @[simp] theorem intCast_x17 (n : ℤ) : (n : R18).x17 = -n := rfl
+@[simp] theorem shf_x0 (x : R18) : (shf x).x0 = x.x17 := rfl
+@[simp] theorem shf_x1 (x : R18) : (shf x).x1 = x.x0 := rfl
+@[simp] theorem shf_x2 (x : R18) : (shf x).x2 = x.x1 := rfl
+@[simp] theorem shf_x3 (x : R18) : (shf x).x3 = x.x2 := rfl
+@[simp] theorem shf_x4 (x : R18) : (shf x).x4 = x.x3 := rfl
+@[simp] theorem shf_x5 (x : R18) : (shf x).x5 = x.x4 := rfl
+@[simp] theorem shf_x6 (x : R18) : (shf x).x6 = x.x5 := rfl
+@[simp] theorem shf_x7 (x : R18) : (shf x).x7 = x.x6 := rfl
+@[simp] theorem shf_x8 (x : R18) : (shf x).x8 = x.x7 := rfl
+@[simp] theorem shf_x9 (x : R18) : (shf x).x9 = x.x8 := rfl
+@[simp] theorem shf_x10 (x : R18) : (shf x).x10 = x.x9 := rfl
+@[simp] theorem shf_x11 (x : R18) : (shf x).x11 = x.x10 := rfl
+@[simp] theorem shf_x12 (x : R18) : (shf x).x12 = x.x11 := rfl
+@[simp] theorem shf_x13 (x : R18) : (shf x).x13 = x.x12 := rfl
+@[simp] theorem shf_x14 (x : R18) : (shf x).x14 = x.x13 := rfl
+@[simp] theorem shf_x15 (x : R18) : (shf x).x15 = x.x14 := rfl
+@[simp] theorem shf_x16 (x : R18) : (shf x).x16 = x.x15 := rfl
+@[simp] theorem shf_x17 (x : R18) : (shf x).x17 = x.x16 := rfl
 
 /-- Reduce an identity between numbers to eighteen identities between integers. -/
 macro "r18_ext" : tactic =>
@@ -502,65 +520,113 @@ macro "r18_ext" : tactic =>
       intCast_x8, intCast_x9, intCast_x10, intCast_x11, intCast_x12, intCast_x13, intCast_x14,
       intCast_x15, intCast_x16, intCast_x17]))
 
-/-! The product is associative: eighteen identities between integer polynomials in 54 variables.
-Each component is a declaration of its own (about ? heartbeats each: all eighteen in one
-declaration run out of the default limit of 200,000, and so do they inside the instance).
--/
+/-- **The shift is multiplicative.** (It is the conjugation `sh` below; the statement is needed
+before the ring is there, for the associativity of the product.) -/
+theorem shf_mul (x y : R18) : shf (x * y) = shf x * shf y := by
+  ext <;> simp only [shf_x0, shf_x1, shf_x2, shf_x3, shf_x4, shf_x5, shf_x6, shf_x7, shf_x8, shf_x9,
+    shf_x10, shf_x11, shf_x12, shf_x13, shf_x14, shf_x15, shf_x16, shf_x17, mul_x0, mul_x1, mul_x2,
+    mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9, mul_x10, mul_x11, mul_x12, mul_x13,
+    mul_x14, mul_x15, mul_x16, mul_x17] <;> ring
+
+/-! The product is associative: eighteen identities between integer polynomials in 54 variables,
+one for each component. Only the first is proved by `ring` (about ? heartbeats). The
+other seventeen follow from it, because the shift is multiplicative and moves the components:
+component 17 of a product is component 0 of the product of the shifted numbers, component 16
+is component 17 of it, and so on.
+
+(In the files for up to fifteen components each component is proved by `ring`. Here that would
+be eighteen proofs of a quarter of a minute, and each of them leaves about 0.4 GB of memory
+occupied until the end of the file, which is more than the machines of this project have:
+measured, see the generator.) -/
 
 private theorem mul_assoc_x0 (x y z : R18) : (x * y * z).x0 = (x * (y * z)).x0 := by
   simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
     mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x1 (x y z : R18) : (x * y * z).x1 = (x * (y * z)).x1 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x2 (x y z : R18) : (x * y * z).x2 = (x * (y * z)).x2 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x3 (x y z : R18) : (x * y * z).x3 = (x * (y * z)).x3 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x4 (x y z : R18) : (x * y * z).x4 = (x * (y * z)).x4 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x5 (x y z : R18) : (x * y * z).x5 = (x * (y * z)).x5 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x6 (x y z : R18) : (x * y * z).x6 = (x * (y * z)).x6 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x7 (x y z : R18) : (x * y * z).x7 = (x * (y * z)).x7 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x8 (x y z : R18) : (x * y * z).x8 = (x * (y * z)).x8 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x9 (x y z : R18) : (x * y * z).x9 = (x * (y * z)).x9 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x10 (x y z : R18) : (x * y * z).x10 = (x * (y * z)).x10 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x11 (x y z : R18) : (x * y * z).x11 = (x * (y * z)).x11 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x12 (x y z : R18) : (x * y * z).x12 = (x * (y * z)).x12 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x13 (x y z : R18) : (x * y * z).x13 = (x * (y * z)).x13 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x14 (x y z : R18) : (x * y * z).x14 = (x * (y * z)).x14 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x15 (x y z : R18) : (x * y * z).x15 = (x * (y * z)).x15 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
-private theorem mul_assoc_x16 (x y z : R18) : (x * y * z).x16 = (x * (y * z)).x16 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
+
 private theorem mul_assoc_x17 (x y z : R18) : (x * y * z).x17 = (x * (y * z)).x17 := by
-  simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
-    mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17]; ring
+  have h := mul_assoc_x0 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x0] at h
+  exact h
+
+private theorem mul_assoc_x16 (x y z : R18) : (x * y * z).x16 = (x * (y * z)).x16 := by
+  have h := mul_assoc_x17 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x17] at h
+  exact h
+
+private theorem mul_assoc_x15 (x y z : R18) : (x * y * z).x15 = (x * (y * z)).x15 := by
+  have h := mul_assoc_x16 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x16] at h
+  exact h
+
+private theorem mul_assoc_x14 (x y z : R18) : (x * y * z).x14 = (x * (y * z)).x14 := by
+  have h := mul_assoc_x15 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x15] at h
+  exact h
+
+private theorem mul_assoc_x13 (x y z : R18) : (x * y * z).x13 = (x * (y * z)).x13 := by
+  have h := mul_assoc_x14 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x14] at h
+  exact h
+
+private theorem mul_assoc_x12 (x y z : R18) : (x * y * z).x12 = (x * (y * z)).x12 := by
+  have h := mul_assoc_x13 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x13] at h
+  exact h
+
+private theorem mul_assoc_x11 (x y z : R18) : (x * y * z).x11 = (x * (y * z)).x11 := by
+  have h := mul_assoc_x12 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x12] at h
+  exact h
+
+private theorem mul_assoc_x10 (x y z : R18) : (x * y * z).x10 = (x * (y * z)).x10 := by
+  have h := mul_assoc_x11 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x11] at h
+  exact h
+
+private theorem mul_assoc_x9 (x y z : R18) : (x * y * z).x9 = (x * (y * z)).x9 := by
+  have h := mul_assoc_x10 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x10] at h
+  exact h
+
+private theorem mul_assoc_x8 (x y z : R18) : (x * y * z).x8 = (x * (y * z)).x8 := by
+  have h := mul_assoc_x9 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x9] at h
+  exact h
+
+private theorem mul_assoc_x7 (x y z : R18) : (x * y * z).x7 = (x * (y * z)).x7 := by
+  have h := mul_assoc_x8 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x8] at h
+  exact h
+
+private theorem mul_assoc_x6 (x y z : R18) : (x * y * z).x6 = (x * (y * z)).x6 := by
+  have h := mul_assoc_x7 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x7] at h
+  exact h
+
+private theorem mul_assoc_x5 (x y z : R18) : (x * y * z).x5 = (x * (y * z)).x5 := by
+  have h := mul_assoc_x6 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x6] at h
+  exact h
+
+private theorem mul_assoc_x4 (x y z : R18) : (x * y * z).x4 = (x * (y * z)).x4 := by
+  have h := mul_assoc_x5 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x5] at h
+  exact h
+
+private theorem mul_assoc_x3 (x y z : R18) : (x * y * z).x3 = (x * (y * z)).x3 := by
+  have h := mul_assoc_x4 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x4] at h
+  exact h
+
+private theorem mul_assoc_x2 (x y z : R18) : (x * y * z).x2 = (x * (y * z)).x2 := by
+  have h := mul_assoc_x3 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x3] at h
+  exact h
+
+private theorem mul_assoc_x1 (x y z : R18) : (x * y * z).x1 = (x * (y * z)).x1 := by
+  have h := mul_assoc_x2 (shf x) (shf y) (shf z)
+  simp only [← shf_mul, shf_x2] at h
+  exact h
 
 /-- The product is associative. -/
 private theorem mul_assoc_aux (x y z : R18) : x * y * z = x * (y * z) := by
@@ -837,24 +903,6 @@ theorem eq_components (x : R18) :
 
 /-! ### The conjugation -/
 
-@[simp] theorem shf_x0 (x : R18) : (shf x).x0 = x.x17 := rfl
-@[simp] theorem shf_x1 (x : R18) : (shf x).x1 = x.x0 := rfl
-@[simp] theorem shf_x2 (x : R18) : (shf x).x2 = x.x1 := rfl
-@[simp] theorem shf_x3 (x : R18) : (shf x).x3 = x.x2 := rfl
-@[simp] theorem shf_x4 (x : R18) : (shf x).x4 = x.x3 := rfl
-@[simp] theorem shf_x5 (x : R18) : (shf x).x5 = x.x4 := rfl
-@[simp] theorem shf_x6 (x : R18) : (shf x).x6 = x.x5 := rfl
-@[simp] theorem shf_x7 (x : R18) : (shf x).x7 = x.x6 := rfl
-@[simp] theorem shf_x8 (x : R18) : (shf x).x8 = x.x7 := rfl
-@[simp] theorem shf_x9 (x : R18) : (shf x).x9 = x.x8 := rfl
-@[simp] theorem shf_x10 (x : R18) : (shf x).x10 = x.x9 := rfl
-@[simp] theorem shf_x11 (x : R18) : (shf x).x11 = x.x10 := rfl
-@[simp] theorem shf_x12 (x : R18) : (shf x).x12 = x.x11 := rfl
-@[simp] theorem shf_x13 (x : R18) : (shf x).x13 = x.x12 := rfl
-@[simp] theorem shf_x14 (x : R18) : (shf x).x14 = x.x13 := rfl
-@[simp] theorem shf_x15 (x : R18) : (shf x).x15 = x.x14 := rfl
-@[simp] theorem shf_x16 (x : R18) : (shf x).x16 = x.x15 := rfl
-@[simp] theorem shf_x17 (x : R18) : (shf x).x17 = x.x16 := rfl
 
 /-- The conjugation `ζ ↦ ζ²`: the cyclic shift
 `(x0, …, x17) ↦ (x17, x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16)`.
@@ -867,10 +915,7 @@ def sh : R18 →+* R18 where
     shf_x7, shf_x8, shf_x9, shf_x10, shf_x11, shf_x12, shf_x13, shf_x14, shf_x15, shf_x16, shf_x17,
     add_x0, add_x1, add_x2, add_x3, add_x4, add_x5, add_x6, add_x7, add_x8, add_x9, add_x10,
     add_x11, add_x12, add_x13, add_x14, add_x15, add_x16, add_x17]
-  map_mul' x y := by ext <;> simp only [shf_x0, shf_x1, shf_x2, shf_x3, shf_x4, shf_x5, shf_x6,
-    shf_x7, shf_x8, shf_x9, shf_x10, shf_x11, shf_x12, shf_x13, shf_x14, shf_x15, shf_x16, shf_x17,
-    mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9, mul_x10,
-    mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17] <;> ring
+  map_mul' := shf_mul
 
 theorem sh_eq_shf (x : R18) : sh x = shf x := rfl
 
@@ -1701,8 +1746,8 @@ def conj18 : Fermat.Kummer.Conjugations R18 18 where
   norm_eq a := by
     rw [prod_univ_eighteen, conjs_zero, conjs_one, conjs_two, conjs_three, conjs_four, conjs_five,
       conjs_six, conjs_seven, conjs_eight, conjs_nine, conjs_ten, conjs_eleven, conjs_twelve,
-      conjs_thirteen, conjs_fourteen, conjs_fifteen, conjs_sixteen, conjs_seventeen, ←
-      prodConj_eq_Nm a, prodConj]
+      conjs_thirteen, conjs_fourteen, conjs_fifteen, conjs_sixteen, conjs_seventeen,
+      ← prodConj_eq_Nm a, prodConj]
   tr_sq_nonneg x := ⟨T x, T_nonneg x, by
     rw [sum_univ_eighteen, conjs_zero, conjs_one, conjs_two, conjs_three, conjs_four, conjs_five,
       conjs_six, conjs_seven, conjs_eight, conjs_nine, conjs_ten, conjs_eleven, conjs_twelve,

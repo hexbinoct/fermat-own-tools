@@ -264,6 +264,9 @@ for i in I:
     A(f"@[simp] theorem natCast_x{i} (n : ℕ) : (n : R18).x{i} = -(n : ℤ) := rfl")
 for i in I:
     A(f"@[simp] theorem intCast_x{i} (n : ℤ) : (n : R18).x{i} = -n := rfl")
+# the components of the shift `shf` of `Core.lean`: needed already for the associativity
+for i in I:
+    A(f"@[simp] theorem shf_x{i} (x : R18) : (shf x).x{i} = x.x{(i - 1) % n} := rfl")
 
 BASE = ", ".join(names(p) for p in ("zero", "one", "add", "neg", "sub", "mul", "natCast",
                                     "intCast"))
@@ -273,17 +276,34 @@ A('macro "r18_ext" : tactic =>')
 A("  `(tactic| (ext <;>")
 A(wrap(f"    simp only [{BASE}]))", 6))
 A("")
-A("/-! The product is associative: eighteen identities between integer polynomials in 54 "
-  "variables.")
-A("Each component is a declaration of its own (@ASSOCHB@ heartbeats each: all eighteen in "
-  "one")
-A("declaration run out of the default limit of 200,000, and so do they inside the instance).")
-A("-/")
+A("/-- **The shift is multiplicative.** (It is the conjugation `sh` below; the statement is "
+  "needed")
+A("before the ring is there, for the associativity of the product.) -/")
+A("theorem shf_mul (x y : R18) : shf (x * y) = shf x * shf y := by")
+A(wrap(f"  ext <;> simp only [{names('shf')}, {names('mul')}] <;> ring", 4))
 A("")
-for c in I:
+A(r'''/-! The product is associative: eighteen identities between integer polynomials in 54 variables,
+one for each component. Only the first is proved by `ring` (@ASSOCHB@ heartbeats). The
+other seventeen follow from it, because the shift is multiplicative and moves the components:
+component 17 of a product is component 0 of the product of the shifted numbers, component 16
+is component 17 of it, and so on.
+
+(In the files for up to fifteen components each component is proved by `ring`. Here that would
+be eighteen proofs of a quarter of a minute, and each of them leaves about 0.4 GB of memory
+occupied until the end of the file, which is more than the machines of this project have:
+measured, see the generator.) -/
+''')
+A("private theorem mul_assoc_x0 (x y z : R18) : (x * y * z).x0 = (x * (y * z)).x0 := by")
+A(wrap(f"  simp only [{names('mul')}]; ring", 4))
+prev = 0
+for c in range(n - 1, 0, -1):
+    A("")
     A(f"private theorem mul_assoc_x{c} (x y z : R18) : (x * y * z).x{c} = (x * (y * z)).x{c} "
       ":= by")
-    A(wrap(f"  simp only [{names('mul')}]; ring", 4))
+    A(f"  have h := mul_assoc_x{prev} (shf x) (shf y) (shf z)")
+    A(f"  simp only [← shf_mul, shf_x{prev}] at h")
+    A("  exact h")
+    prev = c
 A("")
 A("/-- The product is associative. -/")
 A("private theorem mul_assoc_aux (x y z : R18) : x * y * z = x * (y * z) := by")
@@ -423,8 +443,6 @@ A(f"  simp only [{ES}]; r18")
 A("")
 A("/-! ### The conjugation -/")
 A("")
-for i in I:
-    A(f"@[simp] theorem shf_x{i} (x : R18) : (shf x).x{i} = x.x{(i - 1) % n} := rfl")
 A(r'''
 /-- The conjugation `ζ ↦ ζ²`: the cyclic shift
 `(x0, …, x17) ↦ @SHIFT@`.
@@ -434,7 +452,7 @@ def sh : R18 →+* R18 where
   map_one' := by decide
   map_zero' := by decide''')
 A(wrap(f"  map_add' x y := by ext <;> simp only [{names('shf')}, {names('add')}]", 4))
-A(wrap(f"  map_mul' x y := by ext <;> simp only [{names('shf')}, {names('mul')}] <;> ring", 4))
+A("  map_mul' := shf_mul")
 A("")
 A("theorem sh_eq_shf (x : R18) : sh x = shf x := rfl")
 A("")
