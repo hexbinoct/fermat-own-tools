@@ -189,7 +189,7 @@ nowhere in Fermat's writing, and first appears in this role in the 19th century.
 | | Lemmas hold for every exponent? | Descent closes? | Within Fermat's toolkit? |
 |---|---|---|---|
 | Two-factor version (pairs) | Yes, as far as tested | Only for 3 and 5; at 7 provably not in Fermat's shape (entry 35) | Yes |
-| Real-half version (`(p − 1)/2` components; entry 33) | No: breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), 13 (sextuples), 17 (octuples), 19 (nine components), 23 (eleven components), 29 (fourteen components) and 31 (fifteen components), through number fields for 13 to 31 | Only at 5, where it is the two-factor version |
+| Real-half version (`(p − 1)/2` components; entry 33) | No: the lemma on units breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), 13 (sextuples), 17 (octuples), 19 (nine components), 23 (eleven components), 29 (fourteen components) and 31 (fifteen components), through number fields for 13 to 31. At 37 it closes all the same (eighteen components, entry 45): the descent can choose among its relations, and an auxiliary prime, 149, shows that a usable pair always exists. That repair is checked prime by prime; it is not a lemma for every exponent | Only at 5, where it is the two-factor version |
 | Full-splitting version (`p − 1` components) | No: breaks at 37, and unique factorisation already at 23 | Yes, where the lemmas hold | No |
 
 The real-half version is what the two-factor version becomes when the cofactor is split as

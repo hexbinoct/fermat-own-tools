@@ -73,15 +73,18 @@ and `lake env lean <file>` for one file. PARI/GP comes from the system packages 
 
 There are two build targets. `lake build` checks `Fermat.lean`: everything except the three
 large sets of certificates (19 on the full system, 29 and 31) and the two frontier files that
-rest on them. It takes about half an hour on a new machine after the downloads (the unit
-search for 19, the two main files for 17 and 19 and the files for 23, 29 and 31 are most of
-it; the table of primes for 31 alone is twelve minutes of processor time).
-`lake build Fermat FermatHeavy` checks everything (about three quarters of an hour, 9 GB
+rest on them. It takes about fifty minutes on a new machine after the downloads (the unit
+search for 19, the two main files for 17 and 19 and the files for 23, 29, 31 and 37 are most
+of it; the table of primes for 31 alone is twelve minutes of processor time, the one for 37
+forty-three, and `ThirtySeven/Eighteen/Principal.lean`, which loads that table, needs 9 GB
+of memory). `lake build Fermat FermatHeavy` checks everything (over an hour, 11.5 GB
 compiled); the
 list of what is left out of the default is in `FermatHeavy.lean`. A claim counts as proved
 when the target that contains it passes. Run the second target before pushing any change to
 `Fermat/{Nineteen,TwentyNine,ThirtyOne}/`, to their generators, or to the files under
-`Fermat/Kummer/` they import; otherwise the default target is enough.
+`Fermat/Kummer/` they import; otherwise the default target is enough. Never regenerate or
+rebuild the table of 37 (`ThirtySeven/Eighteen/Prime*.lean`) without need: the search for
+its numbers takes fifty minutes and the kernel check forty-three.
 Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/GermainPlan/Lists.lean`,
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean`, `Fermat/{Thirteen,Seventeen,Nineteen}/`
 (except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/`,
@@ -89,9 +92,10 @@ Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/Germain
 `Fermat/Thirteen/Six/{CellUnits,Cells*,CellsAll}.lean`,
 `Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean`,
 `Fermat/Nineteen/Nine/{Core,UnitCheck,UnitReds,UnitTab*,Main}.lean` and
-`Fermat/{TwentyThree,TwentyNine,ThirtyOne}/` (except `ThirtyOne/Frontier.lean`,
+`Fermat/{TwentyThree,TwentyNine,ThirtyOne,ThirtySeven}/` (except `ThirtyOne/Frontier.lean`,
 `TwentyThree/Eleven/{Principal,Frontier}.lean`,
-`TwentyNine/Fourteen/{Principal,Frontier}.lean` and `ThirtyOne/Fifteen/Frontier.lean`) are
+`TwentyNine/Fourteen/{Principal,Frontier}.lean`, `ThirtyOne/Fifteen/Frontier.lean` and
+`ThirtySeven/Eighteen/Frontier.lean`) are
 generated
 by the scripts in `tools/`; change the generator, not the output. Do not run two `lake env lean`
 checks at once in a cloud session: each loads all of Mathlib and one gets killed for memory. Write `.gp` files with an
@@ -113,4 +117,11 @@ length (cut tables into theorems of about 100 entries); write arithmetic on larg
 with `Nat.mul`, `Nat.mod`, `Nat.shiftRight`, `Nat.land` directly, not with `*`, `%`, `/`;
 a linear form can be one multiplication of two packed numbers
 (`Fermat/TwentyNine/Fourteen/PrimeCheck.lean`, `mid`). Prototype and time on a few hundred
-cases before generating a table.
+cases before generating a table. A count of many objects can be one power of one large
+number, read off digit by digit (`Fermat/Lattice/Pigeonhole.lean`, `theta`, `countLB`).
+
+Instance search has three times brought foreign theory under a proof without any trace in
+the source: `NormMulClass.toNoZeroDivisors` (twice) and
+`IsRegularLocalRing.instOfIsLocalRingOfIsDomainOfIsPrincipalIdealRing` (entry 45: facts
+about a field found through regular local rings and Dedekind domains). Only the audit
+shows it; switch the instance off at the top of the file.

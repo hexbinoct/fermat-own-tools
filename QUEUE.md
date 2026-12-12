@@ -18,90 +18,73 @@ Order: the directions being worked on come first.
 
 ---
 
-## Q20. Beyond 31 by the real descent (active)
+## Q33. Past 40: unique factorisation at 41 and beyond (active)
 
-State after entry 33: exponents 23, 29, 31 are done by the descent on the real half of the
-numbers (`Fermat/Kummer/RealDescent.lean`), which needs unique factorisation only for the
-numbers built from `θ = ζ + 1/ζ`. Every exponent up to 36 is proved. Two different walls
-follow.
+State after entry 45: every exponent from 3 to 40 is proved on numbers built from whole
+numbers. 37, the first irregular prime, is done: the descent chooses among its relations
+(`Fermat/Kummer/RealDescentPair.lean`), an auxiliary prime shows that a usable pair exists
+(`Fermat/Kummer/AuxPrime.lean`), and unique factorisation comes from a table up to
+412,059,375 and a count of short numbers above it (`Fermat/Lattice/Pigeonhole.lean`). The
+proofs through Mathlib's number fields stop at 36.
 
-- **37, the first irregular prime.** The unit lemma fails, and the descent uses it once: the
-  unit `η` in `ρ₁^p + η·ρ₂^p = …` must be a `p`-th power. Candidates:
-  - the descent has freedom the proof does not use: any two of the `(p − 1)/2` factors give a
-    relation, with a different `η` each time. Compute at 37 which units `η` can occur and
-    whether some choice always gives a `p`-th power. **In work (entry 45):** the units that
-    are whole numbers modulo 37 are `E^a·v^37` for one unit `E`; modulo an auxiliary prime
-    (149) in which `E` is not a 37th power residue, two of the 18 relations fall into the
-    same class for all but 3 of the 150 values of `s²/P`, and a second homomorphism modulo
-    149 excludes those 3 (computed). To do: the general descent with "some pair" in place
-    of the lemma on units, the 18-component numbers, their units, the tables for 149;
-  - Kummer's later criteria and Vandiver's (classical; not derived here yet): derive from
-    scratch what replaces the lemma when exactly one Bernoulli number is divisible by `p`;
-  - unique factorisation of the real half at 37 is needed in any case: Minkowski's bound is
-    3,476,566 and 13,806 primes need a generator (computed), about 25 times the work of 31.
-- **41, regular, but the bound is too large.** Minkowski's bound for the real half is about
-  4.9·10⁷, with 146,377 primes needing a generator (computed; 43: 500,071; 47: 6.4 million).
-  Candidates:
-  - the descent only needs "pairwise coprime numbers whose product is a unit times a `p`-th
-    power are each a unit times a `p`-th power", which follows from `p ∤ h⁺` and does not need
-    every ideal principal. Run the descent with ideals of the real half, and find a
-    certificate for "an ideal whose `p`-th power is principal is principal" that is cheaper
-    than the class number;
-  - a better bound than Minkowski's (Odlyzko-type bounds are analytic; Hermite's is worse);
-  - cheaper certificates (Q25) do not help by themselves: the number of primes is the cost.
-- 13, 17, 19 now have second proofs by the real route that check in seconds. Decide whether
-  to keep the 1.4 GB of compiled certificates for the full system at 19 (they prove more: the
-  full system has unique factorisation), or move them out of the default build.
+**41 is regular**; the descent, the units and the lemma on units are those of 31 with
+twenty components. What is missing is unique factorisation. The bounds at 41 (computed):
+Hermite 151,470,012,057,424; counting 9,401,356,917 (about twenty million primes `≡ ±1`,
+eighteen times the table of 37: some thirteen hours of processor time and 40 GB compiled,
+estimated); Minkowski 4.9·10⁷ (146,377 primes). At 43: Minkowski 500,071 primes; 47: 6.4
+million (computed, entry 33).
+
+Candidates for the bound at 41 (none tried):
+
+- **A better set for the pigeonhole.** The count uses the ball `T ≤ r` and the inequality
+  of the means for `T`. The pigeonhole works for any finite set `X` of numbers: what is
+  needed is a bound for `|Nm(x − y)|` over `X`, and the size of `X`. Minkowski's body is
+  the set where the sum of the absolute values of the conjugates is small; it is a factor
+  of about 120 better than the count at 37 and 190 at 41 (ratio of the two bounds). Is there
+  a set, defined in whole numbers, between the two: for instance by `T` and the sum of the
+  fourth powers of the conjugates together (both are forms with whole coefficients)? Count
+  it by the same device (digits of a product).
+- **The factor 4.** `T(x − y) ≤ 4r` is attained only for `y = −x`. A set that is not
+  symmetric, or a bound for the norm of a difference that uses both `T(x − y)` and
+  `T(x + y)`, could gain up to `2^(n/2)` in principle; find out what is true.
+- **Minkowski's bound through Mathlib**, for unique factorisation only: an isomorphism from
+  the twenty-component numbers to the ring of integers of the real subfield (the
+  homomorphism `phiHom` of `Units.lean` with values there; injective because the norm is
+  not zero; surjective from the integral basis), then Mathlib's theorem gives a number of
+  small norm in every ideal, and `isPrincipal_of_small` with a table of 146,377 primes does
+  the rest. That would be a proof of 41 with one borrowed theorem. The index and the norm
+  need no translation (`cardQuot` is preserved by an isomorphism).
+- **Not every ideal principal**: the descent needs only that an ideal whose `p`-th power is
+  principal is principal.
+
+About the irregular primes:
+
+- Does an auxiliary prime always exist? At 37, 59, 67, 101 one was found at the first or
+  second try (computed, `experiments/path_aa_irregular.py`). 157 is the first prime (recalled) with
+  two exceptional units (a kernel of dimension two): the argument of `AuxPrime.lean` is
+  written for one.
+- Compare `AuxPrime.lean` with Vandiver's published argument (the condition
+  `q < p² − p` of his criterion plays no role here; why?). Needs a source (Q9, Q7).
+- The two remarks of entry 45 that are on paper only: the pair `(1, 6)` in the first step
+  of the descent at 37; the classes of the exceptional unit coming out equal for 149 and
+  223.
+- 59 and 67: the descent would go through (computed), unique factorisation is far out of
+  reach of any of the bounds above.
+
+About what exists:
+
+- The tables of 29 and 31 with the counting bound (1,043,645 and 4,365,103 in place of
+  14,702,908 and 150,706,188; computed): the default build would lose about a quarter of
+  an hour of processor time and a gigabyte. Needs the counting step for odd `n` at 31
+  (`Pigeonhole.lean` treats `n` even: the split `x = y + k·(1, …, 1)` with
+  `−n/2 < Σy ≤ n/2`).
+- `ThirtySeven/Eighteen/Principal.lean` needs 9 GB to compile because it imports the 254
+  table files. Find out whether a small file between the table and its user avoids that.
 - 5, 7, 11 by the real route as well (`caseII_of_real` needs `p ≥ 5`): needs unit
-  certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for every
-  exponent from 5 to 31.
-
-## Q32. Past 36: a bound that a table can follow
-
-State after entry 44: every exponent from 3 to 36 is proved on numbers built from whole
-numbers; so is every exponent proved through Mathlib's number fields. Both stop at 37.
-
-Two separate obstacles:
-
-- **37 is irregular** (Q20): the lemma on units is false, the descent needs something else.
-- **The bound.** Hermite's inequality gives 3.9·10¹¹ at 37 and 1.5·10¹⁴ at 41 (computed
-  from the formula); a table needs one entry per prime `≡ ±1` below it (about 8·10⁸ and
-  2·10¹¹). A prime costs a millisecond, so a table can follow a bound up to some 10⁸ or
-  10⁹, not these. Minkowski's bound is 3.5·10⁶ at 37 and 4.9·10⁷ at 41.
-
-Candidates for the bound (none tried):
-
-- **Mordell's inequality with Gauss's `γ₃³ = 2`** (entry 42): against Hermite a factor
-  `0.972^(n(n−1)/2)`, that is about 1/80 at 37 and 1/200 at 41 (estimated). Not enough by
-  itself.
-- **A count of lattice points instead of a volume, in two stages** (worked out during entry
-  45; computed, nothing proved). If more than `N` numbers `x` have `T(x) ≤ r`, two of them are
-  congruent modulo an ideal of index `N`, and their difference `d` has `T(d) ≤ 4r`, hence
-  `|Nm d| ≤ (4r/n)^(n/2)`. Two observations make this usable:
-  - it is needed only for the maximal ideals of index between the new bound and Hermite's
-    (Hermite's theorem, already proved here, reduces everything to maximal ideals of index
-    at most Hermite's bound; those below the new bound are in the table; those between are
-    principal by `isPrincipal_of_small` once they contain a `d` as above). So `N` is bounded
-    and only finitely many radii `r` occur: no volume, no limit, only exact counts;
-  - the counts are computable and certifiable: with `x = y + k·(1, …, 1)` and
-    `−n/2 < Σy ≤ n/2`, `T(x) = T(y) + 2k·Σy + n·k²`, and `y` lies in a small ball (`Σy² ≤ 26`
-    at 37), so the number of `x` with `T(x) ≤ r` is a finite sum over a table `c(A, S)` =
-    number of `y` with `Σy² = A`, `Σy = S`, which a recurrence over the 18 coordinates
-    produces (about 260,000 additions).
-  The bound this gives (computed exactly, `count_exact.py` in the session's scratch directory,
-  to be moved to `experiments/`): **412,059,375 at 37** (Hermite: 3.9·10¹¹; Minkowski:
-  3.5·10⁶), 4,365,103 at 31 (Hermite 1.5·10⁸), 1,043,645 at 29 (Hermite 1.5·10⁷). At 37 that
-  is a table of about 1.2 million primes, twice that of 31. To do: (a) the general theorem
-  (pigeonhole, `T(x − y) ≤ 2T(x) + 2T(y)`, the inequality of the means, then
-  `isPrincipal_of_small` and Hermite); (b) the count as a Lean theorem (cardinality of the
-  fibres of `(Σy², Σy)` by induction on the number of coordinates) and its kernel check;
-  (c) generators for the primes below the bound at 37 (search started), the table and its
-  check as at 31. At 41 the same bound is about 8·10⁹ (estimated from the volume): 2·10⁷
-  primes, too many; there Minkowski's bound (4.9·10⁷) through Mathlib is the candidate.
-- **The exact shape of Minkowski's body** (the sum of the absolute values of the
-  conjugates) is not available: the conjugates are not whole numbers.
-- **Not every ideal principal** (Q20): the descent needs only that an ideal whose `p`-th
-  power is principal is principal.
+  certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for
+  every exponent from 5 to 31.
+- Decide whether to keep the 1.4 GB of compiled certificates for the full system at 19
+  (they prove more: the full system has unique factorisation), or move them out.
 
 Other things this state raises:
 
@@ -110,9 +93,9 @@ Other things this state raises:
   in `FermatHeavy`, or retire them?
 - The route is mechanical now: one script that, given a regular prime `p` with a bound
   small enough, writes all the files (the per-prime generators are copies of one another:
-  `gen_eleven_*`, `gen_fourteen_*`, `gen_fifteen_*`).
+  `gen_eleven_*`, `gen_fourteen_*`, `gen_fifteen_*`, `gen_eighteen_*`).
 - 5, 7, 11, 13, 17, 19 by the same route (saturation instead of lists of units, tables
-  instead of division): a uniform proof for every exponent from 5 to 31, and a measure of
+  instead of division): a uniform proof for every exponent from 5 to 37, and a measure of
   how much shorter each becomes.
 
 Smaller items:

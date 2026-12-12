@@ -89,11 +89,21 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   with an explicit multiplication (`Fermat/ThirtyOne/Fifteen/`), by the route of 29 with a
   table of 565,639 primes. Hence every exponent from 3 to 36: as far as the proofs through
   Mathlib's number fields.
-- Exact remaining gap, as a Lean theorem: Case II for primes from 37 to 1,000,000, and
-  everything from 1,000,000 up (`fermatLastTheorem_of_gap_37_1000000`; resting only on
-  proofs built from whole numbers: `fermatLastTheorem_of_gap_37_1000000_whole`).
-- First open exponent: **37**, with borrowed theorems and with numbers built from whole
-  numbers alike. With
+- Exponent 37, the first irregular prime, is proved on numbers built from whole numbers
+  (entry 45): eighteen integers with an explicit multiplication
+  (`Fermat/ThirtySeven/Eighteen/`). The lemma on units is false there; the descent chooses
+  among its eighteen relations instead (`Fermat/Kummer/RealDescentPair.lean`), and the
+  auxiliary prime 149 shows that a usable pair always exists (`Fermat/Kummer/AuxPrime.lean`).
+  Unique factorisation: a table of 1,219,163 primes up to 412,059,375, and between that and
+  Hermite's bound a count of short numbers with the pigeonhole principle
+  (`Fermat/Lattice/Pigeonhole.lean`). The audit finds nothing foreign. Hence every exponent
+  from 3 to 40. There is no proof of 37 through Mathlib's number fields here.
+- Exact remaining gap, as a Lean theorem: Case II for primes from 41 to 1,000,000, and
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_41_1000000_whole`, resting only on
+  proofs built from whole numbers). For the proofs through Mathlib's number fields the gap
+  still starts at 37 (`fermatLastTheorem_of_gap_37_1000000`).
+- First open exponent: **41** (with numbers built from whole numbers; the proofs through
+  Mathlib's number fields stop at 36). With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
 
@@ -126,9 +136,11 @@ removed from there and recorded here, in the entry of its round.
 | Q29 | All units at 23 without enumerating small numbers | entry 42: not needed. The lemma on units follows from saturation at `p` (`Fermat/Kummer/Saturation.lean`); exponent 23 on numbers built from whole numbers (`Fermat/TwentyThree/Eleven/`) |
 | Q30 | Unique factorisation at 29 from whole numbers | entry 43: the 68,077 primes below Hermite's bound, with norms certified from residues modulo two auxiliary primes (`normIs_sound`); exponent 29 on numbers built from whole numbers (`Fermat/TwentyNine/Fourteen/`) |
 | Q31 | Exponent 31 from whole numbers | entry 44 (`Fermat/ThirtyOne/Fifteen/`): the route of 29 with 565,639 primes; the whole-number proofs now reach 36, as far as the borrowed ones |
+| Q20 | Beyond 31 by the real descent | entry 45, for 37: the descent with a choice among its relations and the auxiliary prime 149 (`Fermat/Kummer/RealDescentPair.lean`, `AuxPrime.lean`); what is left (41 and beyond, the small exponents by the real route) is under Q33 |
+| Q32 | Past 36: a bound that a table can follow | entry 45: counting short numbers between the table and Hermite's bound (`Fermat/Lattice/Pigeonhole.lean`), 412,059,375 at 37; exponent 37 on numbers built from whole numbers (`Fermat/ThirtySeven/Eighteen/`). At 41 the same bound is 9.4·10⁹: Q33 |
 
-Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q20, Q21, Q22, Q24, Q25, Q26,
-Q32 (see `QUEUE.md`).
+Open at the time of the last entry: Q5, Q6, Q7, Q9, Q11, Q18, Q21, Q22, Q24, Q25, Q26,
+Q33 (see `QUEUE.md`).
 
 ## Log
 
@@ -2396,54 +2408,173 @@ the file for 29": arithmetic (34 minutes), unique factorisation (8), units and u
 - `word_split` (rearranging a product of fourteen powers) timed out with `simp`; it is now
   proved one factor at a time.
 
-### 45. 2026-12-12: exponent 37, in progress: the descent without the lemma on units, and a bound from counting (Q20, Q32; not finished)
+### 45. 2026-12-12: exponent 37, the first irregular prime, from numbers built from whole numbers (Q20 and Q32, done for 37)
 
-**State, not a result.** This entry is written before the round is closed, because the
-branch was merged at this point. Nothing here moves the first open exponent: it is still 37.
-What is proved, what is only computed and what is unfinished are kept apart below.
+(An interim version of this entry, written when the branch was merged in the middle of the
+round, listed what was proved and what was not at that point. This is the entry of the
+finished round.)
 
-**Proved (compiled, standard axioms; not yet imported by `Fermat.lean`, so not in a build
-target):**
+**Result.** `Fermat.ThirtySeven.Eighteen.caseII_thirtySeven_eighteen` and
+`fermatLastTheoremThirtySeven_eighteen`, and with them `Fermat.fermatLastTheoremFor_le_forty_whole`
+and `fermatLastTheorem_of_gap_41_1000000_whole` (`Fermat/ThirtySeven/Eighteen/Frontier.lean`):
+with proofs built from whole numbers, every exponent from 3 to 40 is done and the gap starts
+at 41. Standard axioms; both build targets pass (`lake build Fermat FermatHeavy`: 19,827
+jobs; the default target: 19,670).
 
-- `Fermat/Kummer/RealDescentPair.lean`: the descent on the real numbers with the lemma on
-  units replaced by a weaker hypothesis. A step of the descent has `n = (p − 1)/2` relations
-  `s² − cⱼP = cⱼ·ηⱼ·ρⱼ^p`, in which every quotient `ηᵢ/ηⱼ` is a whole number modulo `p`, and
-  it continues with any two of them whose units differ by a `p`-th power
-  (`RealPairSetting`, field `pair`; `RealSetting.toPair` shows the old hypothesis implies
-  the new one).
-- `Fermat/Kummer/SaturationIrregular.lean` (`kummer_of_saturated_mod`): if the elements of
-  the group of known units that are whole numbers modulo `p` are `E^a·v^p` for one unit `E`,
-  then so are all such units (the argument of entry 42).
-- `Fermat/Kummer/AuxPrime.lean` (`pair_of_two_views`): given that, an auxiliary prime
-  `q = kp + 1` in which `E` is not a `p`-th power residue, two homomorphisms to the whole
-  numbers modulo `q` and three finite tables, the pair exists.
-- `Fermat/ThirtySeven/Eighteen/Core.lean`, `Basic.lean`, `Fermat/Kummer/AmGmEighteen.lean`:
-  the numbers with eighteen components for 37 (arithmetic, norm, inequality of the means
-  from thirty-two terms); audited, nothing foreign.
-- `Fermat/ThirtySeven/Eighteen/PrimeCheck.lean`, `PrimeTab001` to `254`, `PrimeCover.lean`:
-  for each of the 1,219,163 primes `≡ ±1 (mod 37)` below 412,059,375, and for 152 prime
-  powers, the kernel has checked a number of that norm (43 minutes of processor time).
-  By itself this proves no statement about ideals.
+The audit finds **nothing foreign** under `caseII_thirtySeven_eighteen` (60,565 constants),
+`fermatLastTheoremThirtySeven_eighteen` (61,515), `fermatLastTheoremFor_le_forty_whole`
+(92,367), `fermatLastTheorem_of_gap_41_1000000_whole` (94,765), the instance "every ideal is
+principal" (58,151), `kummer_mod` (12,631), `pair` (13,973), `pair_of_two_views` (10,509),
+`isPrincipal_maximal_of_levels` (16,009) and `exists_short_finset` (7,388).
 
-**Computed, not proved** (`experiments/path_aa_irregular.py`, `path_ab_count.py`):
+**Not Fermat's tools**: eighteen integers with a multiplication table, an auxiliary prime
+used in a way that needs the structure of the units, a table of 1.2 million numbers.
 
-- at 37 the logarithm vectors of `η₂, …, η₁₈` have rank 16, with one relation; `E` is the
-  corresponding product. Modulo 149 `E` is not a 37th power residue; for 147 of the 150
-  values of `s²/P` (including infinity) two of the eighteen relations fall into the same
-  class; the three others (18, 29, 120) are excluded by a second homomorphism. The same
-  computation succeeds at 59, 67 and 101;
-- a bound for unique factorisation from counting short numbers, needed only between the
-  bound and Hermite's: 412,059,375 at 37 (Hermite 389,112,747,916), 4,365,103 at 31,
-  1,043,645 at 29. See Q32 in `QUEUE.md`.
+37 had two obstacles (entry 44). Both are gone, by two arguments that are separate.
 
-**Unfinished:** the units of the eighteen-component numbers (`Units.lean`, `Kummer.lean` and
-their generators are drafts that have not been compiled); the tables for 149 and the main
-file (generators written, not run against the units); the counting theorem; the file that
-would put the table and the count together into "every ideal is principal". Until those
-exist there is no theorem about the exponent 37, conditional or not.
+**1. The descent without the lemma on units.**
 
-**Classical or new.** An auxiliary prime in which the exceptional units are not `p`-th power
-residues is Vandiver's idea (recalled, not checked against a source). The choice among the
-relations of the real descent and the argument with two homomorphisms were derived here;
-whether they coincide with a published argument has not been checked. The counting
-argument is Minkowski's for a ball with the pigeonhole principle in place of the volume.
+*What is true at 37* (`Units.lean`, `Kummer.lean`, generated). The group `C` of the known
+units is still saturated at 37 (seventeen characters modulo 149) and every unit still has a
+power in it; these are the parts of entry 42 that do not see irregularity. What fails is the
+logarithm: the seventeen vectors of `η₂, …, η₁₈` have rank 16 modulo 37, with one relation
+`r⁰ = (34, 1, 26, 10, 16, 10, 9, 7, 12, 9, 34, 26, 12, 33, 33, 7, 1)`. So with
+`Eu = η₂³⁴·η₃·η₄²⁶ ⋯ η₁₈`: **a unit that is a whole number modulo 37 is `Eu^a·v³⁷`**
+(`kummer_mod`; the general step is `Fermat/Kummer/SaturationIrregular.lean`,
+`kummer_of_saturated_mod`). `Eu ≡ −4` modulo 37 (`Eu_sub_dvd`), so the lemma on units, if it
+held, would make `Eu` a 37th power; that it is not one is not proved as such (it is not
+needed), but modulo 149 it is not a 37th power residue, which is proved and is stronger.
+
+*What the descent needs* (`Fermat/Kummer/RealDescentPair.lean`). A step has, with `s = x + y`
+and `P = xy`, the `n = 18` relations `s² − cⱼP = cⱼ·ηⱼ·ρⱼ³⁷`, and it combines two of them into a
+new solution if the quotient of their units is a 37th power. Entry 33 took the first two and
+applied the lemma on units. But any two will do, and all quotients `ηᵢ/ηⱼ` are whole numbers
+modulo 37 (each `ηⱼρⱼ³⁷` is `−P` modulo `μ^(37(2m−1))`). `RealPairSetting` asks for "some pair";
+the old setting implies it (`RealSetting.toPair`), so the new file is a generalisation.
+
+*Why some pair exists* (`Fermat/Kummer/AuxPrime.lean`, `pair_of_two_views`; for 37
+`Pair.lean`, generated by `tools/gen_eighteen_pair.py`). Write `ηⱼ = η₁·Eu^(aⱼ)·vⱼ³⁷`. If two
+exponents agree modulo 37, that pair works. Suppose all eighteen are different. Take a ring
+homomorphism `φ` to the whole numbers modulo `149 = 4·37 + 1` and raise to the 4th power:
+37th powers disappear, and the relation `j` reads
+
+    ((A − g(j)·π)/g(j))⁴ = H·ε^(aⱼ)  or  0,     A = φ(s)², π = φ(P), g(j) = φ(cⱼ), ε = φ(Eu)⁴.
+
+`ε` has order 37, so the right sides that are not 0 are all different. The left sides depend
+on `τ = A/π` only, up to a common factor. For 147 of the 150 values of `τ` (including
+`π = 0`) two of the eighteen left sides are equal and not 0: contradiction. The three others
+are `τ = 18, 29, 120`. For those a second homomorphism `φ'` modulo 149 is used: it sees the
+same exponents `aⱼ`, and `φ'(Eu)⁴ = ε⁷`, so for two indices `j, l` the left sides satisfy
+`U(j)⁷·U'(l) = U'(j)·U(l)⁷`. For each of the nine pairs of exceptional `τ`, `τ'` the indices
+`j = 0, l = 1` violate this. All of it is finite and checked by the kernel.
+
+*The numbers behind it.* Eighteen relations in 37 classes do not collide by counting alone
+(the pigeonhole principle would need 38); they collide because the classes are those of
+eighteen values of one rational function. With larger `n` it is easier: at 59 the prime 827
+and at 67 the prime 269 leave no exceptional `τ` at all, at 101 the prime 607
+(`experiments/path_aa_irregular.py`; computed, not in Lean).
+
+*Two remarks, on paper only.* (a) In the first step of the descent, where `x` and `y` are
+whole numbers, the relations are conjugate and the pair `(1, 6)` always works, because the
+exceptional unit belongs to the 32nd power of the character and `32` and `36` have the
+common factor 4. Later steps have no such symmetry; the argument above does not use it.
+(b) The classes of `Eu` under the eighteen homomorphisms came out as the same list for 149
+and for 223. Not explained here.
+
+**2. A bound that a table can follow** (`Fermat/Lattice/Pigeonhole.lean`; for 37
+`Principal.lean`, generated by `tools/gen_eighteen_principal.py`).
+
+Hermite's bound at 37 is 389,112,747,916. The argument that replaces most of it:
+
+- *pigeonhole.* If more than `N` numbers have `T ≤ r` and `I` has index `N`, two of them are
+  congruent modulo `I`; their difference `d` is in `I`, not 0, with `T(d) ≤ 4r` (from
+  `T(x + y) + T(x − y) = 2T(x) + 2T(y)`), so `|Nm d| ≤ (4r/18)⁹`;
+- *two stages.* Hermite's theorem (entry 40) needs the maximal ideals of index at most
+  Hermite's bound to be principal. Those of index at most `M = 412,059,375` are in the
+  table. For the others `isPrincipal_of_small` (entry 40) applies once `|Nm d| ≤ M·N`. So
+  the pigeonhole is used only for `M < N ≤ 389,112,747,916`: forty radii from 368 to 785
+  suffice (`levels`, `Chain`), and no volume or limit occurs anywhere;
+- *the count.* With `x = y + k·(1, …, 1)` and `−9 < Σy ≤ 9`: `T(x) = T(y) + 2k·Σy + 18k²`
+  (because `37 − 2·18 = 1`), and `y` lies in a small ball. The number of `y` with
+  `Σy² = a`, `Σy = s` is a digit of `θ¹⁸`, where `θ = Σ_(v=−5..5) 2^(64·(181·v² + v + 5))`
+  (`theta_pow`, `theta_pow_digit`: the product of sums is the sum over the box, and no
+  carry occurs because the box has fewer than `2⁶⁴` points). `θ` has 290,000 binary digits,
+  `θ¹⁸` 5.2 million; the kernel computes it and reads the digits in 0.2 seconds per radius
+  (`countLB`). At radius 785 there are 438,095,112,881 numbers.
+
+The bound 412,059,375 is the least for which the chain closes
+(`experiments/path_ab_count.py`). It lies between Minkowski's (3,476,566; needs volumes)
+and Hermite's. This is Minkowski's argument for a ball, with the lattice points counted
+instead of the volume measured. The volume of the ball would give about 3.4·10⁸
+(estimated); the exact count gives a bound of the same size.
+
+*The table*: 1,219,163 primes `≡ ±1 (mod 37)` and 152 prime powers (`2¹⁸`, `3⁹`, `7⁹`, `23⁶`,
+14 cubes, 134 squares), by the method of entry 43. The search (PARI/GP) took 48 minutes;
+all numbers have components between −5 and 5 and `T ≤ 532`. Auxiliary primes 412059751 and
+412060343. 254 files, 31 MB; the kernel checks them in 43 minutes of processor time
+(11½ minutes on four cores), 2.1 GB compiled.
+
+**Classical or new.** Kummer's proof does not cover 37; the classical treatments of
+irregular primes are Kummer's later criteria and Vandiver's, the latter with an auxiliary
+prime in which the exceptional units are not `p`-th power residues (recalled, not checked
+against a source). The form used here
+(the real descent, a choice among its relations, classes of the values of one function,
+two homomorphisms) was derived in this project, and has not been compared with the
+published proofs: it may be a rediscovery of part of Vandiver's argument or a variant.
+The theorem itself, Fermat's Last Theorem for the exponent 37, goes back to Kummer's work
+on the irregular primes below 100 (1857; recalled). The
+counting argument is classical in substance. That 37 has a machine-checked proof on tuples
+of integers, without real numbers or number fields, was to my knowledge of this project's
+record not there before; I make no claim about the literature of formal proofs.
+
+**How the work was done.** The mathematics of both parts by computation first
+(`path_aa_irregular.py`, `path_ab_count.py`), then the general Lean files
+(`RealDescentPair`, `AuxPrime`, `SaturationIrregular` here; `Pigeonhole` by a helper from a
+brief, 13 minutes). Four helpers, one at a time: arithmetic of the eighteen-component
+numbers (81 minutes; eighteen components are at the edge of what the usual proofs take),
+units (71 minutes), the counting theorem (13), unique factorisation (17). The generators
+of the tables for 149 and of the main file, and the table of primes, here.
+
+Compile times: arithmetic 123 s, units 265 s, unit lemma 156 s, tables for 149 43 s, main
+68 s, unique factorisation 37 s (it needs 8.8 GB of memory, because it loads the table),
+counting theorem 6 s, table 43 minutes of processor time.
+
+**What it changes.**
+
+- First open exponent with numbers built from whole numbers: **41** (was 37). The proofs
+  through Mathlib's number fields still stop at 36; nothing was done for 37 on that route.
+  With Fermat's tools the first open exponent is still 11.
+- Irregularity is not what stops the route: the repair is a finite check per prime, and it
+  succeeds at 59, 67 and 101 as well (computed). It is not a lemma for all exponents: each
+  irregular prime needs its auxiliary prime, and whether one always exists is not known to
+  this project.
+- What stops it is again unique factorisation. 41 is regular, so the descent is that of
+  31; the bound from counting is 9,401,356,917 there (computed), about twenty million
+  primes, eighteen times the table of 37. Minkowski's bound is 4.9·10⁷ (146,377 primes).
+  See Q33 in `QUEUE.md`.
+- The counting bound at 29 and 31 is fourteen and thirty-five times smaller than Hermite's
+  (1,043,645 and 4,365,103; computed). The tables there were not redone.
+
+**Snags.**
+
+- The first build of the arithmetic file was killed for lack of memory: `ring` on the
+  associativity of eighteen components, one component after the other, kept 7.5 GB. The
+  helper proves one component and gets the others from the shift.
+- `ac_rfl` failed on a product in the group of units; replaced by an explicit lemma for a
+  commutative monoid.
+- **The audit found number fields under the theorem about residues modulo 149**: 43
+  constants of Mathlib's theory of Dedekind domains, and 529 about polynomials. The cause
+  was not in the proof but in instance search: a fact about a field (`0 ≠ 1`, cancellation)
+  was found through "a principal ideal domain that is a local ring is a regular local
+  ring". The instance is switched off in that file and the lemma on the order of an
+  element is proved by hand; the closure went from 21,875 constants to 10,509. Instance
+  search has done this before (entry 38: real numbers through
+  `NormMulClass.toNoZeroDivisors`; `CLAUDE.md` records a second time). The new instance is
+  in `CLAUDE.md` now.
+- The list of the 2,298 primes below 20,299 needed a higher recursion limit to be read.
+- A helper's intermediate files were committed while it worked (the session's hook asks
+  for every change to be committed); an early snapshot of the arithmetic file did not
+  compile. The final versions are the ones in the build.
+- The branch was merged to `main` in the middle of the round, at the owner's request, with
+  an interim entry in place of this one.
+
