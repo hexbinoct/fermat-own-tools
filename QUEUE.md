@@ -29,7 +29,12 @@ follow.
   unit `η` in `ρ₁^p + η·ρ₂^p = …` must be a `p`-th power. Candidates:
   - the descent has freedom the proof does not use: any two of the `(p − 1)/2` factors give a
     relation, with a different `η` each time. Compute at 37 which units `η` can occur and
-    whether some choice always gives a `p`-th power;
+    whether some choice always gives a `p`-th power. **In work (entry 45):** the units that
+    are whole numbers modulo 37 are `E^a·v^37` for one unit `E`; modulo an auxiliary prime
+    (149) in which `E` is not a 37th power residue, two of the 18 relations fall into the
+    same class for all but 3 of the 150 values of `s²/P`, and a second homomorphism modulo
+    149 excludes those 3 (computed). To do: the general descent with "some pair" in place
+    of the lemma on units, the 18-component numbers, their units, the tables for 149;
   - Kummer's later criteria and Vandiver's (classical; not derived here yet): derive from
     scratch what replaces the lemma when exactly one Bernoulli number is divisible by `p`;
   - unique factorisation of the real half at 37 is needed in any case: Minkowski's bound is

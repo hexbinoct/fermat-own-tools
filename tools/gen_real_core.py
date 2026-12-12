@@ -13,8 +13,10 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "experiments"))
 from path_x_real import Real
 
-WORDS = {6: "six", 8: "eight", 9: "nine", 11: "eleven", 14: "fourteen", 15: "fifteen"}
-TUPLE = {6: "sextuple", 8: "octuple", 9: "nonuple", 11: "11-tuple", 14: "14-tuple", 15: "15-tuple"}
+WORDS = {6: "six", 8: "eight", 9: "nine", 11: "eleven", 14: "fourteen", 15: "fifteen",
+         18: "eighteen"}
+TUPLE = {6: "sextuple", 8: "octuple", 9: "nonuple", 11: "11-tuple", 14: "14-tuple", 15: "15-tuple",
+         18: "18-tuple"}
 
 
 def wrap(s, indent, width=96):
