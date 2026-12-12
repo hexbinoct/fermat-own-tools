@@ -108,9 +108,8 @@ theorem mu_prime : Prime μ := by
     rw [μ_dvd_iff] at hxy ⊢
     rw [μ_dvd_iff]
     rw [sumc_mul] at hxy
-    have h1 : (37 : ℤ) ∣ 2 * sumc x * sumc y := by
-      have h2 := dvd_add hxy (Dvd.intro _ rfl : (37 : ℤ) ∣ 37 * _)
-      rwa [sub_add_cancel] at h2
+    have h1 : (37 : ℤ) ∣ 2 * sumc x * sumc y :=
+      (dvd_iff_dvd_of_dvd_sub hxy).mpr (dvd_mul_right _ _)
     rcases h37.dvd_or_dvd h1 with h | h
     · rcases h37.dvd_or_dvd h with h | h
       · omega
@@ -171,15 +170,15 @@ theorem realPairSetting : RealPairSetting 37 18 μ c (fun x => (Nm x).natAbs) wh
 /-- **Case II for the exponent 37, if the eighteen-tuples factor uniquely**: by the descent on
 eighteen-tuples of whole numbers, with the auxiliary prime 149 in place of the lemma on
 units. -/
-theorem caseII_thirtySeven_of_principal [IsPrincipalIdealRing R18] : CaseII 37 :=
+theorem caseII_thirtySeven_of_principal (h : IsPrincipalIdealRing R18) : CaseII 37 :=
   realPairSetting.caseII
 
 /-- **Fermat's Last Theorem for the exponent 37, if the eighteen-tuples factor uniquely**:
 Case I by Sophie Germain's method, Case II by the descent on eighteen-tuples. -/
-theorem fermatLastTheoremThirtySeven_of_principal [IsPrincipalIdealRing R18] :
+theorem fermatLastTheoremThirtySeven_of_principal (h : IsPrincipalIdealRing R18) :
     FermatLastTheoremFor 37 :=
   fermatLastTheoremFor_of_lt_100 (by norm_num) (by decide) (by norm_num)
-    caseII_thirtySeven_of_principal
+    (caseII_thirtySeven_of_principal h)
 
 end Fermat.ThirtySeven.Eighteen
 

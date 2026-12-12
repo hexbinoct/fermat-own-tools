@@ -147,8 +147,9 @@ namespace Fermat.ThirtySeven.Eighteen
 open Fermat.Kummer
 
 /-- The numbers `cⱼ = 2 − tⱼ` (in the order of the basis). -/
-def c : Fin {N} → R18 := ![{', '.join(f'2 - e{i}' for i in range(N))}]
 ''')
+    A(wrap([f'2 - e{i}' for i in range(N)], '  ', f'def c : Fin {N} → R18 := ![', last=']'))
+    A('')
     for v in range(2):
         s = "₀₁"[v]
         A(f"/-- The residues of the `cⱼ` under `φ {v}`. -/")
@@ -208,13 +209,15 @@ theorem pair (s P : R18) (ρ : Fin {N} → R18) (η : Fin {N} → R18ˣ) (hsP : 
 end Fermat.ThirtySeven.Eighteen
 
 #print axioms Fermat.ThirtySeven.Eighteen.pair''')
-    eu = f'''/-- The residue of `Eu` under `φ 0`. -/
+    eu = f'''/-- The residue of `Eu` under `φ 0` (the kernel multiplies out the product of powers). -/
 theorem φ0_Eu : φ 0 (Eu : R18) = {vE[0]} := by
-  sorry
+  rw [φ_apply]
+  decide +kernel
 
 /-- The residue of `Eu` under `φ 1`. -/
 theorem φ1_Eu : φ 1 (Eu : R18) = {vE[1]} := by
-  sorry
+  rw [φ_apply]
+  decide +kernel
 
 /-- `Eu` is not a 37th power residue modulo 149. -/
 theorem hε₀ : φ 0 (Eu : R18) ^ {K} ≠ 1 := by

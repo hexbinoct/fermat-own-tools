@@ -1,6 +1,9 @@
 import Mathlib
 
 attribute [-instance] NormMulClass.toNoZeroDivisors
+-- keep `Nontrivial` and the like for a field from being found through regular local rings
+-- (which brings Dedekind domains and Krull dimension under a proof about residues)
+attribute [-instance] IsRegularLocalRing.instOfIsLocalRingOfIsDomainOfIsPrincipalIdealRing
 
 /-!
 # An auxiliary prime picks the pair
@@ -45,25 +48,32 @@ checked.
 
 namespace Fermat.Kummer
 
-/-- In a field, a number `ε ≠ 1` with `ε^p = 1`, `p` prime, has `ε^a = ε^b` only for
-`a ≡ b` modulo `p`. -/
-theorem modEq_of_pow_eq_pow {F : Type*} [Field F] {ε : F} {p : ℕ} (hp : p.Prime)
+/-- A number `ε ≠ 1` with `ε^p = 1`, `p` prime, has `ε^a = ε^b` only for `a ≡ b` modulo `p`.
+(Stated for a commutative monoid and proved by hand, with `ε^(p−1)` as the inverse and a
+multiple `d·m = p·t + 1`: the lemmas on the order of an element reach far into Mathlib.) -/
+theorem modEq_of_pow_eq_pow {M : Type*} [CommMonoid M] {ε : M} {p : ℕ} (hp : p.Prime)
     (h1 : ε ^ p = 1) (hne : ε ≠ 1) : ∀ {a b : ℕ}, ε ^ a = ε ^ b → a ≡ b [MOD p] := by
-  have hε0 : ε ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hp.ne_zero] at h1
-    exact zero_ne_one h1
-  have := Fact.mk hp
-  have ho : orderOf ε = p := orderOf_eq_prime h1 hne
   have key : ∀ a d : ℕ, ε ^ a = ε ^ (a + d) → a ≡ a + d [MOD p] := by
     intro a d h
-    rw [pow_add] at h
-    have hd : ε ^ d = 1 :=
-      (mul_left_cancel₀ (pow_ne_zero a hε0) (by rw [mul_one]; exact h)).symm
-    have hdvd : p ∣ d := by
-      rw [← ho]
-      exact orderOf_dvd_of_pow_eq_one hd
-    exact (Nat.modEq_iff_dvd' (Nat.le_add_right a d)).mpr (by simpa using hdvd)
+    have e : (ε ^ (p - 1)) ^ a * ε ^ a = 1 := by
+      rw [← mul_pow, ← pow_succ, Nat.sub_add_cancel hp.one_le, h1, one_pow]
+    have hd : ε ^ d = 1 := by
+      calc ε ^ d = (ε ^ (p - 1)) ^ a * ε ^ a * ε ^ d := by rw [e, one_mul]
+        _ = (ε ^ (p - 1)) ^ a * ε ^ (a + d) := by rw [mul_assoc, ← pow_add]
+        _ = (ε ^ (p - 1)) ^ a * ε ^ a := by rw [← h]
+        _ = 1 := e
+    by_contra hnd
+    have hpd : ¬p ∣ d := fun hdvd =>
+      hnd ((Nat.modEq_iff_dvd' (Nat.le_add_right a d)).mpr (by simpa using hdvd))
+    have hcop : Nat.Coprime d p := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpd).symm
+    obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hp.one_lt
+    have e2 : p * (d * m / p) + 1 = d * m := by
+      have h2 := Nat.div_add_mod (d * m) p
+      rwa [hm] at h2
+    refine hne ?_
+    calc ε = (ε ^ p) ^ (d * m / p) * ε := by rw [h1, one_pow, one_mul]
+      _ = ε ^ (d * m) := by rw [← pow_mul, ← pow_succ, e2]
+      _ = 1 := by rw [pow_mul, hd, one_pow]
   intro a b h
   rcases le_total a b with hab | hab
   · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
