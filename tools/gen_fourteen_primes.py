@@ -1,7 +1,8 @@
 """Generate the table for "every maximal ideal with at most M residues is principal" on
 the numbers with n = (p - 1)/2 components (the real numbers at p), M Hermite's bound; written
 for 29 (fourteen components, M = 14,702,908), and used for 31 through
-tools/gen_fifteen_primes.py:
+tools/gen_fifteen_primes.py and for 37, with a smaller bound, through
+tools/gen_eighteen_primes.py:
 
     Fermat/<P>/<N>/PrimeCheck.lean     the checks, as plain functions on Nat
     Fermat/<P>/<N>/PrimeTabNN.lean     the table, in parts, each checked by the kernel
@@ -128,7 +129,9 @@ def generate(cfg):
     OUT = os.path.join(ROOT, "Fermat", *cfg["dirs"])
     NS = "Fermat." + ".".join(cfg["dirs"])
     HALF = str(N // 2) if N % 2 == 0 else f"({N}/2)"
-    M, _ = hermite_bound(P)
+    # the bound: Hermite's, unless another one is given (37: the bound from counting short
+    # numbers, experiments/path_ab_count.py)
+    M = cfg["M"] if "M" in cfg else hermite_bound(P)[0]
     SQ = math.isqrt(M)
     J0 = SQ // P + 1                                    # the walk starts where m > SQ
     jtop = M // P + 1                                   # j < jtop covers every m <= M
