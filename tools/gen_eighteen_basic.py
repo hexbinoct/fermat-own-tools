@@ -10,7 +10,16 @@ What differs from the first: the tower of `Core.lean` is 2 · 3 · 3, three step
 (`prodConj_eq_tower`, `Nm_eq_nmf`); the inequality of the means comes from thirty-two terms
 instead of sixteen (`Fermat/Kummer/AmGmEighteen.lean`); and, as for fifteen components, the two
 laws of distribution, the commutativity of the product and a bound for the trace form are
-declarations of their own. The constants (the table of multiplication, the unit `κ = μ¹⁸/37`
+declarations of their own. Four proofs are arranged differently, because eighteen components
+are too many for the direct way (measured on a machine with 15 GB; the generated file says so
+where they stand): the associativity of the product is proved by `ring` for one component only
+and carried to the others by the shift (`shf_mul`; eighteen proofs by `ring` keep 7.5 GB
+occupied), the table of multiplication `tk_mul` is checked row by row (in one piece the kernel
+needs almost 8 GB), the trace of the square `tr_sq` computes one component only (all eighteen
+are 234,000 heartbeats), and the exponents of `T_eq_sumSq` are written `(2 : ℕ)` (with 171
+exponents `2` Lean does not finish reading the statement); `eq_components` and `μ_dvd_sub` use
+a smaller set of rewriting rules than the macro `r18` (with it `μ_dvd_sub` runs out of
+heartbeats). The constants (the table of multiplication, the unit `κ = μ¹⁸/37`
 and its inverse, the quotients `(e_i − 2)/μ`, the norms of the basis numbers) are computed here
 with the class `Real` of experiments/path_x_real.py and checked again inside Lean by the
 generated file.
@@ -136,6 +145,12 @@ exponent 29), of `Fermat/TwentyThree/Eleven/Basic.lean` (eleven components, expo
 by section with the same names. As for fourteen components the degree is even, and the norm can
 be taken along a chain of subfields, here in three steps.
 
+Four proofs are arranged differently from those files, because eighteen components are too
+many for the direct way; each says why where it stands: the associativity of the product (only
+one component by `ring`, the others by the shift, `shf_mul`), the table of multiplication
+`tk_mul` (one row at a time), the trace of the square `tr_sq` (only one component computed) and
+the way the exponents are written in `T_eq_sumSq`. The statements are the same.
+
 ## The order of the eighteen basis numbers
 
 The basis is ordered so that each basis number is the previous one with its index doubled
@@ -213,7 +228,7 @@ A definition whose value is a product of six or more numbers needs
 `set_option maxRecDepth @DEPTH@ in` in front of it (see `prodConj`); otherwise `rw` and
 `simp only` with the name of the definition fail with "maximum recursion depth has been
 reached". (The files for up to fourteen components have 8000 there, the file for fifteen
-16000.)
+16000; for the eighteen factors of `prodConj` and the seventeen of `adj` that is not enough.)
 
 Because the degree is even, the norm does not see the sign of a number (`Nm (−x) = Nm x`): do
 not copy from the files for nine, eleven and fifteen components a step that replaces `Nm (−x)`
@@ -281,17 +296,18 @@ A("/-- **The shift is multiplicative.** (It is the conjugation `sh` below; the s
 A("before the ring is there, for the associativity of the product.) -/")
 A("theorem shf_mul (x y : R18) : shf (x * y) = shf x * shf y := by")
 A(wrap(f"  ext <;> simp only [{names('shf')}, {names('mul')}] <;> ring", 4))
-A("")
-A(r'''/-! The product is associative: eighteen identities between integer polynomials in 54 variables,
-one for each component. Only the first is proved by `ring` (@ASSOCHB@ heartbeats). The
-other seventeen follow from it, because the shift is multiplicative and moves the components:
-component 17 of a product is component 0 of the product of the shifted numbers, component 16
-is component 17 of it, and so on.
+A(r'''
+/-! The product is associative: eighteen identities between integer polynomials in 54 variables,
+one for each component. Only the first is proved by `ring` (@ASSOCHB@ heartbeats, of the
+200,000 that are the default limit). The other seventeen follow from it, because the shift is
+multiplicative and moves the components: component 17 of a product is component 0 of the product
+of the shifted numbers, component 16 is component 17 of it, and so on.
 
 (In the files for up to fifteen components each component is proved by `ring`. Here that would
 be eighteen proofs of a quarter of a minute, and each of them leaves about 0.4 GB of memory
-occupied until the end of the file, which is more than the machines of this project have:
-measured, see the generator.) -/
+occupied until the end of the file: measured, 7.5 GB for the eighteen. With the table of
+multiplication below computed in one piece as well, the file did not get through on a machine
+with 15 GB.) -/
 ''')
 A("private theorem mul_assoc_x0 (x y z : R18) : (x * y * z).x0 = (x * (y * z)).x0 := by")
 A(wrap(f"  simp only [{names('mul')}]; ring", 4))
@@ -424,7 +440,8 @@ A(r'''
 /-! The table of multiplication, one row at a time: 37 kernel computations of 37 products each.
 (In the files for fewer components the whole table is one computation. Here that one takes a
 minute and, while it runs, almost 8 GB of memory, which the kernel gives back only at the end of
-the declaration: measured. A row takes two seconds and a fortieth of the memory.) -/
+the declaration: measured. Row by row it is the same minute of work, a second and a half at a
+time, and the memory does not grow.) -/
 ''')
 for k in range(P):
     A(f"private theorem tk_mul_row{k} : ∀ i : Fin 37, i.val = {k} → ∀ j : Fin 37,")
@@ -582,7 +599,7 @@ A(wrap(f"    {TRSUM} = ((T{NB}x{NB}:{NB}ℤ){NB}:{NB}R18) := by", 6))
 A("  refine (eq_intCast_of_sh_eq ?_).trans ?_")
 A("  · simp only [map_add, sh_eighteen]; ring")
 A("  · congr 1")
-A(wrap(f"    simp only [T, add_x0, {names('sh')}, {names('mul')}]", 6))
+A(wrap(f"    simp only [T, add_x0, sh_x0, {names('sh', 2)}, {names('mul')}]", 6))
 A("    ring")
 A("")
 A("/-! ### The norm -/")
@@ -1079,9 +1096,10 @@ end Fermat.ThirtySeven.Eighteen
 Y = f"x * {S(9)}"
 Z = f"{Y} * {S(3, Y)} * {S(6, Y)}"
 TOWER = wrap("      " + f"{Z} * {S(1, Z)} * {S(2, Z)}".replace(f"{NB}*{NB}", " * "), 8)
-MAXREC = "16000"
-ASSOCHB = "about ?"
-DISTRHB = "They take about ? heartbeats, and the instance about ?."
+MAXREC = "32000"
+ASSOCHB = "about 144,000"
+DISTRHB = ("They take about 88,000, 89,000 and 41,000 heartbeats, and the instance about "
+           "112,000.")
 txt = ("\n".join(L) + "\n").replace("@MAXREC@", MAXREC).replace("@TOWER@", TOWER)
 txt = txt.replace("@ASSOCHB@", ASSOCHB).replace("@SHIFT@", SHIFT).replace("@DISTRHB@", DISTRHB)
 assert NB not in txt and "@" not in txt.replace("@[", "")

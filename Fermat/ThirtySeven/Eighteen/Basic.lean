@@ -26,6 +26,12 @@ exponent 29), of `Fermat/TwentyThree/Eleven/Basic.lean` (eleven components, expo
 by section with the same names. As for fourteen components the degree is even, and the norm can
 be taken along a chain of subfields, here in three steps.
 
+Four proofs are arranged differently from those files, because eighteen components are too
+many for the direct way; each says why where it stands: the associativity of the product (only
+one component by `ring`, the others by the shift, `shf_mul`), the table of multiplication
+`tk_mul` (one row at a time), the trace of the square `tr_sq` (only one component computed) and
+the way the exponents are written in `T_eq_sumSq`. The statements are the same.
+
 ## The order of the eighteen basis numbers
 
 The basis is ordered so that each basis number is the previous one with its index doubled
@@ -108,10 +114,10 @@ in `R18` with the factors as atoms; `r18` (components, then `ring`) is for ident
 multiplications, and `decide +kernel` for identities between closed numbers.
 
 A definition whose value is a product of six or more numbers needs
-`set_option maxRecDepth 16000 in` in front of it (see `prodConj`); otherwise `rw` and
+`set_option maxRecDepth 32000 in` in front of it (see `prodConj`); otherwise `rw` and
 `simp only` with the name of the definition fail with "maximum recursion depth has been
 reached". (The files for up to fourteen components have 8000 there, the file for fifteen
-16000.)
+16000; for the eighteen factors of `prodConj` and the seventeen of `adj` that is not enough.)
 
 Because the degree is even, the norm does not see the sign of a number (`Nm (−x) = Nm x`): do
 not copy from the files for nine, eleven and fifteen components a step that replaces `Nm (−x)`
@@ -529,15 +535,16 @@ theorem shf_mul (x y : R18) : shf (x * y) = shf x * shf y := by
     mul_x14, mul_x15, mul_x16, mul_x17] <;> ring
 
 /-! The product is associative: eighteen identities between integer polynomials in 54 variables,
-one for each component. Only the first is proved by `ring` (about ? heartbeats). The
-other seventeen follow from it, because the shift is multiplicative and moves the components:
-component 17 of a product is component 0 of the product of the shifted numbers, component 16
-is component 17 of it, and so on.
+one for each component. Only the first is proved by `ring` (about 144,000 heartbeats, of the
+200,000 that are the default limit). The other seventeen follow from it, because the shift is
+multiplicative and moves the components: component 17 of a product is component 0 of the product
+of the shifted numbers, component 16 is component 17 of it, and so on.
 
 (In the files for up to fifteen components each component is proved by `ring`. Here that would
 be eighteen proofs of a quarter of a minute, and each of them leaves about 0.4 GB of memory
-occupied until the end of the file, which is more than the machines of this project have:
-measured, see the generator.) -/
+occupied until the end of the file: measured, 7.5 GB for the eighteen. With the table of
+multiplication below computed in one piece as well, the file did not get through on a machine
+with 15 GB.) -/
 
 private theorem mul_assoc_x0 (x y z : R18) : (x * y * z).x0 = (x * (y * z)).x0 := by
   simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
@@ -652,7 +659,7 @@ private theorem mul_assoc_aux (x y z : R18) : x * y * z = x * (y * z) := by
 
 /-! The two laws of distribution and the commutativity of the product are declarations of their
 own as well, as for fifteen components (for fourteen everything fitted into the instance).
-They take about ? heartbeats, and the instance about ?. -/
+They take about 88,000, 89,000 and 41,000 heartbeats, and the instance about 112,000. -/
 
 private theorem left_distrib_aux (x y z : R18) : x * (y + z) = x * y + x * z := by
   r18_ext <;> ring
@@ -881,7 +888,8 @@ def tk : Fin 37 → R18 :=
 /-! The table of multiplication, one row at a time: 37 kernel computations of 37 products each.
 (In the files for fewer components the whole table is one computation. Here that one takes a
 minute and, while it runs, almost 8 GB of memory, which the kernel gives back only at the end of
-the declaration: measured. A row takes two seconds and a fortieth of the memory.) -/
+the declaration: measured. Row by row it is the same minute of work, a second and a half at a
+time, and the memory does not grow.) -/
 
 private theorem tk_mul_row0 : ∀ i : Fin 37, i.val = 0 → ∀ j : Fin 37,
     tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
@@ -1329,10 +1337,10 @@ theorem tr_sq (x : R18) :
   refine (eq_intCast_of_sh_eq ?_).trans ?_
   · simp only [map_add, sh_eighteen]; ring
   · congr 1
-    simp only [T, add_x0, sh_x0, sh_x1, sh_x2, sh_x3, sh_x4, sh_x5, sh_x6, sh_x7, sh_x8, sh_x9,
-      sh_x10, sh_x11, sh_x12, sh_x13, sh_x14, sh_x15, sh_x16, sh_x17, mul_x0, mul_x1, mul_x2,
-      mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9, mul_x10, mul_x11, mul_x12, mul_x13,
-      mul_x14, mul_x15, mul_x16, mul_x17]
+    simp only [T, add_x0, sh_x0, sh_x2, sh_x3, sh_x4, sh_x5, sh_x6, sh_x7, sh_x8, sh_x9, sh_x10,
+      sh_x11, sh_x12, sh_x13, sh_x14, sh_x15, sh_x16, sh_x17, mul_x0, mul_x1, mul_x2, mul_x3,
+      mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9, mul_x10, mul_x11, mul_x12, mul_x13, mul_x14,
+      mul_x15, mul_x16, mul_x17]
     ring
 
 /-! ### The norm -/
@@ -1341,7 +1349,7 @@ theorem tr_sq (x : R18) :
 -- `simp only [prodConj]`) it compares the two sides with the rule of multiplication unfolded;
 -- for a product of six or more numbers that is nested deeper than the default limit allows
 -- (and for eighteen factors deeper than the values that were enough up to fifteen)
-set_option maxRecDepth 16000 in
+set_option maxRecDepth 32000 in
 /-- The product of the eighteen conjugates of a number. -/
 def prodConj (x : R18) : R18 :=
   x * sh x * sh (sh x) * sh (sh (sh x)) * sh (sh (sh (sh x))) * sh (sh (sh (sh (sh x)))) *
@@ -1432,7 +1440,7 @@ theorem Nm_dvd {x y : R18} (h : x ∣ y) : Nm x ∣ Nm y := by
   obtain ⟨z, rfl⟩ := h
   exact ⟨Nm z, Nm_mul x z⟩
 
-set_option maxRecDepth 16000 in
+set_option maxRecDepth 32000 in
 /-- The product of the other seventeen conjugates: `x · adj x = Nm x`. -/
 def adj (x : R18) : R18 :=
   sh x * sh (sh x) * sh (sh (sh x)) * sh (sh (sh (sh x))) * sh (sh (sh (sh (sh x)))) *
