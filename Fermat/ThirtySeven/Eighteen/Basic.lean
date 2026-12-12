@@ -108,7 +108,7 @@ in `R18` with the factors as atoms; `r18` (components, then `ring`) is for ident
 multiplications, and `decide +kernel` for identities between closed numbers.
 
 A definition whose value is a product of six or more numbers needs
-`set_option maxRecDepth 32000 in` in front of it (see `prodConj`); otherwise `rw` and
+`set_option maxRecDepth 16000 in` in front of it (see `prodConj`); otherwise `rw` and
 `simp only` with the name of the definition fail with "maximum recursion depth has been
 reached". (The files for up to fourteen components have 8000 there, the file for fifteen
 16000.)
@@ -883,123 +883,132 @@ def tk : Fin 37 → R18 :=
 minute and, while it runs, almost 8 GB of memory, which the kernel gives back only at the end of
 the declaration: measured. A row takes two seconds and a fortieth of the memory.) -/
 
-private theorem tk_mul_row0 : ∀ j : Fin 37, tk 0 * tk j = tk (0 + j) + tk (0 - j) := by
-  decide +kernel
-private theorem tk_mul_row1 : ∀ j : Fin 37, tk 1 * tk j = tk (1 + j) + tk (1 - j) := by
-  decide +kernel
-private theorem tk_mul_row2 : ∀ j : Fin 37, tk 2 * tk j = tk (2 + j) + tk (2 - j) := by
-  decide +kernel
-private theorem tk_mul_row3 : ∀ j : Fin 37, tk 3 * tk j = tk (3 + j) + tk (3 - j) := by
-  decide +kernel
-private theorem tk_mul_row4 : ∀ j : Fin 37, tk 4 * tk j = tk (4 + j) + tk (4 - j) := by
-  decide +kernel
-private theorem tk_mul_row5 : ∀ j : Fin 37, tk 5 * tk j = tk (5 + j) + tk (5 - j) := by
-  decide +kernel
-private theorem tk_mul_row6 : ∀ j : Fin 37, tk 6 * tk j = tk (6 + j) + tk (6 - j) := by
-  decide +kernel
-private theorem tk_mul_row7 : ∀ j : Fin 37, tk 7 * tk j = tk (7 + j) + tk (7 - j) := by
-  decide +kernel
-private theorem tk_mul_row8 : ∀ j : Fin 37, tk 8 * tk j = tk (8 + j) + tk (8 - j) := by
-  decide +kernel
-private theorem tk_mul_row9 : ∀ j : Fin 37, tk 9 * tk j = tk (9 + j) + tk (9 - j) := by
-  decide +kernel
-private theorem tk_mul_row10 : ∀ j : Fin 37, tk 10 * tk j = tk (10 + j) + tk (10 - j) := by
-  decide +kernel
-private theorem tk_mul_row11 : ∀ j : Fin 37, tk 11 * tk j = tk (11 + j) + tk (11 - j) := by
-  decide +kernel
-private theorem tk_mul_row12 : ∀ j : Fin 37, tk 12 * tk j = tk (12 + j) + tk (12 - j) := by
-  decide +kernel
-private theorem tk_mul_row13 : ∀ j : Fin 37, tk 13 * tk j = tk (13 + j) + tk (13 - j) := by
-  decide +kernel
-private theorem tk_mul_row14 : ∀ j : Fin 37, tk 14 * tk j = tk (14 + j) + tk (14 - j) := by
-  decide +kernel
-private theorem tk_mul_row15 : ∀ j : Fin 37, tk 15 * tk j = tk (15 + j) + tk (15 - j) := by
-  decide +kernel
-private theorem tk_mul_row16 : ∀ j : Fin 37, tk 16 * tk j = tk (16 + j) + tk (16 - j) := by
-  decide +kernel
-private theorem tk_mul_row17 : ∀ j : Fin 37, tk 17 * tk j = tk (17 + j) + tk (17 - j) := by
-  decide +kernel
-private theorem tk_mul_row18 : ∀ j : Fin 37, tk 18 * tk j = tk (18 + j) + tk (18 - j) := by
-  decide +kernel
-private theorem tk_mul_row19 : ∀ j : Fin 37, tk 19 * tk j = tk (19 + j) + tk (19 - j) := by
-  decide +kernel
-private theorem tk_mul_row20 : ∀ j : Fin 37, tk 20 * tk j = tk (20 + j) + tk (20 - j) := by
-  decide +kernel
-private theorem tk_mul_row21 : ∀ j : Fin 37, tk 21 * tk j = tk (21 + j) + tk (21 - j) := by
-  decide +kernel
-private theorem tk_mul_row22 : ∀ j : Fin 37, tk 22 * tk j = tk (22 + j) + tk (22 - j) := by
-  decide +kernel
-private theorem tk_mul_row23 : ∀ j : Fin 37, tk 23 * tk j = tk (23 + j) + tk (23 - j) := by
-  decide +kernel
-private theorem tk_mul_row24 : ∀ j : Fin 37, tk 24 * tk j = tk (24 + j) + tk (24 - j) := by
-  decide +kernel
-private theorem tk_mul_row25 : ∀ j : Fin 37, tk 25 * tk j = tk (25 + j) + tk (25 - j) := by
-  decide +kernel
-private theorem tk_mul_row26 : ∀ j : Fin 37, tk 26 * tk j = tk (26 + j) + tk (26 - j) := by
-  decide +kernel
-private theorem tk_mul_row27 : ∀ j : Fin 37, tk 27 * tk j = tk (27 + j) + tk (27 - j) := by
-  decide +kernel
-private theorem tk_mul_row28 : ∀ j : Fin 37, tk 28 * tk j = tk (28 + j) + tk (28 - j) := by
-  decide +kernel
-private theorem tk_mul_row29 : ∀ j : Fin 37, tk 29 * tk j = tk (29 + j) + tk (29 - j) := by
-  decide +kernel
-private theorem tk_mul_row30 : ∀ j : Fin 37, tk 30 * tk j = tk (30 + j) + tk (30 - j) := by
-  decide +kernel
-private theorem tk_mul_row31 : ∀ j : Fin 37, tk 31 * tk j = tk (31 + j) + tk (31 - j) := by
-  decide +kernel
-private theorem tk_mul_row32 : ∀ j : Fin 37, tk 32 * tk j = tk (32 + j) + tk (32 - j) := by
-  decide +kernel
-private theorem tk_mul_row33 : ∀ j : Fin 37, tk 33 * tk j = tk (33 + j) + tk (33 - j) := by
-  decide +kernel
-private theorem tk_mul_row34 : ∀ j : Fin 37, tk 34 * tk j = tk (34 + j) + tk (34 - j) := by
-  decide +kernel
-private theorem tk_mul_row35 : ∀ j : Fin 37, tk 35 * tk j = tk (35 + j) + tk (35 - j) := by
-  decide +kernel
-private theorem tk_mul_row36 : ∀ j : Fin 37, tk 36 * tk j = tk (36 + j) + tk (36 - j) := by
-  decide +kernel
+private theorem tk_mul_row0 : ∀ i : Fin 37, i.val = 0 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row1 : ∀ i : Fin 37, i.val = 1 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row2 : ∀ i : Fin 37, i.val = 2 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row3 : ∀ i : Fin 37, i.val = 3 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row4 : ∀ i : Fin 37, i.val = 4 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row5 : ∀ i : Fin 37, i.val = 5 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row6 : ∀ i : Fin 37, i.val = 6 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row7 : ∀ i : Fin 37, i.val = 7 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row8 : ∀ i : Fin 37, i.val = 8 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row9 : ∀ i : Fin 37, i.val = 9 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row10 : ∀ i : Fin 37, i.val = 10 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row11 : ∀ i : Fin 37, i.val = 11 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row12 : ∀ i : Fin 37, i.val = 12 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row13 : ∀ i : Fin 37, i.val = 13 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row14 : ∀ i : Fin 37, i.val = 14 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row15 : ∀ i : Fin 37, i.val = 15 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row16 : ∀ i : Fin 37, i.val = 16 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row17 : ∀ i : Fin 37, i.val = 17 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row18 : ∀ i : Fin 37, i.val = 18 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row19 : ∀ i : Fin 37, i.val = 19 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row20 : ∀ i : Fin 37, i.val = 20 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row21 : ∀ i : Fin 37, i.val = 21 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row22 : ∀ i : Fin 37, i.val = 22 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row23 : ∀ i : Fin 37, i.val = 23 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row24 : ∀ i : Fin 37, i.val = 24 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row25 : ∀ i : Fin 37, i.val = 25 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row26 : ∀ i : Fin 37, i.val = 26 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row27 : ∀ i : Fin 37, i.val = 27 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row28 : ∀ i : Fin 37, i.val = 28 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row29 : ∀ i : Fin 37, i.val = 29 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row30 : ∀ i : Fin 37, i.val = 30 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row31 : ∀ i : Fin 37, i.val = 31 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row32 : ∀ i : Fin 37, i.val = 32 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row33 : ∀ i : Fin 37, i.val = 33 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row34 : ∀ i : Fin 37, i.val = 34 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row35 : ∀ i : Fin 37, i.val = 35 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
+private theorem tk_mul_row36 : ∀ i : Fin 37, i.val = 36 → ∀ j : Fin 37,
+    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
 
 /-- **The whole table of multiplication, checked**: `t_i · t_j = t_(i+j) + t_(i−j)` for all
 indices modulo 37 (1369 products). -/
 theorem tk_mul : ∀ i j : Fin 37, tk i * tk j = tk (i + j) + tk (i - j) := by
   intro i
-  fin_cases i
-  · exact tk_mul_row0
-  · exact tk_mul_row1
-  · exact tk_mul_row2
-  · exact tk_mul_row3
-  · exact tk_mul_row4
-  · exact tk_mul_row5
-  · exact tk_mul_row6
-  · exact tk_mul_row7
-  · exact tk_mul_row8
-  · exact tk_mul_row9
-  · exact tk_mul_row10
-  · exact tk_mul_row11
-  · exact tk_mul_row12
-  · exact tk_mul_row13
-  · exact tk_mul_row14
-  · exact tk_mul_row15
-  · exact tk_mul_row16
-  · exact tk_mul_row17
-  · exact tk_mul_row18
-  · exact tk_mul_row19
-  · exact tk_mul_row20
-  · exact tk_mul_row21
-  · exact tk_mul_row22
-  · exact tk_mul_row23
-  · exact tk_mul_row24
-  · exact tk_mul_row25
-  · exact tk_mul_row26
-  · exact tk_mul_row27
-  · exact tk_mul_row28
-  · exact tk_mul_row29
-  · exact tk_mul_row30
-  · exact tk_mul_row31
-  · exact tk_mul_row32
-  · exact tk_mul_row33
-  · exact tk_mul_row34
-  · exact tk_mul_row35
-  · exact tk_mul_row36
+  have hi := i.isLt
+  have h : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 3 ∨ i.val = 4 ∨ i.val = 5 ∨ i.val = 6 ∨
+      i.val = 7 ∨ i.val = 8 ∨ i.val = 9 ∨ i.val = 10 ∨ i.val = 11 ∨ i.val = 12 ∨ i.val = 13 ∨
+      i.val = 14 ∨ i.val = 15 ∨ i.val = 16 ∨ i.val = 17 ∨ i.val = 18 ∨ i.val = 19 ∨ i.val = 20 ∨
+      i.val = 21 ∨ i.val = 22 ∨ i.val = 23 ∨ i.val = 24 ∨ i.val = 25 ∨ i.val = 26 ∨ i.val = 27 ∨
+      i.val = 28 ∨ i.val = 29 ∨ i.val = 30 ∨ i.val = 31 ∨ i.val = 32 ∨ i.val = 33 ∨ i.val = 34 ∨
+      i.val = 35 ∨ i.val = 36 := by
+    omega
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
+    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · exact tk_mul_row0 i h
+  · exact tk_mul_row1 i h
+  · exact tk_mul_row2 i h
+  · exact tk_mul_row3 i h
+  · exact tk_mul_row4 i h
+  · exact tk_mul_row5 i h
+  · exact tk_mul_row6 i h
+  · exact tk_mul_row7 i h
+  · exact tk_mul_row8 i h
+  · exact tk_mul_row9 i h
+  · exact tk_mul_row10 i h
+  · exact tk_mul_row11 i h
+  · exact tk_mul_row12 i h
+  · exact tk_mul_row13 i h
+  · exact tk_mul_row14 i h
+  · exact tk_mul_row15 i h
+  · exact tk_mul_row16 i h
+  · exact tk_mul_row17 i h
+  · exact tk_mul_row18 i h
+  · exact tk_mul_row19 i h
+  · exact tk_mul_row20 i h
+  · exact tk_mul_row21 i h
+  · exact tk_mul_row22 i h
+  · exact tk_mul_row23 i h
+  · exact tk_mul_row24 i h
+  · exact tk_mul_row25 i h
+  · exact tk_mul_row26 i h
+  · exact tk_mul_row27 i h
+  · exact tk_mul_row28 i h
+  · exact tk_mul_row29 i h
+  · exact tk_mul_row30 i h
+  · exact tk_mul_row31 i h
+  · exact tk_mul_row32 i h
+  · exact tk_mul_row33 i h
+  · exact tk_mul_row34 i h
+  · exact tk_mul_row35 i h
+  · exact tk_mul_row36 i h
 
 theorem tk_neg : ∀ i : Fin 37, tk (-i) = tk i := by decide +kernel
 
@@ -1299,7 +1308,10 @@ theorem T_intCast_mul (m : ℤ) (x : R18) : T ((m : R18) * x) = m ^ 2 * T x := b
     intCast_mul_x16, intCast_mul_x17]
   ring
 
-/-- **The form `T` is the trace of the square**: the eighteen conjugates of `x²` add up to `T x`. -/
+/-- **The form `T` is the trace of the square**: the eighteen conjugates of `x²` add up to `T x`.
+(The sum is fixed by the shift, so it is a whole number, minus its first component; only that
+component is computed. Computing all eighteen, as the files for fewer components do, is eighteen
+times the work and more than the default limit of 200,000 heartbeats.) -/
 theorem tr_sq (x : R18) :
     x * x + sh (x * x) + sh (sh (x * x)) + sh (sh (sh (x * x))) + sh (sh (sh (sh (x * x)))) +
       sh (sh (sh (sh (sh (x * x))))) + sh (sh (sh (sh (sh (sh (x * x)))))) +
@@ -1314,14 +1326,14 @@ theorem tr_sq (x : R18) :
       sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (x * x)))))))))))))))) +
       sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (sh (x * x))))))))))))))))) =
       ((T x : ℤ) : R18) := by
-  ext <;> simp only [T, add_x0, add_x1, add_x2, add_x3, add_x4, add_x5, add_x6, add_x7, add_x8,
-    add_x9, add_x10, add_x11, add_x12, add_x13, add_x14, add_x15, add_x16, add_x17, sh_x0, sh_x1,
-    sh_x2, sh_x3, sh_x4, sh_x5, sh_x6, sh_x7, sh_x8, sh_x9, sh_x10, sh_x11, sh_x12, sh_x13, sh_x14,
-    sh_x15, sh_x16, sh_x17, mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8,
-    mul_x9, mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17, intCast_x0,
-    intCast_x1, intCast_x2, intCast_x3, intCast_x4, intCast_x5, intCast_x6, intCast_x7, intCast_x8,
-    intCast_x9, intCast_x10, intCast_x11, intCast_x12, intCast_x13, intCast_x14, intCast_x15,
-    intCast_x16, intCast_x17] <;> ring
+  refine (eq_intCast_of_sh_eq ?_).trans ?_
+  · simp only [map_add, sh_eighteen]; ring
+  · congr 1
+    simp only [T, add_x0, sh_x0, sh_x1, sh_x2, sh_x3, sh_x4, sh_x5, sh_x6, sh_x7, sh_x8, sh_x9,
+      sh_x10, sh_x11, sh_x12, sh_x13, sh_x14, sh_x15, sh_x16, sh_x17, mul_x0, mul_x1, mul_x2,
+      mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9, mul_x10, mul_x11, mul_x12, mul_x13,
+      mul_x14, mul_x15, mul_x16, mul_x17]
+    ring
 
 /-! ### The norm -/
 
@@ -1329,7 +1341,7 @@ theorem tr_sq (x : R18) :
 -- `simp only [prodConj]`) it compares the two sides with the rule of multiplication unfolded;
 -- for a product of six or more numbers that is nested deeper than the default limit allows
 -- (and for eighteen factors deeper than the values that were enough up to fifteen)
-set_option maxRecDepth 32000 in
+set_option maxRecDepth 16000 in
 /-- The product of the eighteen conjugates of a number. -/
 def prodConj (x : R18) : R18 :=
   x * sh x * sh (sh x) * sh (sh (sh x)) * sh (sh (sh (sh x))) * sh (sh (sh (sh (sh x)))) *
@@ -1420,7 +1432,7 @@ theorem Nm_dvd {x y : R18} (h : x ∣ y) : Nm x ∣ Nm y := by
   obtain ⟨z, rfl⟩ := h
   exact ⟨Nm z, Nm_mul x z⟩
 
-set_option maxRecDepth 32000 in
+set_option maxRecDepth 16000 in
 /-- The product of the other seventeen conjugates: `x · adj x = Nm x`. -/
 def adj (x : R18) : R18 :=
   sh x * sh (sh x) * sh (sh (sh x)) * sh (sh (sh (sh x))) * sh (sh (sh (sh (sh x)))) *

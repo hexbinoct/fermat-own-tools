@@ -37,7 +37,7 @@ SUP = {1: "", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸"
 def wrap(s, indent, width=100):
     """Break at spaces; the first line keeps its own leading spaces."""
     out = []
-    for op in "+*-∧":
+    for op in "+*-∧∨":
         s = s.replace(f" {op} ", f"{NB}{op} ")
     for para in s.split("\n"):
         lead = len(para) - len(para.lstrip(" "))
@@ -427,17 +427,19 @@ minute and, while it runs, almost 8 GB of memory, which the kernel gives back on
 the declaration: measured. A row takes two seconds and a fortieth of the memory.) -/
 ''')
 for k in range(P):
-    A(f"private theorem tk_mul_row{k} : ∀ j : Fin 37, tk {k} * tk j = tk ({k} + j) + tk ({k} - j) "
-      ":= by")
-    A("  decide +kernel")
+    A(f"private theorem tk_mul_row{k} : ∀ i : Fin 37, i.val = {k} → ∀ j : Fin 37,")
+    A("    tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel")
 A(r'''
 /-- **The whole table of multiplication, checked**: `t_i · t_j = t_(i+j) + t_(i−j)` for all
 indices modulo 37 (1369 products). -/
 theorem tk_mul : ∀ i j : Fin 37, tk i * tk j = tk (i + j) + tk (i - j) := by
   intro i
-  fin_cases i''')
+  have hi := i.isLt''')
+A(wrap("  have h : " + " ∨ ".join(f"i.val{NB}={NB}{k}" for k in range(P)) + " := by", 6))
+A("    omega")
+A(wrap("  rcases h with " + " | ".join(["h"] * P), 4))
 for k in range(P):
-    A(f"  · exact tk_mul_row{k}")
+    A(f"  · exact tk_mul_row{k} i h")
 A(r'''
 theorem tk_neg : ∀ i : Fin 37, tk (-i) = tk i := by decide +kernel
 
@@ -568,12 +570,20 @@ A(wrap(f"  simp only [T, {names('intCast_mul')}]", 4))
 A("  ring")
 A("")
 A("/-- **The form `T` is the trace of the square**: the eighteen conjugates of `x²` add up to "
-  "`T x`. -/")
+  "`T x`.")
+A("(The sum is fixed by the shift, so it is a whole number, minus its first component; only "
+  "that")
+A("component is computed. Computing all eighteen, as the files for fewer components do, is "
+  "eighteen")
+A("times the work and more than the default limit of 200,000 heartbeats.) -/")
 A("theorem tr_sq (x : R18) :")
 TRSUM = " + ".join(S(k, "x * x") for k in I)
 A(wrap(f"    {TRSUM} = ((T{NB}x{NB}:{NB}ℤ){NB}:{NB}R18) := by", 6))
-A(wrap(f"  ext <;> simp only [T, {names('add')}, {names('sh')}, {names('mul')}, "
-       f"{names('intCast')}] <;> ring", 4))
+A("  refine (eq_intCast_of_sh_eq ?_).trans ?_")
+A("  · simp only [map_add, sh_eighteen]; ring")
+A("  · congr 1")
+A(wrap(f"    simp only [T, add_x0, {names('sh')}, {names('mul')}]", 6))
+A("    ring")
 A("")
 A("/-! ### The norm -/")
 A("")
@@ -1069,7 +1079,7 @@ end Fermat.ThirtySeven.Eighteen
 Y = f"x * {S(9)}"
 Z = f"{Y} * {S(3, Y)} * {S(6, Y)}"
 TOWER = wrap("      " + f"{Z} * {S(1, Z)} * {S(2, Z)}".replace(f"{NB}*{NB}", " * "), 8)
-MAXREC = "32000"
+MAXREC = "16000"
 ASSOCHB = "about ?"
 DISTRHB = "They take about ? heartbeats, and the instance about ?."
 txt = ("\n".join(L) + "\n").replace("@MAXREC@", MAXREC).replace("@TOWER@", TOWER)
