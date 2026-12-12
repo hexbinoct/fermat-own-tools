@@ -1,0 +1,163 @@
+import Fermat.Lattice.Principal
+import Fermat.Lattice.Pigeonhole
+import Fermat.ThirtySeven.Eighteen.Basic
+import Fermat.ThirtySeven.Eighteen.Units
+import Fermat.ThirtySeven.Eighteen.PrimeCover
+
+/-!
+# Every ideal of the numbers with eighteen components is principal
+
+The numbers of `Fermat/ThirtySeven/Eighteen/Basic.lean` are 18-tuples of whole numbers with an
+explicit rule of multiplication (read with a 37th root of unity `ζ`: the combinations of the
+`t_k = ζ^k + ζ^(−k)`). This file proves
+
+    instance : IsPrincipalIdealRing R18
+
+that is: every ideal of these numbers consists of the multiples of one number.
+
+**This is classical.** In the usual language: the class number of the real subfield of the field
+of 37th roots of unity is one. (The field of 37th roots of unity itself has class number 37:
+37 is an irregular prime. Recalled, not used here.) The usual proof takes Minkowski's bound and
+looks at the primes below it. Here, as for 29 and 31, Minkowski's bound is replaced by Hermite's
+inequality (`Fermat/Lattice/Principal.lean`, `isPrincipalIdealRing_of_short'`), which is proved
+by a descent on whole numbers; the price is a larger bound. (Minkowski's bound for these numbers
+is `18!/18¹⁸·√(37¹⁷)`, about 3476566.8: a computation outside Lean, not used here.)
+
+It is the companion, for the exponent 37, of `Fermat/TwentyNine/Fourteen/Principal.lean`
+(fourteen components, exponent 29) and `Fermat/ThirtyOne/Fifteen/Principal.lean` (fifteen
+components, exponent 31), and follows them section by section with the same names. (This file
+is written by `tools/gen_eighteen_principal.py` from the file for 29.)
+
+## What is different at 37: two bounds, and a count between them
+
+For 29 and 31 one number plays two parts: Hermite's bound, up to which the maximal ideals have
+to be shown principal, and the reach of the table of numbers of prescribed norm. Here they are
+two numbers.
+
+* **Hermite's bound** is @HERMITE@ (`bound`). No table reaches it.
+* **The table** reaches @BOUND@ (`isPrincipal_of_cardQuot_le`): @NPRIMES@ primes
+  `q ≡ ±1` modulo 37, and @NSPEC@ powers of other primes (`2¹⁸`, `3⁹`, `7⁹`, `23⁶`, 14 cubes and
+  134 squares).
+* **Between the two** (`isPrincipal_of_cardQuot_le_hermite`) stands a counting argument,
+  `Fermat/Lattice/Pigeonhole.lean`. If more than `N` numbers have trace form at most `r`, two
+  of them are congruent modulo an ideal with `N` residues; their difference `d` is in the
+  ideal, is not zero and has trace form at most `4r`, so `|Nm d| ≤ (4r/18)⁹`; and if that is at
+  most `@BOUND@·N`, the ideal is principal, because the maximal ideals with at most
+  @BOUND@ residues are (`Fermat.Lattice.isPrincipal_of_small`). Forty pairs `(r, L)`,
+  "at least `L` numbers have trace form at most `r`", from `(@FIRSTR@, @FIRSTL@)` to
+  `(@LASTR@, @LASTL@)`, cover every `N` above @BOUND@ up to Hermite's bound. The
+  kernel counts: the numbers of short vectors are digits of one power of a natural number
+  (`Fermat.Lattice.countLB`, `levels_count`).
+
+  This too is classical in substance: it is Minkowski's argument for a ball, with the
+  pigeonhole principle in place of the volume, and it is applied only between the table and
+  Hermite's bound. The reach @BOUND@ of the table and the forty pairs were chosen with
+  `experiments/path_ab_count.py` so that the steps close up (a computation outside Lean; Lean
+  checks only that they do close up, `levels_chain`).
+
+**The kernel never multiplies two eighteen-component numbers for the table.** For each of the
+@NALL@ numbers `s` the table holds a number `x` (found by lattice reduction,
+`experiments/path_z_balanced.gp`; a search is not a proof) and the kernel checks `normIs`:
+the norm of `x` is `±s` modulo two auxiliary primes `m₁ = @M1@` and `m₂ = @M2@`, with
+the same sign, and the bound `(T x/18)⁹` for its absolute value, from the trace form, is less
+than `m₁·m₂ − 2²⁹`. This file proves that the check is sound (`normIs_sound`). That is the usual
+modular computation of a norm (residues modulo auxiliary primes and a bound on the size), so
+nothing new; what is particular is only the form in which the kernel is given it.
+
+Only whole numbers are used: no real numbers, no analysis, no number fields, no `Ideal.absNorm`,
+no `Algebra.norm`; `tools/Audit.lean` checks this on the compiled proof. (Finite fields do
+appear: the residue field of a maximal ideal, see below; and the whole numbers modulo `m₁` and
+modulo `m₂`.)
+
+## The hypotheses of the general theorem
+
+1. `b18`: the basis `e0, …, e17` over the whole numbers.
+2. `B18`: the bilinear form with `B18 x x = T x`, the trace form.
+3. `det_gram`: its Gram determinant is `37¹⁷` (35 on the diagonal and −2 elsewhere; subtract the
+   first row from the others, add the other columns to the first).
+4. `natAbs_det_leftMulMatrix`: the determinant of the multiplication by `x` is `± Nm x`. The
+   determinant `f` is multiplicative, `f(m) = m¹⁸` for a whole number `m`, and `f(sh x) = f(x)`
+   because the multiplications by `x` and by `sh x` are conjugate by the shift; so
+   `f(x)¹⁸ = f(product of the eighteen conjugates) = f(Nm x) = (Nm x)¹⁸`. (The degree is even, so
+   this gives the two up to sign only; the absolute values are what is needed.)
+5. `means`: `18¹⁸·Nm² ≤ T¹⁸`, the inequality of the means (`amgm`).
+6. `bound`: `k²·18¹⁸·3¹⁵³ ≤ 4¹⁵³·37¹⁷` forces `k ≤ 389112747916`.
+7. `isPrincipal_of_cardQuot_le_hermite`: a maximal ideal with at most @HERMITE@ residues
+   is principal. From `isPrincipal_of_cardQuot_le` (at most @BOUND@ residues: the table)
+   and the count.
+
+In the file `bound` comes after the table, as section (8), so that the two numbers are not
+taken for one another: sections (1) to (5) and (7a) to (7h) are those of the files for 29 and
+31, with @BOUND@ as the bound of (7); (8) is Hermite's bound, (9) the count, (10) the
+instance.
+
+## The maximal ideals with at most @BOUND@ residues
+
+Let `P ≠ 0` be maximal with `k` residues. The residues form a field `F` with `k` elements, so
+`k = q^f` is a power of a prime `q` (the characteristic of `F`), `k` is in `P`, hence `q` is in
+`P` (`P` is prime), and every element of `F` is its own `k`-th power.
+
+* `two_mul_tk_pow`, `prime_dvd_tk_pow`, `map_tk_pow_char`, `map_tk_pow_char_pow`,
+  `map_tk_card`, `residue_facts`: as for eleven components. In `F` the `q`-th power of `t_a` is
+  `t_(qa)`, so `t_1` and `t_k` have the same residue: `t_1 − t_k ∈ P`.
+* `tk_sub_mul_wt`: if `c` is not `±1` modulo 37, then `t_1 − t_c` divides 37 (a table of
+  thirty-five cofactors). So either `k ≡ ±1` modulo 37, or 37 is in `P`.
+* If 37 is in `P`: 37 is the norm of `μ`, the norm is the product of the eighteen conjugates
+  (`prodConj_eq_Nm`) and `P` is prime, so a conjugate `ϖ` of `μ` is in `P`
+  (`exists_conj_mem`). The multiples of `ϖ` have `|Nm ϖ| = 37` residues
+  (`cardQuot_span_singleton`), so `k` divides 37, `k = 37`, and `P` is the set of multiples of
+  `ϖ` (`isPrincipal_of_mem`: an ideal inside another with at most as many residues is equal to
+  it).
+* If `k = q^f ≡ ±1` modulo 37 and `k ≤ 412059375`: the table gives a number `π` with
+  `|Nm π| = q^a`, where `1 ≤ a` and `q^a ≤ k`. Then `q^a` is in `P`, so is `Nm π`, so is a
+  conjugate of `π`, and `P` is the set of its multiples as before
+  (`isPrincipal_of_natCast_mem`). There are two cases.
+  - `q ≡ ±1` modulo 37 (`exists_natAbs_Nm_eq_prime`): `a = 1`. Write `q = 37j + 1` or
+    `37j + 36`. For `j < @SMALLJ@` the check `small_ok` leaves, for a prime, only an entry of the
+    list `smallTab`. For `@SMALLJ@ ≤ j < @TOPJ@` the kernel has walked through all candidates
+    (`cover`, @NTAB@ files): each has a common factor with the product of the primes up to
+    @SQ@, which a prime above @SQ@ has not (`not_gcdOK`), or it is the next entry of the
+    table.
+  - otherwise (`exists_natAbs_Nm_eq_pow`): `f ≥ 2`, so `q ≤ @SQ@`, and `f ≤ 28`. The checks
+    `spec_ok_0`, …, `spec_ok_@NBLOCKS1@` say that either no power `q^i ≤ 412059375`, `i ≤ 28`, is `±1`
+    modulo 37, or the list `specTab` has an entry `(q, a, Y)` with `1 ≤ a`, a number of norm
+    `±q^a`, and `q^a ≤ q^i` for every such power.
+
+The prime `q` is taken from the residue field (unlike for eleven components, where the number
+of residues was looked up as a whole and `q` was never determined), so no argument about
+products of coprime numbers is needed. No factorisation `q = unit · product of conjugates of π`
+is needed either: `Nm π` is a multiple of `q` in the whole numbers, and that is all that is
+used.
+
+## The check `normIs` is sound
+
+A number is stored as a natural number `Y` with eighteen hexadecimal digits `y_k = c_k + 8`,
+where `c_k` is the coefficient of `t_k` (`numOf Y`). Let `normIs s Y = true`.
+
+* **Size** (`abs_Nm_numOf_lt`). `traceOf Y` is at least the trace form of the number
+  (`T_numOf_le`; the two are equal, which is not needed and not proved), and
+  `traceOf Y ^ 18 < 18¹⁸·(m₁·m₂ − 2²⁹)²`; with the inequality of the means,
+  `|Nm| < m₁·m₂ − 2²⁹`.
+* **Homomorphisms** (`tauSeq`, `phi`, `phi_mul`, `phiHom`: declared in `Units.lean` of this
+  directory, for any commutative ring). If the sequence `τ_0 = 2`, `τ_1 = r`,
+  `τ_(k+1) = r·τ_k − τ_(k−1)` has `τ_19 = τ_18` and `1 + τ_1 + … + τ_18 = 0`, then `t_k ↦ τ_k`
+  is a ring homomorphism. The roots `auxR1` modulo `m₁` and `auxR2` modulo `m₂` qualify
+  (`aux1_fold`, `aux1_sum`, …: computed by the kernel), which gives `φ₁` and `φ₂`. The product
+  of the values of `φ₁` at the eighteen conjugates of `x` is `Nm x` modulo `m₁`
+  (`map_prodConj`).
+* **A value is a linear form in the digits** (`map_numOf`): `ψ x = Σ y_k·ψ(t_k) + 8` for a
+  homomorphism `ψ`, because `Σ t_k = −1`.
+* **The middle digit** (`mid_aux`, `mid_eq`). The table packs the eighteen coefficients
+  `ρ_k < 2²⁹` of the form as `R = Σ ρ_k·2^(40(18−k))` and the digits as `Z = Σ y_k·2^(40(k−1))`.
+  Then `Z·R = L + B¹⁷·Σ y_k·ρ_k + B¹⁸·H` with `B = 2⁴⁰` and `L < B¹⁷`, and `Σ y_k·ρ_k < B`: the
+  digit number 17 of the product is the linear form. Proved for lists of any length, by
+  induction, with the bound `L ≤ 2³⁴·n·Bⁿ⁻²` (stated after multiplication by `B²`).
+* **The rows** (`RowOK`, `rows1_ok`, `rows2_ok`: computed by the kernel). Each of the 36 packed
+  rows of `PrimeCheck.lean` unpacks to eighteen numbers below `2²⁹` that are the values of the
+  homomorphism, after `j` conjugations, at `t_1, …, t_18`.
+* So `prod1 (spread Y)` is `Nm x` modulo `m₁` and `prod2 (spread Y)` is `Nm x` modulo `m₂`
+  (`cast_val`, `cast_prod`, `cast_prod1`, `cast_prod2`), and `Nm x − s` or `Nm x + s` is a
+  multiple of `m₁·m₂` of absolute value less than `m₁·m₂`: it is zero (`eq_zero_of_aux`,
+  `normIs_sound`). That `m₁` and `m₂` are primes is not used, only that they are coprime.
+-/
+
