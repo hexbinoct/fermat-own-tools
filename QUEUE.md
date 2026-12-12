@@ -74,15 +74,30 @@ Candidates for the bound (none tried):
 - **Mordell's inequality with Gauss's `γ₃³ = 2`** (entry 42): against Hermite a factor
   `0.972^(n(n−1)/2)`, that is about 1/80 at 37 and 1/200 at 41 (estimated). Not enough by
   itself.
-- **A count of lattice points instead of a volume.** If more than `N` numbers `x` have
-  `T(x) ≤ r`, two of them are congruent modulo an ideal of index `N`, and their difference
-  `d` has `T(d) ≤ 4r`, hence `|Nm d| ≤ (4r/n)^(n/2)`. That is Minkowski's argument for a
-  ball with the pigeonhole principle in place of the volume, and it needs a lower bound,
-  proved in whole numbers and for every `r`, for the number of integer points in the
-  ellipsoid `T ≤ r` (which contains the ball `Σxᵢ² ≤ r/p`). The constant it would give is
-  that of the ball: between 3·10⁸ and 2·10⁹ at 37 (estimated), a table of a few million primes. To
-  derive: a lower bound for the number of integer points in a ball of dimension `n`, by
-  induction on the dimension, without real numbers.
+- **A count of lattice points instead of a volume, in two stages** (worked out during entry
+  45; computed, nothing proved). If more than `N` numbers `x` have `T(x) ≤ r`, two of them are
+  congruent modulo an ideal of index `N`, and their difference `d` has `T(d) ≤ 4r`, hence
+  `|Nm d| ≤ (4r/n)^(n/2)`. Two observations make this usable:
+  - it is needed only for the maximal ideals of index between the new bound and Hermite's
+    (Hermite's theorem, already proved here, reduces everything to maximal ideals of index
+    at most Hermite's bound; those below the new bound are in the table; those between are
+    principal by `isPrincipal_of_small` once they contain a `d` as above). So `N` is bounded
+    and only finitely many radii `r` occur: no volume, no limit, only exact counts;
+  - the counts are computable and certifiable: with `x = y + k·(1, …, 1)` and
+    `−n/2 < Σy ≤ n/2`, `T(x) = T(y) + 2k·Σy + n·k²`, and `y` lies in a small ball (`Σy² ≤ 26`
+    at 37), so the number of `x` with `T(x) ≤ r` is a finite sum over a table `c(A, S)` =
+    number of `y` with `Σy² = A`, `Σy = S`, which a recurrence over the 18 coordinates
+    produces (about 260,000 additions).
+  The bound this gives (computed exactly, `count_exact.py` in the session's scratch directory,
+  to be moved to `experiments/`): **412,059,375 at 37** (Hermite: 3.9·10¹¹; Minkowski:
+  3.5·10⁶), 4,365,103 at 31 (Hermite 1.5·10⁸), 1,043,645 at 29 (Hermite 1.5·10⁷). At 37 that
+  is a table of about 1.2 million primes, twice that of 31. To do: (a) the general theorem
+  (pigeonhole, `T(x − y) ≤ 2T(x) + 2T(y)`, the inequality of the means, then
+  `isPrincipal_of_small` and Hermite); (b) the count as a Lean theorem (cardinality of the
+  fibres of `(Σy², Σy)` by induction on the number of coordinates) and its kernel check;
+  (c) generators for the primes below the bound at 37 (search started), the table and its
+  check as at 31. At 41 the same bound is about 8·10⁹ (estimated from the volume): 2·10⁷
+  primes, too many; there Minkowski's bound (4.9·10⁷) through Mathlib is the candidate.
 - **The exact shape of Minkowski's body** (the sum of the absolute values of the
   conjugates) is not available: the conjugates are not whole numbers.
 - **Not every ideal principal** (Q20): the descent needs only that an ideal whose `p`-th

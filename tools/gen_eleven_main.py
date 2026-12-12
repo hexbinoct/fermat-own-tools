@@ -346,6 +346,9 @@ end Fermat.TwentyThree.Eleven
     txt = "\n".join(L) + "\n"
     for a, b in cfg["repl"]:
         txt = txt.replace(a, b)
+    if cfg.get("post"):
+        # further changes to the text (the irregular prime 37: tools/gen_eighteen_main.py)
+        txt = cfg["post"](txt)
     with open(OUT, "w") as f:
         f.write(txt)
     lines = txt.splitlines()
