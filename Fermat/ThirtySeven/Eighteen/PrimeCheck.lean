@@ -45,6 +45,7 @@ def auxR1 : Nat := 68436020
 def auxM2 : Nat := 412060343
 /-- The same for `auxM2`. -/
 def auxR2 : Nat := 273536668
+set_option maxRecDepth 100000 in
 /-- The primes up to 20299. -/
 def primList : List Nat := [
   2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
