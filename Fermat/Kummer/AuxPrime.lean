@@ -60,7 +60,9 @@ theorem modEq_of_pow_eq_pow {F : Type*} [Field F] {ε : F} {p : ℕ} (hp : p.Pri
     rw [pow_add] at h
     have hd : ε ^ d = 1 :=
       (mul_left_cancel₀ (pow_ne_zero a hε0) (by rw [mul_one]; exact h)).symm
-    have hdvd : p ∣ d := ho ▸ orderOf_dvd_of_pow_eq_one hd
+    have hdvd : p ∣ d := by
+      rw [← ho]
+      exact orderOf_dvd_of_pow_eq_one hd
     exact (Nat.modEq_iff_dvd' (Nat.le_add_right a d)).mpr (by simpa using hdvd)
   intro a b h
   rcases le_total a b with hab | hab
@@ -154,9 +156,10 @@ theorem view (hp : p.Prime) (hq : q - 1 = p * k) (φ : R →+* ZMod q) (c : Fin 
     have hfac : ∀ j, ((φ s ^ 2 - g j * φ P) * h j) ^ k =
         φ P ^ k * ((φ s ^ 2 / φ P - g j) * h j) ^ k := by
       intro j
+      have hdiv : φ P * (φ s ^ 2 / φ P) = φ s ^ 2 := by field_simp
       rw [← mul_pow]
       congr 1
-      field_simp
+      linear_combination (-(h j)) * hdiv
     have hPk : φ P ^ k ≠ 0 := pow_ne_zero _ hP0
     refine ⟨φ s ^ 2 / φ P, ?_, φ P ^ k, φ (η₀ : R) ^ k, hPk, ?_⟩
     · by_contra hB
