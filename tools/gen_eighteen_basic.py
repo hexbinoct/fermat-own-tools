@@ -421,10 +421,24 @@ assert R.mul(R.tk(1), R.tk(2)) == R.add(R.tk(3), R.tk(1))
 assert R.mul(R.tk(18), R.tk(18)) == R.add(R.tk(1), R.int(2))
 assert R.tk(*range(1, n + 1)) == R.int(-1)
 A(r'''
+/-! The table of multiplication, one row at a time: 37 kernel computations of 37 products each.
+(In the files for fewer components the whole table is one computation. Here that one takes a
+minute and, while it runs, almost 8 GB of memory, which the kernel gives back only at the end of
+the declaration: measured. A row takes two seconds and a fortieth of the memory.) -/
+''')
+for k in range(P):
+    A(f"private theorem tk_mul_row{k} : ∀ j : Fin 37, tk {k} * tk j = tk ({k} + j) + tk ({k} - j) "
+      ":= by")
+    A("  decide +kernel")
+A(r'''
 /-- **The whole table of multiplication, checked**: `t_i · t_j = t_(i+j) + t_(i−j)` for all
 indices modulo 37 (1369 products). -/
-theorem tk_mul : ∀ i j : Fin 37, tk i * tk j = tk (i + j) + tk (i - j) := by decide +kernel
-
+theorem tk_mul : ∀ i j : Fin 37, tk i * tk j = tk (i + j) + tk (i - j) := by
+  intro i
+  fin_cases i''')
+for k in range(P):
+    A(f"  · exact tk_mul_row{k}")
+A(r'''
 theorem tk_neg : ∀ i : Fin 37, tk (-i) = tk i := by decide +kernel
 
 theorem t1_sq : t1 * t1 = t2 + 2 := by decide
@@ -439,7 +453,7 @@ theorem t_sum :
 theorem eq_components (x : R18) :''')
 A(wrap("    x = " + " + ".join(f"(x.x{i}{NB}:{NB}R18){NB}*{NB}e{i}" for i in I) + " := by", 6))
 ES = ", ".join(f"e{i}" for i in I)
-A(f"  simp only [{ES}]; r18")
+A(wrap(f"  ext <;> simp only [{ES}, {names('add')}, {names('intCast_mul')}] <;> ring", 4))
 A("")
 A("/-! ### The conjugation -/")
 A("")
@@ -487,7 +501,9 @@ A("/-! ### The trace form -/")
 A("")
 SQ = " + ".join(f"x.x{i}{NB}^{NB}2" for i in I)
 SM = " + ".join(f"x.x{i}" for i in I)
-PAIRS = " + ".join(f"(x.x{i}{NB}-{NB}x.x{j}){NB}^{NB}2" for i in I for j in range(i + 1, n))
+N2 = f"(2{NB}:{NB}ℕ)"
+SQN = " + ".join(f"x.x{i}{NB}^{NB}{N2}" for i in I)
+PAIRS = " + ".join(f"(x.x{i}{NB}-{NB}x.x{j}){NB}^{NB}{N2}" for i in I for j in range(i + 1, n))
 A("/-- The trace form of `Core.lean` (the sum of the squares of the eighteen conjugates, as a "
   "form in")
 A("the components), written with squares. -/")
@@ -495,9 +511,13 @@ A("theorem T_eq (x : R18) :")
 A(wrap(f"    T x = 37 * ({SQ}) - 2 * ({SM}) ^ 2 := by", 8))
 A("  simp only [T]; ring")
 A("")
-A("/-- The trace form as a sum of squares. -/")
+A("/-- The trace form as a sum of squares. (The exponents are written `(2 : ℕ)`: with the 171 "
+  "exponents")
+A("`2` of this statement left to be read as natural numbers one after the other, Lean does not "
+  "finish")
+A("reading it. The statement is the same.) -/")
 A("theorem T_eq_sumSq (x : R18) :")
-A(wrap(f"    T x = {SQ} +", 6))
+A(wrap(f"    T x = {SQN} +", 6))
 A(wrap(f"      2 * ({PAIRS}) := by", 8))
 A("  simp only [T]; ring")
 A(r'''
@@ -819,7 +839,8 @@ theorem μ_dvd_sub (x : R18) : μ ∣ x - ((2 * sumc x : ℤ) : R18) := by
   have e : x - ((2 * sumc x : ℤ) : R18) =''')
 A(wrap("      " + " + ".join(f"(x.x{i}{NB}:{NB}R18){NB}*{NB}(e{i}{NB}-{NB}2)" for i in I)
        + " := by", 8))
-A(wrap(f"    simp only [sumc, {ES}]; r18", 6))
+A(wrap(f"    ext <;> simp only [sumc, {ES}, {names('add')}, {names('sub')}, {names('intCast')}, "
+       f"{names('intCast_mul')}, {names('ofNat')}] <;> ring", 6))
 A("  rw [e]")
 for i in I:
     A(wrap(f"  have d{i} : μ ∣ (x.x{i} : R18) * (e{i} - 2) := "
