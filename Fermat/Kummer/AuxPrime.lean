@@ -53,7 +53,7 @@ theorem modEq_of_pow_eq_pow {F : Type*} [Field F] {ε : F} {p : ℕ} (hp : p.Pri
     rintro rfl
     rw [zero_pow hp.ne_zero] at h1
     exact zero_ne_one h1
-  haveI := Fact.mk hp
+  have := Fact.mk hp
   have ho : orderOf ε = p := orderOf_eq_prime h1 hne
   have key : ∀ a d : ℕ, ε ^ a = ε ^ (a + d) → a ≡ a + d [MOD p] := by
     intro a d h
@@ -149,7 +149,7 @@ theorem view (hp : p.Prime) (hq : q - 1 = p * k) (φ : R →+* ZMod q) (c : Fin 
       exact zero_ne_one hxyφ
     obtain ⟨i, j, hij, hijk⟩ := hinf
     refine hcoll i j hij ?_ ?_
-    · rw [hP0, mul_zero, mul_zero, sub_zero, sub_zero, mul_pow, mul_pow, hijk]
+    · rw [hP0, mul_zero, mul_zero, sub_zero, mul_pow, mul_pow, hijk]
     · rw [hP0, mul_zero, sub_zero]
       exact pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ hs0) (hh0 i))
   · -- `π ≠ 0`: the left sides are `π^k·((τ − g(j))·h(j))^k`
@@ -200,7 +200,7 @@ theorem pair_of_two_views {R : Type*} [CommRing R] {p n q k m : ℕ} [Fact q.Pri
     (hint : ∀ i j, ∃ z : ℤ, (p : R) ∣ ((η i * (η j)⁻¹ : Rˣ) : R) - z) :
     ∃ i j, i ≠ j ∧ ∃ v : Rˣ, η i = η j * v ^ p := by
   by_contra hno
-  push_neg at hno
+  push Not at hno
   -- the exponents of `E`
   choose a v hav using fun i => hE _ (hint i i₀)
   have hη : ∀ j, η j = η i₀ * E ^ a j * v j ^ p := by

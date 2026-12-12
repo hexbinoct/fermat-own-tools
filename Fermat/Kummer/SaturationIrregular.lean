@@ -23,6 +23,10 @@ number `B₃₂`); the route through saturation is the one of entry 42 of the jo
 
 namespace Fermat.Kummer.Saturation
 
+private theorem comm_aux {G : Type*} [CommMonoid G] (a b c d : G) :
+    a * (b * c * d) = b * (c * a * d) := by
+  rw [mul_assoc b c d, mul_left_comm a b, mul_left_comm a c, mul_assoc c a d]
+
 /-- **The lemma on units up to the powers of one unit `E`.** -/
 theorem kummer_of_saturated_mod {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime)
     (C : Subgroup Rˣ) (E : Rˣ)
@@ -84,7 +88,7 @@ theorem kummer_of_saturated_mod {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime
     _ = (u ^ x) ^ p * (E ^ r * (E ^ t) ^ p * (v ^ y) ^ p) := by rw [hv, h2, h3]
     _ = E ^ r * (E ^ t * u ^ x * v ^ y) ^ p := by
       rw [mul_pow, mul_pow]
-      ac_rfl
+      exact comm_aux _ _ _ _
 
 end Fermat.Kummer.Saturation
 
