@@ -68,6 +68,20 @@ Candidates for the bound at 41 (none tried):
 - **Not every ideal principal**: the descent needs only that an ideal whose `p`-th power is
   principal is principal.
 
+What the weighted count would do for the tables that exist (computed,
+`experiments/path_ac_blichfeldt.py`): 56,155 at 29 (table: 14,702,908), 175,275 at 31
+(150,706,188), 7,049,450 at 37 (412,059,375). Redoing the three unique-factorisation files
+with it would take the tables of 29, 31 and 37 from 68,077, 565,639 and 1,219,163 primes to a
+few hundred, about seven hundred and about twenty-five thousand: the default build would
+lose about an hour of processor time and 3.5 GB, and the file for 37 its 9 GB of memory.
+To decide after 41 and 43: redo them (the plain count of entry 45 then stays as a theorem
+that nothing uses), or keep them as they were made.
+
+At 47 the weighted count gives 5,254,634,083 (computed): about ten million primes. A better
+weight does not help much: with this inequality the linear weight is tight at every number
+of points (worked out on paper: the constraints are `h((m − 1)/m) ≤ 1/m`, which lie on a
+line). Past 46 something else is needed.
+
 About the irregular primes:
 
 - Does an auxiliary prime always exist? At 37, 59, 67, 101 one was found at the first or
