@@ -151,6 +151,9 @@ structure {name} where""")
         lets.append((nxt, prod))
         cur = nxt
     chain = " = ".join(str(r) for r in fac)
+    if n >= 21:
+        # the code generator needs a higher limit for the long product (found at n = 21)
+        L.append("set_option maxRecDepth 100000 in")
     L.append(f"/-- The norm, as a plain function with few multiplications: the product of the {n} conjugates,")
     if len(fac) == 1:
         L[-1] = f"/-- The norm, as a plain function: the product of the {n} conjugates."

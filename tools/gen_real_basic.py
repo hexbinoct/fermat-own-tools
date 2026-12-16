@@ -111,10 +111,15 @@ KAPPA = {
 # part of the text of that file, further down)
 PROSE_N = {
     41: dict(
-        ASSOCNOTE_N="(TODO)",
-        DISTRHB_N="TODO",
-        HDEPTH_N="(TODO)",
-        DEPTHNOTE_N="(TODO)"),
+        ASSOCNOTE_N=("(about 193,000 heartbeats, just under the 200,000 that are the default "
+                     "limit)"),
+        DISTRHB_N=("They take about 118,000, 119,000 and 54,000 heartbeats, and the instance "
+                   "about 141,000."),
+        HDEPTH_N=("(The files for up to fourteen components have 8000 there, the file for "
+                  "fifteen 16000 and the file for eighteen 32000; that is enough for the twenty "
+                  "factors of `prodConj` as well.)"),
+        DEPTHNOTE_N=("(the value is the one of the file for eighteen components, and enough for "
+                     "twenty factors as well)")),
     43: dict(
         ASSOCNOTE_N="(TODO)",
         DISTRHB_N="TODO",
@@ -293,13 +298,14 @@ elif F2 == n:
     TWO = ("That would be available here as well, because 2 stays prime in these numbers: the "
            f"powers of `2` modulo {P}, up to sign, are all {NUM[n]} classes.")
 else:
-    how = (f"`2` has order {ORD2} modulo {P} and `2{sup(F2)} ≡ −1`, so its powers up to sign "
-           f"are only {NUM[F2]} of the {NUM[n]} classes" if ORD2 == 2 * F2 else
-           f"`2` has order {ORD2} modulo {P}, and `−1` is not among its powers")
     if ORD2 == 2 * F2:
         assert pow(2, F2, P) == P - 1
+        how = (f"`2` has order {ORD2} modulo {P} and `2{sup(F2)} ≡ −1`, so its powers up to "
+               f"sign are only {NUM[F2]} of the {NUM[n]} classes, and")
+    else:
+        how = f"`2` has order {ORD2} modulo {P}, and `−1` is not among its powers, so"
     TWO = ("That is not available here, because 2 does not stay prime in these numbers: "
-           f"{how}, so 2 is a product of {NUM[n // F2]} primes of norm `2{sup(F2)}`.")
+           f"{how} 2 is a product of {NUM[n // F2]} primes of norm `2{sup(F2)}`.")
 
 # --- the tower of `Core.lean`: the prime factors of n in increasing order, as in
 # tools/gen_real_core.py; the letters x, y, z are the numbers of the successive steps

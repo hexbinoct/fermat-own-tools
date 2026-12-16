@@ -394,6 +394,7 @@ def T (x : R21) : Int := 43 * (x.x0 * x.x0 + x.x1 * x.x1 + x.x2 * x.x2 + x.x3 * 
   x.x7 + x.x8 + x.x9 + x.x10 + x.x11 + x.x12 + x.x13 + x.x14 + x.x15 + x.x16 + x.x17 + x.x18 +
   x.x19 + x.x20))
 
+set_option maxRecDepth 100000 in
 /-- The norm, as a plain function with few multiplications: the product of the 21 conjugates,
 taken in 2 steps (3 · 7 = 21). `Basic.lean` proves that it is the norm `Nm`. -/
 def nmf (x : R21) : Int :=
