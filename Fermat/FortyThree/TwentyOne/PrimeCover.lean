@@ -1,0 +1,387 @@
+import Fermat.FortyThree.TwentyOne.PrimeTab001
+import Fermat.FortyThree.TwentyOne.PrimeTab002
+import Fermat.FortyThree.TwentyOne.PrimeTab003
+import Fermat.FortyThree.TwentyOne.PrimeTab004
+import Fermat.FortyThree.TwentyOne.PrimeTab005
+import Fermat.FortyThree.TwentyOne.PrimeTab006
+import Fermat.FortyThree.TwentyOne.PrimeTab007
+import Fermat.FortyThree.TwentyOne.PrimeTab008
+import Fermat.FortyThree.TwentyOne.PrimeTab009
+import Fermat.FortyThree.TwentyOne.PrimeTab010
+import Fermat.FortyThree.TwentyOne.PrimeTab011
+import Fermat.FortyThree.TwentyOne.PrimeTab012
+import Fermat.FortyThree.TwentyOne.PrimeTab013
+import Fermat.FortyThree.TwentyOne.PrimeTab014
+import Fermat.FortyThree.TwentyOne.PrimeTab015
+import Fermat.FortyThree.TwentyOne.PrimeTab016
+import Fermat.FortyThree.TwentyOne.PrimeTab017
+import Fermat.FortyThree.TwentyOne.PrimeTab018
+import Fermat.FortyThree.TwentyOne.PrimeTab019
+import Fermat.FortyThree.TwentyOne.PrimeTab020
+import Fermat.FortyThree.TwentyOne.PrimeTab021
+import Fermat.FortyThree.TwentyOne.PrimeTab022
+import Fermat.FortyThree.TwentyOne.PrimeTab023
+import Fermat.FortyThree.TwentyOne.PrimeTab024
+import Fermat.FortyThree.TwentyOne.PrimeTab025
+import Fermat.FortyThree.TwentyOne.PrimeTab026
+import Fermat.FortyThree.TwentyOne.PrimeTab027
+import Fermat.FortyThree.TwentyOne.PrimeTab028
+import Fermat.FortyThree.TwentyOne.PrimeTab029
+import Fermat.FortyThree.TwentyOne.PrimeTab030
+import Fermat.FortyThree.TwentyOne.PrimeTab031
+import Fermat.FortyThree.TwentyOne.PrimeTab032
+import Fermat.FortyThree.TwentyOne.PrimeTab033
+import Fermat.FortyThree.TwentyOne.PrimeTab034
+import Fermat.FortyThree.TwentyOne.PrimeTab035
+import Fermat.FortyThree.TwentyOne.PrimeTab036
+import Fermat.FortyThree.TwentyOne.PrimeTab037
+import Fermat.FortyThree.TwentyOne.PrimeTab038
+import Fermat.FortyThree.TwentyOne.PrimeTab039
+import Fermat.FortyThree.TwentyOne.PrimeTab040
+import Fermat.FortyThree.TwentyOne.PrimeTab041
+import Fermat.FortyThree.TwentyOne.PrimeTab042
+import Fermat.FortyThree.TwentyOne.PrimeTab043
+import Fermat.FortyThree.TwentyOne.PrimeTab044
+import Fermat.FortyThree.TwentyOne.PrimeTab045
+import Fermat.FortyThree.TwentyOne.PrimeTab046
+import Fermat.FortyThree.TwentyOne.PrimeTab047
+import Fermat.FortyThree.TwentyOne.PrimeTab048
+import Fermat.FortyThree.TwentyOne.PrimeTab049
+import Fermat.FortyThree.TwentyOne.PrimeTab050
+import Fermat.FortyThree.TwentyOne.PrimeTab051
+import Fermat.FortyThree.TwentyOne.PrimeTab052
+import Fermat.FortyThree.TwentyOne.PrimeTab053
+import Fermat.FortyThree.TwentyOne.PrimeTab054
+import Fermat.FortyThree.TwentyOne.PrimeTab055
+import Fermat.FortyThree.TwentyOne.PrimeTab056
+import Fermat.FortyThree.TwentyOne.PrimeTab057
+import Fermat.FortyThree.TwentyOne.PrimeTab058
+import Fermat.FortyThree.TwentyOne.PrimeTab059
+import Fermat.FortyThree.TwentyOne.PrimeTab060
+import Fermat.FortyThree.TwentyOne.PrimeTab061
+import Fermat.FortyThree.TwentyOne.PrimeTab062
+import Fermat.FortyThree.TwentyOne.PrimeTab063
+import Fermat.FortyThree.TwentyOne.PrimeTab064
+import Fermat.FortyThree.TwentyOne.PrimeTab065
+import Fermat.FortyThree.TwentyOne.PrimeTab066
+import Fermat.FortyThree.TwentyOne.PrimeTab067
+import Fermat.FortyThree.TwentyOne.PrimeTab068
+import Fermat.FortyThree.TwentyOne.PrimeTab069
+import Fermat.FortyThree.TwentyOne.PrimeTab070
+import Fermat.FortyThree.TwentyOne.PrimeTab071
+import Fermat.FortyThree.TwentyOne.PrimeTab072
+import Fermat.FortyThree.TwentyOne.PrimeTab073
+import Fermat.FortyThree.TwentyOne.PrimeTab074
+import Fermat.FortyThree.TwentyOne.PrimeTab075
+import Fermat.FortyThree.TwentyOne.PrimeTab076
+import Fermat.FortyThree.TwentyOne.PrimeTab077
+import Fermat.FortyThree.TwentyOne.PrimeTab078
+import Fermat.FortyThree.TwentyOne.PrimeTab079
+import Fermat.FortyThree.TwentyOne.PrimeTab080
+import Fermat.FortyThree.TwentyOne.PrimeTab081
+import Fermat.FortyThree.TwentyOne.PrimeTab082
+import Fermat.FortyThree.TwentyOne.PrimeTab083
+import Fermat.FortyThree.TwentyOne.PrimeTab084
+import Fermat.FortyThree.TwentyOne.PrimeTab085
+import Fermat.FortyThree.TwentyOne.PrimeTab086
+import Fermat.FortyThree.TwentyOne.PrimeTab087
+import Fermat.FortyThree.TwentyOne.PrimeTab088
+import Fermat.FortyThree.TwentyOne.PrimeTab089
+import Fermat.FortyThree.TwentyOne.PrimeTab090
+import Fermat.FortyThree.TwentyOne.PrimeTab091
+import Fermat.FortyThree.TwentyOne.PrimeTab092
+import Fermat.FortyThree.TwentyOne.PrimeTab093
+import Fermat.FortyThree.TwentyOne.PrimeTab094
+import Fermat.FortyThree.TwentyOne.PrimeTab095
+import Fermat.FortyThree.TwentyOne.PrimeTab096
+import Fermat.FortyThree.TwentyOne.PrimeTab097
+import Fermat.FortyThree.TwentyOne.PrimeTab098
+import Fermat.FortyThree.TwentyOne.PrimeTab099
+import Fermat.FortyThree.TwentyOne.PrimeTab100
+import Fermat.FortyThree.TwentyOne.PrimeTab101
+import Fermat.FortyThree.TwentyOne.PrimeTab102
+import Fermat.FortyThree.TwentyOne.PrimeTab103
+import Fermat.FortyThree.TwentyOne.PrimeTab104
+import Fermat.FortyThree.TwentyOne.PrimeTab105
+import Fermat.FortyThree.TwentyOne.PrimeTab106
+import Fermat.FortyThree.TwentyOne.PrimeTab107
+import Fermat.FortyThree.TwentyOne.PrimeTab108
+import Fermat.FortyThree.TwentyOne.PrimeTab109
+import Fermat.FortyThree.TwentyOne.PrimeTab110
+import Fermat.FortyThree.TwentyOne.PrimeTab111
+import Fermat.FortyThree.TwentyOne.PrimeTab112
+import Fermat.FortyThree.TwentyOne.PrimeTab113
+import Fermat.FortyThree.TwentyOne.PrimeTab114
+import Fermat.FortyThree.TwentyOne.PrimeTab115
+import Fermat.FortyThree.TwentyOne.PrimeTab116
+import Fermat.FortyThree.TwentyOne.PrimeTab117
+import Fermat.FortyThree.TwentyOne.PrimeTab118
+import Fermat.FortyThree.TwentyOne.PrimeTab119
+import Fermat.FortyThree.TwentyOne.PrimeTab120
+import Fermat.FortyThree.TwentyOne.PrimeTab121
+import Fermat.FortyThree.TwentyOne.PrimeTab122
+import Fermat.FortyThree.TwentyOne.PrimeTab123
+import Fermat.FortyThree.TwentyOne.PrimeTab124
+import Fermat.FortyThree.TwentyOne.PrimeTab125
+import Fermat.FortyThree.TwentyOne.PrimeTab126
+import Fermat.FortyThree.TwentyOne.PrimeTab127
+import Fermat.FortyThree.TwentyOne.PrimeTab128
+import Fermat.FortyThree.TwentyOne.PrimeTab129
+import Fermat.FortyThree.TwentyOne.PrimeTab130
+import Fermat.FortyThree.TwentyOne.PrimeTab131
+import Fermat.FortyThree.TwentyOne.PrimeTab132
+import Fermat.FortyThree.TwentyOne.PrimeTab133
+import Fermat.FortyThree.TwentyOne.PrimeTab134
+import Fermat.FortyThree.TwentyOne.PrimeTab135
+import Fermat.FortyThree.TwentyOne.PrimeTab136
+import Fermat.FortyThree.TwentyOne.PrimeTab137
+import Fermat.FortyThree.TwentyOne.PrimeTab138
+import Fermat.FortyThree.TwentyOne.PrimeTab139
+import Fermat.FortyThree.TwentyOne.PrimeTab140
+import Fermat.FortyThree.TwentyOne.PrimeTab141
+import Fermat.FortyThree.TwentyOne.PrimeTab142
+import Fermat.FortyThree.TwentyOne.PrimeTab143
+import Fermat.FortyThree.TwentyOne.PrimeTab144
+import Fermat.FortyThree.TwentyOne.PrimeTab145
+import Fermat.FortyThree.TwentyOne.PrimeTab146
+import Fermat.FortyThree.TwentyOne.PrimeTab147
+import Fermat.FortyThree.TwentyOne.PrimeTab148
+import Fermat.FortyThree.TwentyOne.PrimeTab149
+import Fermat.FortyThree.TwentyOne.PrimeTab150
+import Fermat.FortyThree.TwentyOne.PrimeTab151
+import Fermat.FortyThree.TwentyOne.PrimeTab152
+import Fermat.FortyThree.TwentyOne.PrimeTab153
+import Fermat.FortyThree.TwentyOne.PrimeTab154
+import Fermat.FortyThree.TwentyOne.PrimeTab155
+import Fermat.FortyThree.TwentyOne.PrimeTab156
+import Fermat.FortyThree.TwentyOne.PrimeTab157
+import Fermat.FortyThree.TwentyOne.PrimeTab158
+import Fermat.FortyThree.TwentyOne.PrimeTab159
+import Fermat.FortyThree.TwentyOne.PrimeTab160
+import Fermat.FortyThree.TwentyOne.PrimeTab161
+import Fermat.FortyThree.TwentyOne.PrimeTab162
+import Fermat.FortyThree.TwentyOne.PrimeTab163
+import Fermat.FortyThree.TwentyOne.PrimeTab164
+import Fermat.FortyThree.TwentyOne.PrimeTab165
+import Fermat.FortyThree.TwentyOne.PrimeTab166
+import Fermat.FortyThree.TwentyOne.PrimeTab167
+import Fermat.FortyThree.TwentyOne.PrimeTab168
+import Fermat.FortyThree.TwentyOne.PrimeTab169
+import Fermat.FortyThree.TwentyOne.PrimeTab170
+import Fermat.FortyThree.TwentyOne.PrimeTab171
+import Fermat.FortyThree.TwentyOne.PrimeTab172
+import Fermat.FortyThree.TwentyOne.PrimeTab173
+import Fermat.FortyThree.TwentyOne.PrimeTab174
+import Fermat.FortyThree.TwentyOne.PrimeTab175
+import Fermat.FortyThree.TwentyOne.PrimeTab176
+import Fermat.FortyThree.TwentyOne.PrimeTab177
+import Fermat.FortyThree.TwentyOne.PrimeTab178
+import Fermat.FortyThree.TwentyOne.PrimeTab179
+import Fermat.FortyThree.TwentyOne.PrimeTab180
+import Fermat.FortyThree.TwentyOne.PrimeTab181
+import Fermat.FortyThree.TwentyOne.PrimeTab182
+import Fermat.FortyThree.TwentyOne.PrimeTab183
+import Fermat.FortyThree.TwentyOne.PrimeTab184
+import Fermat.FortyThree.TwentyOne.PrimeTab185
+import Fermat.FortyThree.TwentyOne.PrimeTab186
+
+/-!
+# The table of small primes for the twenty-one-component numbers, put together
+
+Generated by `tools/gen_twentyone_primes.py`; change the generator, not this file.
+-/
+
+namespace Fermat.FortyThree.TwentyOne
+
+/-- Every candidate `43j + 1`, `43j + 42` with `434 ≤ j < 8095611` (so every `m ≡ ±1 (mod 43)`
+from 18663 to 348111272) has a common factor with the product of the primes up to 18657, or
+is the norm, up to sign, of a number in the table. -/
+theorem cover : Cover 434 8095611 :=
+  Cover.append cover001
+  (Cover.append cover002
+  (Cover.append cover003
+  (Cover.append cover004
+  (Cover.append cover005
+  (Cover.append cover006
+  (Cover.append cover007
+  (Cover.append cover008
+  (Cover.append cover009
+  (Cover.append cover010
+  (Cover.append cover011
+  (Cover.append cover012
+  (Cover.append cover013
+  (Cover.append cover014
+  (Cover.append cover015
+  (Cover.append cover016
+  (Cover.append cover017
+  (Cover.append cover018
+  (Cover.append cover019
+  (Cover.append cover020
+  (Cover.append cover021
+  (Cover.append cover022
+  (Cover.append cover023
+  (Cover.append cover024
+  (Cover.append cover025
+  (Cover.append cover026
+  (Cover.append cover027
+  (Cover.append cover028
+  (Cover.append cover029
+  (Cover.append cover030
+  (Cover.append cover031
+  (Cover.append cover032
+  (Cover.append cover033
+  (Cover.append cover034
+  (Cover.append cover035
+  (Cover.append cover036
+  (Cover.append cover037
+  (Cover.append cover038
+  (Cover.append cover039
+  (Cover.append cover040
+  (Cover.append cover041
+  (Cover.append cover042
+  (Cover.append cover043
+  (Cover.append cover044
+  (Cover.append cover045
+  (Cover.append cover046
+  (Cover.append cover047
+  (Cover.append cover048
+  (Cover.append cover049
+  (Cover.append cover050
+  (Cover.append cover051
+  (Cover.append cover052
+  (Cover.append cover053
+  (Cover.append cover054
+  (Cover.append cover055
+  (Cover.append cover056
+  (Cover.append cover057
+  (Cover.append cover058
+  (Cover.append cover059
+  (Cover.append cover060
+  (Cover.append cover061
+  (Cover.append cover062
+  (Cover.append cover063
+  (Cover.append cover064
+  (Cover.append cover065
+  (Cover.append cover066
+  (Cover.append cover067
+  (Cover.append cover068
+  (Cover.append cover069
+  (Cover.append cover070
+  (Cover.append cover071
+  (Cover.append cover072
+  (Cover.append cover073
+  (Cover.append cover074
+  (Cover.append cover075
+  (Cover.append cover076
+  (Cover.append cover077
+  (Cover.append cover078
+  (Cover.append cover079
+  (Cover.append cover080
+  (Cover.append cover081
+  (Cover.append cover082
+  (Cover.append cover083
+  (Cover.append cover084
+  (Cover.append cover085
+  (Cover.append cover086
+  (Cover.append cover087
+  (Cover.append cover088
+  (Cover.append cover089
+  (Cover.append cover090
+  (Cover.append cover091
+  (Cover.append cover092
+  (Cover.append cover093
+  (Cover.append cover094
+  (Cover.append cover095
+  (Cover.append cover096
+  (Cover.append cover097
+  (Cover.append cover098
+  (Cover.append cover099
+  (Cover.append cover100
+  (Cover.append cover101
+  (Cover.append cover102
+  (Cover.append cover103
+  (Cover.append cover104
+  (Cover.append cover105
+  (Cover.append cover106
+  (Cover.append cover107
+  (Cover.append cover108
+  (Cover.append cover109
+  (Cover.append cover110
+  (Cover.append cover111
+  (Cover.append cover112
+  (Cover.append cover113
+  (Cover.append cover114
+  (Cover.append cover115
+  (Cover.append cover116
+  (Cover.append cover117
+  (Cover.append cover118
+  (Cover.append cover119
+  (Cover.append cover120
+  (Cover.append cover121
+  (Cover.append cover122
+  (Cover.append cover123
+  (Cover.append cover124
+  (Cover.append cover125
+  (Cover.append cover126
+  (Cover.append cover127
+  (Cover.append cover128
+  (Cover.append cover129
+  (Cover.append cover130
+  (Cover.append cover131
+  (Cover.append cover132
+  (Cover.append cover133
+  (Cover.append cover134
+  (Cover.append cover135
+  (Cover.append cover136
+  (Cover.append cover137
+  (Cover.append cover138
+  (Cover.append cover139
+  (Cover.append cover140
+  (Cover.append cover141
+  (Cover.append cover142
+  (Cover.append cover143
+  (Cover.append cover144
+  (Cover.append cover145
+  (Cover.append cover146
+  (Cover.append cover147
+  (Cover.append cover148
+  (Cover.append cover149
+  (Cover.append cover150
+  (Cover.append cover151
+  (Cover.append cover152
+  (Cover.append cover153
+  (Cover.append cover154
+  (Cover.append cover155
+  (Cover.append cover156
+  (Cover.append cover157
+  (Cover.append cover158
+  (Cover.append cover159
+  (Cover.append cover160
+  (Cover.append cover161
+  (Cover.append cover162
+  (Cover.append cover163
+  (Cover.append cover164
+  (Cover.append cover165
+  (Cover.append cover166
+  (Cover.append cover167
+  (Cover.append cover168
+  (Cover.append cover169
+  (Cover.append cover170
+  (Cover.append cover171
+  (Cover.append cover172
+  (Cover.append cover173
+  (Cover.append cover174
+  (Cover.append cover175
+  (Cover.append cover176
+  (Cover.append cover177
+  (Cover.append cover178
+  (Cover.append cover179
+  (Cover.append cover180
+  (Cover.append cover181
+  (Cover.append cover182
+  (Cover.append cover183
+  (Cover.append cover184
+  (Cover.append cover185
+  (cover186)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+end Fermat.FortyThree.TwentyOne
