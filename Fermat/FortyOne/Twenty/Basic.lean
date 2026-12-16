@@ -614,6 +614,7 @@ the shifted numbers, component 18 is component 19 of it, and so on.
 components that was measured to leave 7.5 GB of memory occupied until the end of the file; the
 arrangement here is the one of that file.) -/
 
+set_option maxHeartbeats 400000 in
 private theorem mul_assoc_x0 (x y z : R20) : (x * y * z).x0 = (x * (y * z)).x0 := by
   simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
     mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17, mul_x18, mul_x19]; ring
@@ -1683,9 +1684,9 @@ number `μ = 2 − t₁` of norm 41, whose twentieth power is 41 times a unit. M
 number is 2, so a number is congruent to twice the sum of its components, and `μ` divides it exactly
 when 41 divides that sum. (For six components the descent used the prime 2: an even norm forces even
 components. That is not available here, because 2 does not stay prime in these numbers: `2` has
-order 20 modulo 41 and `2¹⁰ ≡ −1`, so its powers up to sign are only ten of the twenty classes, so 2
-is a product of two primes of norm `2¹⁰`. This is classical, recalled and neither proved nor used in
-this file; the argument through `μ` is the one that works for every prime.) -/
+order 20 modulo 41 and `2¹⁰ ≡ −1`, so its powers up to sign are only ten of the twenty classes, and
+2 is a product of two primes of norm `2¹⁰`. This is classical, recalled and neither proved nor used
+in this file; the argument through `μ` is the one that works for every prime.) -/
 
 /-- `μ = 2 − t₁`: a number of norm 41. -/
 def μ : R20 := ⟨-3, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2⟩

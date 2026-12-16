@@ -37,7 +37,7 @@ experiments/path_x_real.py, asserted, and checked again inside Lean by the gener
 The text of the comments is the one of the file for 37, with its line breaks, when `p = 37`;
 for the other primes the comments are broken into lines again by `reflow` (the words are of
 different lengths), and a few sentences that compare with the earlier files or report a
-measurement are written for the prime (`PROSE` below).
+measurement are written for the prime (`PROSE_N` and the block after the tower, below).
 """
 import difflib
 import os
@@ -55,13 +55,13 @@ CFG = {
     43: dict(dirs=("FortyThree", "TwentyOne"), pid="fortyThree", amgm="AmGmTwenty", g=3,
              exp=[1, 3, 9, 16, 5, 15, 2, 6, 18, 11, 10, 13, 4, 12, 7, 21, 20, 17, 8, 19, 14]),
 }
-# what was measured when the generated file was compiled (a machine with 15 GB), and the limits
-# that are set for single declarations: `maxrec` for the definitions of `prodConj` and `adj`,
-# `assoc_hb` for the one use of `ring` in the associativity (None: the default 200,000 is enough)
+# the limits that are set for single declarations: `maxrec` for the definitions of `prodConj` and
+# `adj`, `assoc_hb` for the one use of `ring` in the associativity (None: the default 200,000 is
+# enough; measured 144,000 heartbeats for 37, 193,000 for 41 and 221,000 for 43)
 LIMITS = {
     37: dict(maxrec="32000", assoc_hb=None),
-    41: dict(maxrec="32000", assoc_hb=None),
-    43: dict(maxrec="32000", assoc_hb=None),
+    41: dict(maxrec="32000", assoc_hb=400000),   # 192,923 measured: too close to the default
+    43: dict(maxrec="32000", assoc_hb=400000),
 }
 # the unit `κ = μⁿ/p` and its inverse: recomputed below and compared with these
 KAPPA = {
@@ -121,10 +121,15 @@ PROSE_N = {
         DEPTHNOTE_N=("(the value is the one of the file for eighteen components, and enough for "
                      "twenty factors as well)")),
     43: dict(
-        ASSOCNOTE_N="(TODO)",
-        DISTRHB_N="TODO",
-        HDEPTH_N="(TODO)",
-        DEPTHNOTE_N="(TODO)"),
+        ASSOCNOTE_N=("(about 221,000 heartbeats: more than the 200,000 that are the default "
+                     "limit, which is raised for this one declaration)"),
+        DISTRHB_N=("They take about 135,000, 136,000 and 61,000 heartbeats, and the instance "
+                   "about 158,000."),
+        HDEPTH_N=("(The files for up to fourteen components have 8000 there, the file for "
+                  "fifteen 16000 and the file for eighteen 32000; that is enough for the "
+                  "twenty-one factors of `prodConj` as well.)"),
+        DEPTHNOTE_N=("(the value is the one of the file for eighteen components, and enough for "
+                     "twenty-one factors as well)")),
 }
 NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
@@ -149,7 +154,6 @@ g = R.g
 EVEN = n % 2 == 0
 MODEL = P == 37          # the text of the file for 37, line for line
 NB = "\x00"
-HARD = "\x01"
 assert g == C["g"] and R.EXP == C["exp"] and n in ORD
 I = range(n)
 RN = f"R{n}"

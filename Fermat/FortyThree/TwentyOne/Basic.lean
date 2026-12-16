@@ -122,7 +122,9 @@ multiplications, and `decide +kernel` for identities between closed numbers.
 
 A definition whose value is a product of six or more numbers needs `set_option maxRecDepth 32000 in`
 in front of it (see `prodConj`); otherwise `rw` and `simp only` with the name of the definition fail
-with "maximum recursion depth has been reached". (TODO)
+with "maximum recursion depth has been reached". (The files for up to fourteen components have 8000
+there, the file for fifteen 16000 and the file for eighteen 32000; that is enough for the twenty-one
+factors of `prodConj` as well.)
 
 Because the degree is odd, the sign of a number is seen by its norm (`Nm (−x) = −Nm x`): do not copy
 from the files for six, eight, fourteen, eighteen and twenty components a step that replaces
@@ -650,14 +652,17 @@ theorem shf_mul (x y : R21) : shf (x * y) = shf x * shf y := by
     mul_x20] <;> ring
 
 /-! The product is associative: twenty-one identities between integer polynomials in 63 variables,
-one for each component. Only the first is proved by `ring` (TODO). The other twenty follow from it,
-because the shift is multiplicative and moves the components: component 20 of a product is component
-0 of the product of the shifted numbers, component 19 is component 20 of it, and so on.
+one for each component. Only the first is proved by `ring` (about 221,000 heartbeats: more than the
+200,000 that are the default limit, which is raised for this one declaration). The other twenty
+follow from it, because the shift is multiplicative and moves the components: component 20 of a
+product is component 0 of the product of the shifted numbers, component 19 is component 20 of it,
+and so on.
 
 (In the files for up to fifteen components each component is proved by `ring`. For eighteen
 components that was measured to leave 7.5 GB of memory occupied until the end of the file; the
 arrangement here is the one of that file.) -/
 
+set_option maxHeartbeats 400000 in
 private theorem mul_assoc_x0 (x y z : R21) : (x * y * z).x0 = (x * (y * z)).x0 := by
   simp only [mul_x0, mul_x1, mul_x2, mul_x3, mul_x4, mul_x5, mul_x6, mul_x7, mul_x8, mul_x9,
     mul_x10, mul_x11, mul_x12, mul_x13, mul_x14, mul_x15, mul_x16, mul_x17, mul_x18, mul_x19,
@@ -790,7 +795,7 @@ private theorem mul_assoc_aux (x y z : R21) : x * y * z = x * (y * z) := by
 
 /-! The two laws of distribution and the commutativity of the product are declarations of their own
 as well, as for fifteen and eighteen components (for fourteen everything fitted into the instance).
-TODO -/
+They take about 135,000, 136,000 and 61,000 heartbeats, and the instance about 158,000. -/
 
 private theorem left_distrib_aux (x y z : R21) : x * (y + z) = x * y + x * z := by
   r21_ext <;> ring
@@ -1573,7 +1578,8 @@ theorem tr_sq (x : R21) :
 
 -- `maxRecDepth`: when Lean prepares the unfolding lemma of a definition (for `rw [prodConj]`,
 -- `simp only [prodConj]`) it compares the two sides with the rule of multiplication unfolded; for a
--- product of six or more numbers that is nested deeper than the default limit allows (TODO)
+-- product of six or more numbers that is nested deeper than the default limit allows (the value is
+-- the one of the file for eighteen components, and enough for twenty-one factors as well)
 set_option maxRecDepth 32000 in
 /-- The product of the twenty-one conjugates of a number. -/
 def prodConj (x : R21) : R21 :=
