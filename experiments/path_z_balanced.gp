@@ -18,9 +18,12 @@
 \\
 \\ Run:  PZ_P=29 PZ_QMAX=14703028 gp -q experiments/path_z_balanced.gp < /dev/null
 \\ (PZ_STATS=1 prints only a summary; PZ_STEP=k takes every k-th of the primes with f = 1.)
+\\ PZ_QMIN=m starts at m instead of 2 (to run a long search in several pieces; the primes
+\\ with f > 1 are small, so they are in the first piece).
 
 P = eval(getenv("PZ_P"));
 QMAX = eval(getenv("PZ_QMAX"));
+QMIN = if(getenv("PZ_QMIN"), eval(getenv("PZ_QMIN")), 2);
 STEP = if(getenv("PZ_STEP"), eval(getenv("PZ_STEP")), 1);
 STATS = if(getenv("PZ_STATS"), 1, 0);
 
@@ -70,7 +73,7 @@ doprime(q) = {
 
 {
   my(cnt = 0, tot = 0, worst = 0, worstq = 0, d, C, f);
-  forprime(q = 2, QMAX,
+  forprime(q = QMIN, QMAX,
     if(q == P, next);
     f = degree(q);
     if(f == 1,
