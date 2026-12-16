@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from path_x_real import Real
 
 WORDS = {6: "six", 8: "eight", 9: "nine", 11: "eleven", 14: "fourteen", 15: "fifteen",
-         18: "eighteen"}
+         18: "eighteen", 20: "twenty", 21: "twenty-one"}
 TUPLE = {6: "sextuple", 8: "octuple", 9: "nonuple", 11: "11-tuple", 14: "14-tuple", 15: "15-tuple",
-         18: "18-tuple"}
+         18: "18-tuple", 20: "20-tuple", 21: "21-tuple"}
 
 
 def wrap(s, indent, width=96):
@@ -55,7 +55,7 @@ A number is {WORDS.get(n, n)} integers `(x0, …, x{n - 1})`, read as
 
     {reading}
 
-with `t_k = ζ^k + ζ^(−k)`, `ζ` a {p}{'rd' if p % 10 == 3 and p != 13 else 'th'} root of unity that is never mentioned. The basis is
+with `t_k = ζ^k + ζ^(−k)`, `ζ` a {p}{'rd' if p % 10 == 3 and p != 13 else 'st' if p % 10 == 1 and p != 11 else 'th'} root of unity that is never mentioned. The basis is
 ordered so that each index is {R.g} times the previous one modulo {p} (up to sign); the
 conjugation `ζ ↦ ζ^{R.g}` is then the cyclic shift of the components. The rule of multiplication
 comes from `t_i·t_j = t_(i+j) + t_(i−j)`, `t_k = t_(−k) = t_({p}−k)`, `t_0 = 2` and
