@@ -53,8 +53,11 @@ Candidates for the bound at 41 (none tried):
   count is the sum of the plain counts). In the volume approximation the bound for the
   norm improves by `(4/2)^(n/2)·(2/(n + 2))`: about 50 at 37 and 90 at 41. This is
   Blichfeldt's argument for sphere packings (recalled), which needs no volumes when the
-  range of `N` is bounded. To do: compute the exact bound at 29 to 47; the Lean statement
-  next to `isPrincipal_of_many_short`; the count for odd `n`; then 41 and 43.
+  range of `N` is bounded. Done (entry 46, interim): the exact bounds at 29 to 47; the
+  Lean statement and the kernel count for even and odd `n` (`Fermat/Lattice/Blichfeldt.lean`);
+  tables, arithmetic and units for 41 and 43. Still to do: `Principal.lean` for both, then
+  compile `Main.lean` and `Frontier.lean` (drafts), audit, add to `Fermat.lean`, both builds;
+  regenerate `Fermat/ThirtyOne/Fifteen/Core.lean` (one comment line) at that full build.
 - **The factor 4.** `T(x − y) ≤ 4r` is attained only for `y = −x`. A set that is not
   symmetric, or a bound for the norm of a difference that uses both `T(x − y)` and
   `T(x + y)`, could gain up to `2^(n/2)` in principle; find out what is true.

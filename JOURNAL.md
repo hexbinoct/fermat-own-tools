@@ -2578,3 +2578,88 @@ counting theorem 6 s, table 43 minutes of processor time.
 - The branch was merged to `main` in the middle of the round, at the owner's request, with
   an interim entry in place of this one.
 
+
+### 46. 2026-12-17: a weighted count of short numbers; exponents 41 and 43 in work (Q33; in progress)
+
+*Interim entry: the branch was merged to `main` at the owner's request before the round was
+finished. Nothing in this entry moves a frontier yet. The first open exponent with numbers
+built from whole numbers is still 41.*
+
+**The idea.** Entry 45 found, by the pigeonhole principle, two short numbers in one residue
+class of an ideal, and bounded their difference by `T(x − y) ≤ 4r`. With weights and many
+points instead of two: let `W(ρ) = Σ over x with T(x) < ρ of (ρ − T(x))`. If `W(ρ) > ρ·N`,
+some residue class modulo an ideal of index `N` contains `x₁, …, x_m` with
+`Σ(ρ − T(xᵢ)) > ρ`, and from the identity
+
+    Σ_(i,j) T(xᵢ − xⱼ) = 2m·ΣT(xᵢ) − 2·T(Σxᵢ) ≤ 2m·ΣT(xᵢ)
+
+some difference has `T(d) < 2ρ`: half the radius of entry 45 for the same kind of count.
+Classical in substance: it is Blichfeldt's averaging argument for sphere packings
+(recalled), used here with exact counts in a bounded range of indices instead of volumes.
+
+**The bound it gives (computed, `experiments/path_ac_blichfeldt.py`).** Least reach of a
+table of primes such that a chain of radii covers everything up to Hermite's bound:
+
+| exponent | Hermite | plain count | weighted count | Minkowski (recalled formula, for comparison) |
+|---|---|---|---|---|
+| 29 | 14,702,908 | 973,118 | 56,155 | 25,131 |
+| 31 | 150,706,188 | 4,206,848 | 175,275 | 82,160 |
+| 37 | 389,112,747,916 | 387,907,254 | 7,049,450 | 3,476,567 |
+| 41 | 151,470,012,057,424 | 9,097,548,899 | **92,226,135** | 48,637,511 |
+| 43 | 3,714,918,624,545,411 | | **348,111,258** | 188,983,235 |
+| 47 | | | 5,254,634,083 | 3,060,769,587 |
+
+(The plain count here is chained a little more sharply than in entry 45, which gave
+1,043,645, 4,365,103 and 9,401,356,917 with `experiments/path_ab_count.py`; the table of 37
+was built to 412,059,375.) The weighted count stays within a factor two of Minkowski's
+bound, with whole numbers only. At 41 and 43 the tables are smaller than the one that
+exists for 37 (266,872 and 891,131 primes against 1,219,163). At 47 it would need about
+10.7 million primes; Minkowski's bound itself about six million.
+
+**No better weight exists for this inequality** (on paper, not in Lean): for a weight
+`h(T/ρ)` the argument needs `h((m − 1)/m) ≤ 1/m`-type conditions for every number `m` of
+points, and these lie on the line `1 − t`. So past 46 this is not a matter of a better
+weight.
+
+**In Lean so far** (branch state at the merge; none of it is imported by `Fermat.lean`, so
+the two build targets are those of entry 45):
+
+- `Fermat/Lattice/Blichfeldt.lean`: the averaging argument (`exists_class_of_weight`,
+  `sum_sum_sub_self`, `exists_pair_of_weight`), the criterion
+  `isPrincipal_maximal_of_wlevels` (a chain of levels `(ρ, L)` between the table and
+  Hermite's bound) and the weighted count as a kernel computation (`weightLB`,
+  `exists_weighted_finset_of_levels`): the weight is read off digit by digit from one
+  power of one large number, as the count of entry 45. Compiled; audited
+  (`isPrincipal_maximal_of_wlevels`, `exists_weighted_finset`, `exists_pair_of_weight`:
+  foreign none). Measured: the kernel's values of `weightLB` at the first and last radius
+  of both chains equal Python's exact weights; all levels in pieces of 100 take 56 s (41:
+  469 levels) and 75 s (43: 545 levels).
+- `Fermat/FortyOne/Twenty/` and `Fermat/FortyThree/TwentyOne/`: `Core.lean` and
+  `Basic.lean` (the numbers with 20 and 21 components, norm, inequality of the means;
+  built, audited foreign none; one generator `tools/gen_real_basic.py`, which also
+  reproduces the file of 37 byte for byte), the tables of primes (`PrimeCheck`,
+  `PrimeTab*`, `PrimeCover`: 266,872 primes and 69 prime powers below 92,226,135; 891,131
+  primes and 13 prime powers below 348,111,258; kernel-checked in 10 and 36 minutes of
+  processor time, 457 MB and 1.5 GB compiled), `Units.lean` and `Kummer.lean` (both
+  regular primes, the lemma on units as at 29 and 31; built; **audit not yet run**).
+- `Fermat/Kummer/AmGmTwenty.lean`: the inequality of the means for 20 and 21 numbers from
+  sums of squares.
+
+**Not done.** `Principal.lean` for both (table plus weighted levels gives unique
+factorisation; a helper is writing them); `Main.lean` and `Frontier.lean` exist as drafts
+that have never been compiled. Until those pass the build and the audit, nothing is claimed
+for 41 or 43.
+
+**Snags so far.**
+
+- `gp` reads a script while it runs: editing `experiments/path_z_balanced.gp` during two
+  searches gave each a junk last line; the data lines were intact and the lists were
+  cleaned and recounted.
+- The core file for 21 components did not compile (recursion depth while compiling the
+  long product of the norm); fixed in `tools/gen_real_core.py`. The same change corrects an
+  ordinal in a comment of `Fermat/ThirtyOne/Fifteen/Core.lean` ("31th"); that output was
+  left as it is until the next full build of both targets, so generator and output differ
+  in that one comment line for now.
+- A helper stopped at a usage limit after its four files had compiled but before its
+  audit and report; the files were checked against their generators (byte for byte) and
+  the audit was handed to the next helper.
