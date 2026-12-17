@@ -73,18 +73,23 @@ and `lake env lean <file>` for one file. PARI/GP comes from the system packages 
 
 There are two build targets. `lake build` checks `Fermat.lean`: everything except the three
 large sets of certificates (19 on the full system, 29 and 31) and the two frontier files that
-rest on them. It takes about fifty minutes on a new machine after the downloads (the unit
-search for 19, the two main files for 17 and 19 and the files for 23, 29, 31 and 37 are most
-of it; the table of primes for 31 alone is twelve minutes of processor time, the one for 37
-forty-three, and `ThirtySeven/Eighteen/Principal.lean`, which loads that table, needs 9 GB
-of memory). `lake build Fermat FermatHeavy` checks everything (over an hour, 11.5 GB
-compiled); the
+rest on them. It takes about an hour and a half on a new machine after the downloads
+(estimated: fifty minutes were measured before 41 and 43 were added; the unit
+search for 19, the two main files for 17 and 19 and the files for 23, 29, 31, 37, 41 and 43
+are most of it; the table of primes for 31 alone is twelve minutes of processor time, the
+one for 37 forty-three, the ones for 41 and 43 ten and thirty-six, and the three files
+`{ThirtySeven/Eighteen,FortyOne/Twenty,FortyThree/TwentyOne}/Principal.lean` need 9 GB of
+memory each: on a machine with less than 32 GB build them one after the other first, as
+`tools/setup_native.sh` does). `lake build Fermat FermatHeavy` checks everything (about two
+hours, 15 GB compiled); the
 list of what is left out of the default is in `FermatHeavy.lean`. A claim counts as proved
 when the target that contains it passes. Run the second target before pushing any change to
 `Fermat/{Nineteen,TwentyNine,ThirtyOne}/`, to their generators, or to the files under
 `Fermat/Kummer/` they import; otherwise the default target is enough. Never regenerate or
-rebuild the table of 37 (`ThirtySeven/Eighteen/Prime*.lean`) without need: the search for
-its numbers takes fifty minutes and the kernel check forty-three.
+rebuild the tables of 37, 41 and 43 (`ThirtySeven/Eighteen/Prime*.lean`,
+`FortyOne/Twenty/Prime*.lean`, `FortyThree/TwentyOne/Prime*.lean`) without need: the search
+for the numbers of 37 takes fifty minutes and the kernel checks forty-three, ten and
+thirty-six.
 Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/GermainPlan/Lists.lean`,
 `Fermat/Zeta11/{Basic,Conj,Norm,Amgm,Lambda}.lean`, `Fermat/{Thirteen,Seventeen,Nineteen}/`
 (except `Nineteen/Frontier.lean` and the hand-written files under `Thirteen/Six/`,
@@ -92,10 +97,11 @@ Files under `Fermat/CaseI/Range_*.lean`, `Fermat/CaseIMillion/`, `Fermat/Germain
 `Fermat/Thirteen/Six/{CellUnits,Cells*,CellsAll}.lean`,
 `Fermat/Seventeen/Eight/{Core,UnitTab*,Main}.lean`,
 `Fermat/Nineteen/Nine/{Core,UnitCheck,UnitReds,UnitTab*,Main}.lean` and
-`Fermat/{TwentyThree,TwentyNine,ThirtyOne,ThirtySeven}/` (except `ThirtyOne/Frontier.lean`,
-`TwentyThree/Eleven/{Principal,Frontier}.lean`,
-`TwentyNine/Fourteen/{Principal,Frontier}.lean`, `ThirtyOne/Fifteen/Frontier.lean` and
-`ThirtySeven/Eighteen/Frontier.lean`) are
+`Fermat/{TwentyThree,TwentyNine,ThirtyOne,ThirtySeven,FortyOne,FortyThree}/` (except
+`ThirtyOne/Frontier.lean`, `TwentyThree/Eleven/{Principal,Frontier}.lean`,
+`TwentyNine/Fourteen/{Principal,Frontier}.lean`, `ThirtyOne/Fifteen/Frontier.lean`,
+`ThirtySeven/Eighteen/Frontier.lean`, `FortyOne/Twenty/Frontier.lean` and
+`FortyThree/TwentyOne/Frontier.lean`) are
 generated
 by the scripts in `tools/`; change the generator, not the output. Do not run two `lake env lean`
 checks at once in a cloud session: each loads all of Mathlib and one gets killed for memory. Write `.gp` files with an

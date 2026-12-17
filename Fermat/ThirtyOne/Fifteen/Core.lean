@@ -8,7 +8,7 @@ A number is fifteen integers `(x0, …, x14)`, read as
 
     x0·t_1 + x1·t_3 + x2·t_9 + x3·t_4 + x4·t_12 + x5·t_5 + x6·t_15 + x7·t_14 + x8·t_11 + x9·t_2 + x10·t_6 + x11·t_13 + x12·t_8 + x13·t_7 + x14·t_10
 
-with `t_k = ζ^k + ζ^(−k)`, `ζ` a 31th root of unity that is never mentioned. The basis is
+with `t_k = ζ^k + ζ^(−k)`, `ζ` a 31st root of unity that is never mentioned. The basis is
 ordered so that each index is 3 times the previous one modulo 31 (up to sign); the
 conjugation `ζ ↦ ζ^3` is then the cyclic shift of the components. The rule of multiplication
 comes from `t_i·t_j = t_(i+j) + t_(i−j)`, `t_k = t_(−k) = t_(31−k)`, `t_0 = 2` and

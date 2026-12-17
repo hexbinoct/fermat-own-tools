@@ -11,6 +11,11 @@ summary: >-
 
 ## The short version
 
+*Added later the same day: the round is finished and the frontier did move; see the next
+entry, "Forty-one and forty-three: half the radius". One number below was corrected: the
+table of 41 has 266,872 entries, of which 266,871 are the primes up to its bound and one
+is a prime just above it.*
+
 This is a report from the middle of a round, written because the branch went to `main`
 before the round was done. **No frontier has moved.** The first open exponent with numbers
 built from whole numbers is still 41.
@@ -19,7 +24,7 @@ What exists is the tool that should move it, and the heavy data it needs.
 
 | | last entry | now |
 |---|---|---|
-| Table of primes needed at 41 | about twenty million primes (not attempted) | 266,872 primes, kernel-checked |
+| Table of primes needed at 41 | about twenty million primes (not attempted) | 266,871 primes, kernel-checked |
 | Table of primes needed at 43 | not computed | 891,131 primes, kernel-checked |
 | Counting theorem | two points in a class, radius `4r` | many points in a class, radius `2ρ`: proved, audited |
 | Exponents 41 and 43 | open | open; arithmetic, units and tables done, unique factorisation being written |
@@ -88,7 +93,7 @@ At 41 the table is a fifth of the one for 37. At 43 it is three quarters.
   points: the weight is read off, digit by digit, from one power of one very large number.
   For 41 that number's power has about fourteen million binary digits; for 43 about thirty
   million. The kernel's weights at the ends of both chains agree with Python's.
-- Both tables of primes: 266,872 primes and 69 prime powers below 92,226,135 for 41, and
+- Both tables of primes: 266,871 primes and 69 prime powers below 92,226,135 for 41, and
   891,131 primes and 13 prime powers below 348,111,258 for 43. Ten and thirty-six minutes
   of kernel time.
 - The arithmetic of the numbers with 20 and 21 components, their norm, and the inequality

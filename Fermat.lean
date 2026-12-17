@@ -62,3 +62,5 @@ import Fermat.TwentyThree.Eleven.Frontier
 import Fermat.TwentyNine.Fourteen.Frontier
 import Fermat.ThirtyOne.Fifteen.Frontier
 import Fermat.ThirtySeven.Eighteen.Frontier
+import Fermat.FortyOne.Twenty.Frontier
+import Fermat.FortyThree.TwentyOne.Frontier

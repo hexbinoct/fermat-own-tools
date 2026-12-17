@@ -98,11 +98,19 @@ from scratch, as if nobody had said it was impossible, and report honestly where
   Hermite's bound a count of short numbers with the pigeonhole principle
   (`Fermat/Lattice/Pigeonhole.lean`). The audit finds nothing foreign. Hence every exponent
   from 3 to 40. There is no proof of 37 through Mathlib's number fields here.
-- Exact remaining gap, as a Lean theorem: Case II for primes from 41 to 1,000,000, and
-  everything from 1,000,000 up (`fermatLastTheorem_of_gap_41_1000000_whole`, resting only on
+- Exponents 41 and 43 are proved on numbers built from whole numbers (entry 46): twenty and
+  twenty-one integers with an explicit multiplication (`Fermat/FortyOne/Twenty/`,
+  `Fermat/FortyThree/TwentyOne/`). Both are regular primes; the descent and the lemma on
+  units are those of 29 and 31. Unique factorisation: tables up to 92,226,135 (266,871
+  primes) and 348,111,258 (891,131 primes), and between them and Hermite's bound a weighted
+  count of short numbers (`Fermat/Lattice/Blichfeldt.lean`: many points in one residue
+  class instead of two, which halves the radius). The audit finds nothing foreign. Hence
+  every exponent from 3 to 46.
+- Exact remaining gap, as a Lean theorem: Case II for primes from 47 to 1,000,000, and
+  everything from 1,000,000 up (`fermatLastTheorem_of_gap_47_1000000_whole`, resting only on
   proofs built from whole numbers). For the proofs through Mathlib's number fields the gap
   still starts at 37 (`fermatLastTheorem_of_gap_37_1000000`).
-- First open exponent: **41** (with numbers built from whole numbers; the proofs through
+- First open exponent: **47** (with numbers built from whole numbers; the proofs through
   Mathlib's number fields stop at 36). With
   Fermat's tools alone it is still **11**: the numbers with ten components are not his, and
   the proof about them is far from a hand computation.
@@ -2579,14 +2587,18 @@ counting theorem 6 s, table 43 minutes of processor time.
   an interim entry in place of this one.
 
 
-### 46. 2026-12-17: a weighted count of short numbers; exponents 41 and 43 in work (Q33; in progress)
+### 46. 2026-12-17: exponents 41 and 43 from numbers built from whole numbers; many points in one class instead of two (Q33, done for 41 and 43)
 
-*Interim entry: the branch was merged to `main` at the owner's request before the round was
-finished. Nothing in this entry moves a frontier yet. The first open exponent with numbers
-built from whole numbers is still 41.*
+**Result.** Fermat's Last Theorem for the exponents 41 and 43 is proved on numbers built
+from whole numbers: twenty and twenty-one integers with an explicit multiplication
+(`Fermat/FortyOne/Twenty/`, `Fermat/FortyThree/TwentyOne/`). Hence every exponent from 3
+to 46 (`fermatLastTheoremFor_le_fortySix_whole`), and the gap for such proofs starts at 47
+(`fermatLastTheorem_of_gap_47_1000000_whole`). Both are regular primes: the descent, the
+units and the lemma on units are those of 29 and 31. What was missing at the end of entry
+45 was unique factorisation, and what gave it is a sharper count of short numbers.
 
 **The idea.** Entry 45 found, by the pigeonhole principle, two short numbers in one residue
-class of an ideal, and bounded their difference by `T(x − y) ≤ 4r`. With weights and many
+class of an ideal, and bounded their difference by `T(x − y) ≤ 4r`. With weights, and many
 points instead of two: let `W(ρ) = Σ over x with T(x) < ρ of (ρ − T(x))`. If `W(ρ) > ρ·N`,
 some residue class modulo an ideal of index `N` contains `x₁, …, x_m` with
 `Σ(ρ − T(xᵢ)) > ρ`, and from the identity
@@ -2596,6 +2608,7 @@ some residue class modulo an ideal of index `N` contains `x₁, …, x_m` with
 some difference has `T(d) < 2ρ`: half the radius of entry 45 for the same kind of count.
 Classical in substance: it is Blichfeldt's averaging argument for sphere packings
 (recalled), used here with exact counts in a bounded range of indices instead of volumes.
+The literature was not searched for this use of it.
 
 **The bound it gives (computed, `experiments/path_ac_blichfeldt.py`).** Least reach of a
 table of primes such that a chain of radii covers everything up to Hermite's bound:
@@ -2612,54 +2625,99 @@ table of primes such that a chain of radii covers everything up to Hermite's bou
 (The plain count here is chained a little more sharply than in entry 45, which gave
 1,043,645, 4,365,103 and 9,401,356,917 with `experiments/path_ab_count.py`; the table of 37
 was built to 412,059,375.) The weighted count stays within a factor two of Minkowski's
-bound, with whole numbers only. At 41 and 43 the tables are smaller than the one that
-exists for 37 (266,872 and 891,131 primes against 1,219,163). At 47 it would need about
-10.7 million primes; Minkowski's bound itself about six million.
+bound, with whole numbers only. The tables for 41 and 43 are smaller than the one that
+exists for 37.
 
 **No better weight exists for this inequality** (on paper, not in Lean): for a weight
-`h(T/ρ)` the argument needs `h((m − 1)/m) ≤ 1/m`-type conditions for every number `m` of
-points, and these lie on the line `1 − t`. So past 46 this is not a matter of a better
-weight.
+`h(T/ρ)` the argument needs `h((m − 1)/m) ≤ 1/m` for every number `m` of points in a class,
+and these values lie on the line `1 − t`. So 47 is not a matter of a better weight.
 
-**In Lean so far** (branch state at the merge; none of it is imported by `Fermat.lean`, so
-the two build targets are those of entry 45):
+**In Lean.**
 
-- `Fermat/Lattice/Blichfeldt.lean`: the averaging argument (`exists_class_of_weight`,
-  `sum_sum_sub_self`, `exists_pair_of_weight`), the criterion
-  `isPrincipal_maximal_of_wlevels` (a chain of levels `(ρ, L)` between the table and
-  Hermite's bound) and the weighted count as a kernel computation (`weightLB`,
-  `exists_weighted_finset_of_levels`): the weight is read off digit by digit from one
-  power of one large number, as the count of entry 45. Compiled; audited
-  (`isPrincipal_maximal_of_wlevels`, `exists_weighted_finset`, `exists_pair_of_weight`:
-  foreign none). Measured: the kernel's values of `weightLB` at the first and last radius
-  of both chains equal Python's exact weights; all levels in pieces of 100 take 56 s (41:
-  469 levels) and 75 s (43: 545 levels).
-- `Fermat/FortyOne/Twenty/` and `Fermat/FortyThree/TwentyOne/`: `Core.lean` and
-  `Basic.lean` (the numbers with 20 and 21 components, norm, inequality of the means;
-  built, audited foreign none; one generator `tools/gen_real_basic.py`, which also
-  reproduces the file of 37 byte for byte), the tables of primes (`PrimeCheck`,
-  `PrimeTab*`, `PrimeCover`: 266,872 primes and 69 prime powers below 92,226,135; 891,131
-  primes and 13 prime powers below 348,111,258; kernel-checked in 10 and 36 minutes of
-  processor time, 457 MB and 1.5 GB compiled), `Units.lean` and `Kummer.lean` (both
-  regular primes, the lemma on units as at 29 and 31; built; **audit not yet run**).
-- `Fermat/Kummer/AmGmTwenty.lean`: the inequality of the means for 20 and 21 numbers from
-  sums of squares.
+- `Fermat/Lattice/Blichfeldt.lean` (hand-written by a helper from a brief): the averaging
+  argument (`exists_class_of_weight`, `sum_sum_sub_self`, `exists_pair_of_weight`); the
+  criterion `isPrincipal_maximal_of_wlevels` (a chain of levels `(ρ, L)`: "the weights at
+  the radius `ρ` add up to more than `ρ·N` for every `N < L`", between the reach of a
+  table and a larger bound); and the weighted count as a kernel computation (`weightLB`,
+  `exists_weighted_finset_of_levels`), for even and odd `n`: the numbers of short vectors
+  are digits of one power of one large number, as in entry 45, and the weight is their sum
+  with multiplicities.
+- `Fermat/FortyOne/Twenty/`: `Core.lean`, `Basic.lean` (ring, norm, inequality of the means
+  from `Fermat/Kummer/AmGmTwenty.lean`), `Units.lean` (torsion by one reducing unit,
+  saturation by nineteen characters modulo 83), `Kummer.lean` (`kummer`, the lemma on
+  units), the table `PrimeCheck.lean`, `PrimeTab01 … PrimeTab56.lean`, `PrimeCover.lean`
+  (the 266,871 primes `≡ ±1 (mod 41)` up to 92,226,135, one more just above it, and 69
+  prime powers), `Principal.lean` (469 levels from `(392, 98390716)` to
+  `(1637, 154576461032624)`; the instance), `Main.lean` (`caseII_fortyOne_twenty`,
+  `fermatLastTheoremFortyOne_twenty`), `Frontier.lean`
+  (`fermatLastTheoremFor_le_fortyTwo_whole`, `fermatLastTheorem_of_gap_43_1000000_whole`).
+- `Fermat/FortyThree/TwentyOne/`: the same files with twenty-one components. Saturation
+  needs two auxiliary primes (nineteen characters modulo 173 and one modulo 431: the
+  twenty-one homomorphisms modulo 173 have a table of rank 19 only), as at 29. Table: 891,131
+  primes and 13 prime powers up to 348,111,258 (`PrimeTab001 … PrimeTab186.lean`); 545 levels
+  from `(445, 360758574)` to `(2075, 3781459068516245)`. `caseII_fortyThree_twentyOne`,
+  `fermatLastTheoremFortyThree_twentyOne`, `fermatLastTheoremFor_le_fortySix_whole`,
+  `fermatLastTheorem_of_gap_47_1000000_whole`.
+- Generators: `tools/gen_real_basic.py` (37, 41, 43; reproduces the file of 37 byte for
+  byte), `gen_real_units.py`, `gen_real_kummer.py`, `gen_real_principal.py` (41, 43),
+  `gen_twenty_{primes,main}.py`, `gen_twentyone_{primes,main}.py`; the core files by
+  `gen_real_core.py`.
 
-**Not done.** `Principal.lean` for both (table plus weighted levels gives unique
-factorisation; a helper is writing them); `Main.lean` and `Frontier.lean` exist as drafts
-that have never been compiled. Until those pass the build and the audit, nothing is claimed
-for 41 or 43.
+**Checks.** `lake build Fermat FermatHeavy` passes with both frontier files in the default
+target (20,351 jobs; no `sorry`; `#print axioms` shows the three standard axioms). The audit (`tools/Audit.lean`) finds nothing
+foreign under `caseII_fortyOne_twenty` (31,521 constants),
+`fermatLastTheoremFortyOne_twenty` (32,929), `fermatLastTheoremFor_le_fortyTwo_whole`
+(102,206), `fermatLastTheorem_of_gap_43_1000000_whole` (104,602),
+`caseII_fortyThree_twentyOne` (50,498), `fermatLastTheoremFortyThree_twentyOne` (51,904),
+`fermatLastTheoremFor_le_fortySix_whole` (130,744),
+`fermatLastTheorem_of_gap_47_1000000_whole` (133,136), under the two instances
+`IsPrincipalIdealRing R20` (29,638) and `R21` (48,551), under `kummer` of both (12,698 and
+12,771), and under `isPrincipal_maximal_of_wlevels` (16,303), `exists_weighted_finset`
+(7,429), `exists_pair_of_weight` (5,655). The kernel's values of `weightLB` at every level
+equal the exact weights computed in Python (asserted by the generator; the first and last
+of each chain were also compared by hand).
 
-**Snags so far.**
+Compile times (measured): tables 10 minutes of processor time (41) and 36 (43); arithmetic
+167 s and 198 s; units 388 s and 486 s; lemma on units 211 s and 255 s; unique
+factorisation 76 s and 114 s, of which the weighted levels are about 46 s and 75 s of
+kernel time, with 8.5 GB and 9.4 GB of memory at the peak; main files 103 s and 118 s.
+Compiled: 1.1 GB and 2.2 GB.
+
+**What it changes.**
+
+- First open exponent with numbers built from whole numbers: **47** (was 41). The proofs
+  through Mathlib's number fields still stop at 36. With Fermat's tools the first open
+  exponent is still 11.
+- The route from whole numbers is now ten exponents past the borrowed one, and the bound
+  it uses for unique factorisation is within a factor two of Minkowski's.
+- What stops it at 47 is the size of the table and nothing else that is known: 47 is
+  regular; the weighted count asks for a table up to 5,254,634,083, about 10.7 million
+  primes (nine times the table of 37); Minkowski's own bound would ask for about six
+  million. See Q33 in `QUEUE.md`.
+- The tables of 29, 31 and 37 were made for weaker bounds; with the weighted count they
+  would shrink to a few hundred, about seven hundred and about twenty-five thousand primes
+  (computed bounds 56,155, 175,275 and 7,049,450). Not redone; on the queue as a decision.
+
+**Snags.**
 
 - `gp` reads a script while it runs: editing `experiments/path_z_balanced.gp` during two
   searches gave each a junk last line; the data lines were intact and the lists were
   cleaned and recounted.
 - The core file for 21 components did not compile (recursion depth while compiling the
-  long product of the norm); fixed in `tools/gen_real_core.py`. The same change corrects an
-  ordinal in a comment of `Fermat/ThirtyOne/Fifteen/Core.lean` ("31th"); that output was
-  left as it is until the next full build of both targets, so generator and output differ
-  in that one comment line for now.
+  long product of the norm); fixed in `tools/gen_real_core.py`. The same change corrected
+  an ordinal in a comment of `Fermat/ThirtyOne/Fifteen/Core.lean` ("31th"); that file was
+  regenerated for the final build, which rebuilt the files for 31 that import it.
+- Checking the core generator against all its outputs, I ran it for 13 as well and it
+  overwrote `Fermat/Thirteen/Six/Core.lean`, which is not one of its outputs in that form;
+  restored from git before anything was built.
+- At 43 the proof of one identity by a single `ring` was found but refused by the kernel
+  ("deep recursion": a sum nested 9,261 deep); the helper proves it in two steps
+  (`T_shift_key` and its conjugates).
 - A helper stopped at a usage limit after its four files had compiled but before its
   audit and report; the files were checked against their generators (byte for byte) and
-  the audit was handed to the next helper.
+  the audit was done by the next helper.
+- The table of 41 has one entry more than there are primes below its bound (the last
+  candidate of the walk, 92,226,137); the interim version of this entry and of the public
+  log said "266,872 primes" for what are 266,871 primes up to the bound and one above.
+- The branch was merged to `main` in the middle of the round, at the owner's request, with
+  an interim entry in place of this one and an interim entry in the public log.

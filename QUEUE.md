@@ -18,72 +18,68 @@ Order: the directions being worked on come first.
 
 ---
 
-## Q33. Past 40: unique factorisation at 41 and beyond (active)
+## Q33. Past 46: unique factorisation at 47 and beyond (active)
 
-State after entry 45: every exponent from 3 to 40 is proved on numbers built from whole
-numbers. 37, the first irregular prime, is done: the descent chooses among its relations
-(`Fermat/Kummer/RealDescentPair.lean`), an auxiliary prime shows that a usable pair exists
-(`Fermat/Kummer/AuxPrime.lean`), and unique factorisation comes from a table up to
-412,059,375 and a count of short numbers above it (`Fermat/Lattice/Pigeonhole.lean`). The
-proofs through Mathlib's number fields stop at 36.
+State after entry 46: every exponent from 3 to 46 is proved on numbers built from whole
+numbers. 37, the first irregular prime, is done by a descent that chooses among its
+relations and an auxiliary prime (entry 45). Unique factorisation at 41 and 43 comes from
+tables up to 92,226,135 and 348,111,258 and, above them, a weighted count of short numbers
+(`Fermat/Lattice/Blichfeldt.lean`: many points in one residue class, radius `2ρ` where the
+plain count of entry 45 has `4r`). The proofs through Mathlib's number fields stop at 36.
 
-**41 is regular**; the descent, the units and the lemma on units are those of 31 with
-twenty components. What is missing is unique factorisation. The bounds at 41 (computed):
-Hermite 151,470,012,057,424; counting 9,401,356,917 (about twenty million primes `≡ ±1`,
-eighteen times the table of 37: some thirteen hours of processor time and 40 GB compiled,
-estimated); Minkowski 4.9·10⁷ (146,377 primes). At 43: Minkowski 500,071 primes; 47: 6.4
-million (computed, entry 33).
+**47 is regular**; the descent, the units and the lemma on units would be those of 43 with
+twenty-three components. What is missing is unique factorisation, and the obstacle is
+size. The bounds at 47 (computed): the weighted count 5,254,634,083, about 10.7 million
+primes `≡ ±1 (mod 47)`, nine times the table of 37 (seven to eight hours of processor time and
+about 18 GB compiled, estimated from the table of 43); Minkowski 3,060,769,587, about six
+million primes. At 53: the weighted count 3.6·10¹¹.
 
-Candidates for the bound at 41 (none tried):
+With this inequality no weight is better than the linear one (worked out on paper: the
+constraints are `h((m − 1)/m) ≤ 1/m`, which lie on a line). Candidates (none tried):
 
-- **A better set for the pigeonhole.** The count uses the ball `T ≤ r` and the inequality
-  of the means for `T`. The pigeonhole works for any finite set `X` of numbers: what is
-  needed is a bound for `|Nm(x − y)|` over `X`, and the size of `X`. Minkowski's body is
-  the set where the sum of the absolute values of the conjugates is small; it is a factor
-  of about 120 better than the count at 37 and 190 at 41 (ratio of the two bounds). Is there
-  a set, defined in whole numbers, between the two: for instance by `T` and the sum of the
-  fourth powers of the conjugates together (both are forms with whole coefficients)? Count
-  it by the same device (digits of a product).
-- **Many points in one class, not two** (new, entry 46 in work). The pigeonhole of entry 45
-  finds two short numbers in one residue class and bounds their difference by `4r`. With
-  weights instead: if `Σ over x with T(x) < ρ of (ρ − T(x)) > ρ·N`, some class modulo an
-  ideal of index `N` has points `x₁, …, x_m` with `Σ(ρ − T(xᵢ)) > ρ`, and
-  `Σ_(i<j) T(xᵢ − xⱼ) = m·ΣT(xᵢ) − T(Σxᵢ) ≤ m·ΣT(xᵢ) < m(m − 1)ρ`, so some difference has
-  `T < 2ρ`. Half the radius of entry 45, at the price of a weighted count (the weighted
-  count is the sum of the plain counts). In the volume approximation the bound for the
-  norm improves by `(4/2)^(n/2)·(2/(n + 2))`: about 50 at 37 and 90 at 41. This is
-  Blichfeldt's argument for sphere packings (recalled), which needs no volumes when the
-  range of `N` is bounded. Done (entry 46, interim): the exact bounds at 29 to 47; the
-  Lean statement and the kernel count for even and odd `n` (`Fermat/Lattice/Blichfeldt.lean`);
-  tables, arithmetic and units for 41 and 43. Still to do: `Principal.lean` for both, then
-  compile `Main.lean` and `Frontier.lean` (drafts), audit, add to `Fermat.lean`, both builds;
-  regenerate `Fermat/ThirtyOne/Fifteen/Core.lean` (one comment line) at that full build.
-- **The factor 4.** `T(x − y) ≤ 4r` is attained only for `y = −x`. A set that is not
-  symmetric, or a bound for the norm of a difference that uses both `T(x − y)` and
-  `T(x + y)`, could gain up to `2^(n/2)` in principle; find out what is true.
+- **A cheaper certificate per prime.** A prime costs about 2.4 ms of kernel time in the
+  table of 43. The check is: residues of a generator modulo two auxiliary primes, and the
+  inequality of the means. What is the least a kernel must do to know that one prime ideal
+  above `q` is principal? One generator serves all its conjugates already. Could one number
+  certify many primes at once (a number of norm `q₁·q₂·…·q_k` with all `qᵢ` distinct primes
+  certifies an ideal above each, if the factors can be separated cheaply)?
+- **Not every prime.** A prime `q` whose ideal class is trivial for a structural reason
+  needs no entry. The class group is generated by the classes of primes below the bound;
+  if the primes `q ≡ ±1` up to a much smaller bound are principal, a relation
+  `(α) = Q·Q₁⋯Q_k` with small `Qᵢ` proves `Q` principal without a generator of its own.
+  That is what a table entry is, with `k = 0`; with `k > 0` shorter numbers might do, but
+  it does not reduce the number of entries. What would: a bound for the index `N` that
+  needs only primes up to `√M` or so, with the rest handled by an argument on products.
+- **A better set for the pigeonhole.** The count uses the ball `T < ρ` and the inequality
+  of the means for `T`. Minkowski's body is the set where the sum of the absolute values of
+  the conjugates is small; it is a factor of about two better than the weighted count. Is
+  there a set, defined in whole numbers, between the two: for instance by `T` and the sum
+  of the fourth powers of the conjugates together (both are forms with whole
+  coefficients)? A factor two does not reach 47 by itself.
+- **The factor in `T(Σxᵢ)`.** The averaging argument throws away `2·T(Σxᵢ) ≥ 0`. For a
+  class with many points whose sum is far from zero that term is large. Find out whether a
+  class can be chosen (or the set shifted) so that it is: this is where a gain beyond the
+  linear weight could come from, since the tightness argument assumed nothing about the
+  sum.
 - **Minkowski's bound through Mathlib**, for unique factorisation only: an isomorphism from
-  the twenty-component numbers to the ring of integers of the real subfield (the
-  homomorphism `phiHom` of `Units.lean` with values there; injective because the norm is
-  not zero; surjective from the integral basis), then Mathlib's theorem gives a number of
-  small norm in every ideal, and `isPrincipal_of_small` with a table of 146,377 primes does
-  the rest. That would be a proof of 41 with one borrowed theorem. The index and the norm
-  need no translation (`cardQuot` is preserved by an isomorphism).
+  the twenty-three-component numbers to the ring of integers of the real subfield, then
+  Mathlib's theorem gives a number of small norm in every ideal, and `isPrincipal_of_small`
+  with a table of about six million primes does the rest. That would be a proof of 47 with
+  one borrowed theorem, and the table is still five times that of 37.
 - **Not every ideal principal**: the descent needs only that an ideal whose `p`-th power is
   principal is principal.
 
-What the weighted count would do for the tables that exist (computed,
-`experiments/path_ac_blichfeldt.py`): 56,155 at 29 (table: 14,702,908), 175,275 at 31
-(150,706,188), 7,049,450 at 37 (412,059,375). Redoing the three unique-factorisation files
-with it would take the tables of 29, 31 and 37 from 68,077, 565,639 and 1,219,163 primes to a
-few hundred, about seven hundred and about twenty-five thousand: the default build would
-lose about an hour of processor time and 3.5 GB, and the file for 37 its 9 GB of memory.
-To decide after 41 and 43: redo them (the plain count of entry 45 then stays as a theorem
-that nothing uses), or keep them as they were made.
+About what exists (a decision, not to be taken unasked): with the weighted count the tables
+of 29, 31 and 37 would shrink from 68,077, 565,639 and 1,219,163 primes to a few hundred,
+about seven hundred and about twenty-five thousand (computed bounds 56,155, 175,275 and
+7,049,450, `experiments/path_ac_blichfeldt.py`): the default build would lose about an hour
+of processor time and 3.5 GB, and the file for 37 its 9 GB of memory. The plain count of
+entry 45 would then stay as a theorem that nothing uses.
 
-At 47 the weighted count gives 5,254,634,083 (computed): about ten million primes. A better
-weight does not help much: with this inequality the linear weight is tight at every number
-of points (worked out on paper: the constraints are `h((m − 1)/m) ≤ 1/m`, which lie on a
-line). Past 46 something else is needed.
+Three files need 8.5 to 9.4 GB of memory to compile (`Principal.lean` of 37, 41 and 43).
+For 41 the table is a fifth of that of 37 and the memory is the same, so the table is not
+the cause, as entry 45 assumed. Find the cause (profile one of them); a build from nothing
+on a machine with 15 GB may run two of them at once.
 
 About the irregular primes:
 
@@ -101,13 +97,6 @@ About the irregular primes:
 
 About what exists:
 
-- The tables of 29 and 31 with the counting bound (1,043,645 and 4,365,103 in place of
-  14,702,908 and 150,706,188; computed): the default build would lose about a quarter of
-  an hour of processor time and a gigabyte. Needs the counting step for odd `n` at 31
-  (`Pigeonhole.lean` treats `n` even: the split `x = y + k·(1, …, 1)` with
-  `−n/2 < Σy ≤ n/2`).
-- `ThirtySeven/Eighteen/Principal.lean` needs 9 GB to compile because it imports the 254
-  table files. Find out whether a small file between the table and its user avoids that.
 - 5, 7, 11 by the real route as well (`caseII_of_real` needs `p ≥ 5`): needs unit
   certificates for 5, 7, 11 from `tools/gen_unit_cert.py`. A uniform borrowed proof for
   every exponent from 5 to 31.
@@ -121,7 +110,8 @@ Other things this state raises:
   in `FermatHeavy`, or retire them?
 - The route is mechanical now: one script that, given a regular prime `p` with a bound
   small enough, writes all the files (the per-prime generators are copies of one another:
-  `gen_eleven_*`, `gen_fourteen_*`, `gen_fifteen_*`, `gen_eighteen_*`).
+  `gen_eleven_*`, `gen_fourteen_*`, `gen_fifteen_*`, `gen_eighteen_*`; since entry 46
+  `gen_real_{basic,units,kummer,principal}.py` take the prime as an argument for 41 and 43).
 - 5, 7, 11, 13, 17, 19 by the same route (saturation instead of lists of units, tables
   instead of division): a uniform proof for every exponent from 5 to 37, and a measure of
   how much shorter each becomes.

@@ -189,7 +189,7 @@ nowhere in Fermat's writing, and first appears in this role in the 19th century.
 | | Lemmas hold for every exponent? | Descent closes? | Within Fermat's toolkit? |
 |---|---|---|---|
 | Two-factor version (pairs) | Yes, as far as tested | Only for 3 and 5; at 7 provably not in Fermat's shape (entry 35) | Yes |
-| Real-half version (`(p − 1)/2` components; entry 33) | No: the lemma on units breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), 13 (sextuples), 17 (octuples), 19 (nine components), 23 (eleven components), 29 (fourteen components) and 31 (fifteen components), through number fields for 13 to 31. At 37 it closes all the same (eighteen components, entry 45): the descent can choose among its relations, and an auxiliary prime, 149, shows that a usable pair always exists. That repair is checked prime by prime; it is not a lemma for every exponent | Only at 5, where it is the two-factor version |
+| Real-half version (`(p − 1)/2` components; entry 33) | No: the lemma on units breaks at 37 | Yes, where the lemmas hold; from whole numbers at 7 (triples), 13 (sextuples), 17 (octuples), 19 (nine components), 23 (eleven components), 29 (fourteen components) and 31 (fifteen components), through number fields for 13 to 31. At 37 it closes all the same (eighteen components, entry 45): the descent can choose among its relations, and an auxiliary prime, 149, shows that a usable pair always exists. That repair is checked prime by prime; it is not a lemma for every exponent. At 41 and 43, regular primes, on twenty and twenty-one components (entry 46): what limits the route there and beyond is the size of the table of primes for unique factorisation | Only at 5, where it is the two-factor version |
 | Full-splitting version (`p − 1` components) | No: breaks at 37, and unique factorisation already at 23 | Yes, where the lemmas hold | No |
 
 The real-half version is what the two-factor version becomes when the cofactor is split as
@@ -267,6 +267,8 @@ unusual assumption and that B needs one. It does not show what was in his mind.
 | Exponent 23 on eleven components; the lemma on units without a list of all units (saturation at 23) | `Fermat/TwentyThree/Eleven/`, `Fermat/Kummer/Saturation.lean`, `experiments/path_y_saturation.py` |
 | Exponent 29 on fourteen components; 68,077 primes with norms certified from residues | `Fermat/TwentyNine/Fourteen/`, `tools/gen_fourteen_primes.py`, `experiments/path_z_balanced.gp` |
 | Exponent 31 on fifteen components, the same way with 565,639 primes | `Fermat/ThirtyOne/Fifteen/`, `tools/gen_fifteen_*.py` |
+| Exponent 37, the first irregular prime, on eighteen components: a choice among the relations of the descent, an auxiliary prime, and a count of short numbers | `Fermat/ThirtySeven/Eighteen/`, `Fermat/Kummer/RealDescentPair.lean`, `AuxPrime.lean`, `Fermat/Lattice/Pigeonhole.lean` |
+| Exponents 41 and 43 on twenty and twenty-one components; unique factorisation from a weighted count of short numbers | `Fermat/FortyOne/Twenty/`, `Fermat/FortyThree/TwentyOne/`, `Fermat/Lattice/Blichfeldt.lean`, `experiments/path_ac_blichfeldt.py` |
 | Real-half version: the descent, and exponents 23, 29, 31 | `Fermat/Kummer/RealDescent.lean`, `RealCyclotomic.lean`, `Fermat/TwentyThree/`, `Fermat/TwentyNine/`, `Fermat/ThirtyOne/` |
 
 Historical sources consulted:

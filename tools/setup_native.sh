@@ -5,8 +5,9 @@
 #   bash tools/setup_native.sh all    everything, with the three large sets of certificates
 #
 # Installs elan (the Lean version manager) if it is missing, fetches Mathlib's compiled files,
-# and runs the build. On a fresh Linux machine the default build takes about fifty minutes
-# after the downloads; "all" (see FermatHeavy.lean) takes over an hour and 11.5 GB. PARI/GP, used by the .gp experiments only, comes from the system packages.
+# and runs the build. On a fresh Linux machine the default build takes about an hour and a
+# half after the downloads (estimated); "all" (see FermatHeavy.lean) takes about two hours
+# and 15 GB. PARI/GP, used by the .gp experiments only, comes from the system packages.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,6 +20,10 @@ fi
 export PATH="$HOME/.elan/bin:$PATH"
 
 lake exe cache get
+# Three files need about 9 GB of memory each; built one after the other they fit in 15 GB.
+for m in ThirtySeven.Eighteen FortyOne.Twenty FortyThree.TwentyOne; do
+  lake build "Fermat.$m.Principal"
+done
 if [ "${1:-}" = "all" ]; then
   lake build Fermat FermatHeavy
 else
